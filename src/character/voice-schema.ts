@@ -43,13 +43,13 @@ export const DimensionSchema: z.ZodType<Dimension> = z.lazy(() =>
       high: z.string().min(1),
       position: z.number().min(0).max(1),
       note: z.string().min(1).optional(),
-      refines: z.record(DimensionSchema).optional(),
+      refines: z.record(z.string(), DimensionSchema).optional(),
     })
     .strict(),
 );
 
 /** An open map of named dimensions — a layer. Extensible: profiles add dimensions without a schema change. */
-export const DimensionLayerSchema = z.record(DimensionSchema);
+export const DimensionLayerSchema = z.record(z.string(), DimensionSchema);
 
 /** A signature device (a recurring rhetorical move): present with an emphasis `weight` ∈ [0,1]. */
 export const DeviceSchema = z

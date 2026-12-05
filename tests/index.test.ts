@@ -95,7 +95,12 @@ describe('index module', () => {
     vi.resetModules();
 
     vi.doMock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-      StdioServerTransport: vi.fn().mockImplementation(() => ({})),
+      // Regular `function` (not arrow) so the mock is constructable: index.ts's main() calls
+      // `new StdioServerTransport()`, and under vitest 4 an arrow mock implementation has no
+      // [[Construct]] slot — a throw here would reject main() and surface as process.exit(1).
+      StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
+        return {};
+      }),
     }));
 
     const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
@@ -176,7 +181,12 @@ describe('index module', () => {
     vi.resetModules();
 
     vi.doMock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-      StdioServerTransport: vi.fn().mockImplementation(() => ({})),
+      // Regular `function` (not arrow) so the mock is constructable: index.ts's main() calls
+      // `new StdioServerTransport()`, and under vitest 4 an arrow mock implementation has no
+      // [[Construct]] slot — a throw here would reject main() and surface as process.exit(1).
+      StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
+        return {};
+      }),
     }));
 
     // A real session seeded with a gag so recentGags() has content to surface.
@@ -258,7 +268,12 @@ describe('index module', () => {
     vi.resetModules();
 
     vi.doMock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-      StdioServerTransport: vi.fn().mockImplementation(() => ({})),
+      // Regular `function` (not arrow) so the mock is constructable: index.ts's main() calls
+      // `new StdioServerTransport()`, and under vitest 4 an arrow mock implementation has no
+      // [[Construct]] slot — a throw here would reject main() and surface as process.exit(1).
+      StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
+        return {};
+      }),
     }));
 
     // A real session seeded with three trace entries so getTraces() has content to surface.

@@ -25,7 +25,7 @@ export const PiiScrubResultSchema = z
   .object({
     tool: z.string().min(1),
     version: z.string().min(1),
-    per_entity: z.record(z.enum(['pass', 'fail'])),
+    per_entity: z.record(z.string(), z.enum(['pass', 'fail'])),
     clean: z.boolean(),
   })
   .strict();
