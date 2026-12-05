@@ -8,6 +8,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 # Jobs escalate. npm-release needs contents:write (gh release) + id-token:write
 # (npm provenance). docker needs packages:write. verify is read-only.
