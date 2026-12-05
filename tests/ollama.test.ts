@@ -7,9 +7,12 @@ const mockChat = vi.fn();
 // so tests that assert on cancellation inspect the wrapper, not the chat() request. (server-002)
 let lastClientFetch: typeof fetch | undefined;
 
-// Mock the ollama module before any imports that use it
+// Mock the ollama module before any imports that use it.
+// NOTE: the implementation must be a regular `function` (not an arrow) so the mock is
+// constructable — src/ollama.ts calls `new Ollama(...)`, and under vitest 4 an arrow-function
+// mock implementation has no [[Construct]] slot and throws "is not a constructor".
 vi.mock('ollama', () => ({
-  Ollama: vi.fn().mockImplementation((config?: { fetch?: typeof fetch }) => {
+  Ollama: vi.fn().mockImplementation(function (this: unknown, config?: { fetch?: typeof fetch }) {
     lastClientFetch = config?.fetch;
     return { chat: mockChat };
   }),
