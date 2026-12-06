@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-06
+
+- fix(mcp): add behavior-accurate 4-hint ToolAnnotations across all 11 tools (#29)
+- docs: add M8ven Live Score badge to README (#28)
+- security/ci: clear advisories (#23, #24, #25), add workflow_dispatch (#27), and pin Atlas 1.28.0 (#26)
+
 ## [1.3.2] - 2026-10-14
 
 - Build fake credentials at runtime in `tests/dataset-pii-scrub.test.ts` so secret scanners do not flag test fixtures.
