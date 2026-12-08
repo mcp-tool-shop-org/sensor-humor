@@ -157,7 +157,9 @@ export function parseMoodChoice(raw: string, options: readonly MoodStyle[]): Moo
  */
 export function counterbalancedOptions(trueMood: MoodStyle, index: number, moods: readonly MoodStyle[] = MOODS): MoodStyle[] {
   const n = moods.length;
-  const pos = ((index % n) + n) % n;
+  if (n === 0) return [];
+  const safeIndex = Number.isFinite(index) ? Math.trunc(index) : 0;
+  const pos = ((safeIndex % n) + n) % n;
   const others = moods.filter((m) => m !== trueMood);
   const result = [...others];
   result.splice(pos, 0, trueMood);

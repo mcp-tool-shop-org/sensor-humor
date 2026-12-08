@@ -37,6 +37,7 @@ export interface Interval {
 
 /** Clamp a value into the [0, 1] range. */
 function clamp01(x: number): number {
+  if (!Number.isFinite(x)) return 0;
   if (x < 0) return 0;
   if (x > 1) return 1;
   return x;
@@ -61,8 +62,9 @@ function clamp01(x: number): number {
  * @returns interval clamped to [0, 1]; { lower: 0, upper: 1 } when n <= 0 OR successes is non-finite
  */
 export function wilsonInterval(successes: number, n: number, z = 1.96): Interval {
-  // Guard invalid input — an undefined proportion is maximally uncertain.
+  // Guard invalid input — an undefined proportion or invalid z is maximally uncertain.
   if (!Number.isFinite(n) || n <= 0) return { lower: 0, upper: 1 };
+  if (!Number.isFinite(z) || z < 0) return { lower: 0, upper: 1 };
   // sc-004: a NON-FINITE successes (NaN/Infinity) yields an UNDEFINED proportion — it must be
   // maximally uncertain, NOT silently clamped to 0. Clamping NaN->0 would make wilson(0, n)'s
   // low interval read as a genuine zero-conformance FAIL, letting garbage drive a release-blocking
@@ -161,15 +163,15 @@ export function sprt(opts: {
   if (!(p1 < p0)) {
     throw new Error('sprt: require p1 < p0 (H1 is the drifted, lower-rate hypothesis)');
   }
-  if (p0 <= 0 || p0 >= 1 || p1 <= 0 || p1 >= 1) {
+  if (!Number.isFinite(p0) || !Number.isFinite(p1) || p0 <= 0 || p0 >= 1 || p1 <= 0 || p1 >= 1) {
     throw new Error('sprt: p0 and p1 must lie strictly in (0, 1)');
   }
-  if (alpha <= 0 || alpha >= 1 || beta <= 0 || beta >= 1) {
+  if (!Number.isFinite(alpha) || !Number.isFinite(beta) || alpha <= 0 || alpha >= 1 || beta <= 0 || beta >= 1) {
     throw new Error('sprt: alpha and beta must lie strictly in (0, 1)');
   }
 
-  // No data yet -> cannot decide.
-  if (n <= 0) return 'CONTINUE';
+  // No data or non-finite counts -> cannot decide.
+  if (!Number.isFinite(n) || n <= 0 || !Number.isFinite(successes)) return 'CONTINUE';
 
   const s = Math.max(0, Math.min(successes, n));
   const failures = n - s;
@@ -206,10 +208,16 @@ export function sprt(opts: {
  * @param z         standard-normal critical value (default 1.96)
  */
 export function recommendedSampleSize(p = 0.7, halfWidth = 0.06, z = 1.96): number {
-  if (!(halfWidth > 0)) {
-    throw new Error('recommendedSampleSize: halfWidth must be > 0');
+  if (!Number.isFinite(halfWidth) || !(halfWidth > 0)) {
+    throw new Error('recommendedSampleSize: halfWidth must be a finite number > 0');
+  }
+  if (!Number.isFinite(p)) {
+    throw new Error('recommendedSampleSize: p must be finite');
+  }
+  if (!Number.isFinite(z) || z < 0) {
+    throw new Error('recommendedSampleSize: z must be a finite non-negative number');
   }
   const pClamped = clamp01(p);
   const n = (z * z * pClamped * (1 - pClamped)) / (halfWidth * halfWidth);
-  return Math.max(1, Math.ceil(n));
+  return Number.isFinite(n) ? Math.max(1, Math.ceil(n)) : Number.MAX_SAFE_INTEGER;
 }

@@ -1,53 +1,90 @@
 name: Release
 
 # Intentional deviation from the studio's "release: published only" rule: this job
-# AUTHORS the GitHub Release itself (gh release create, below), so it must fire on the
-# tag push — release:published would invert the ordering. The publish-on-an-accidental-tag
-# risk is closed by the "Verify tag matches package.json version" guard before any publish.
+# AUTHORS the GitHub Release itself (draft-first, then sealed after npm + GHCR succeed),
+# so it must fire on the tag push. The publish-on-an-accidental-tag risk is closed by
+# verifying the tag starts with 'v' and matches package.json version before any publish.
 # Trusted publisher is bound to this filename with no environment — do not add one.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag (e.g. v1.3.3) to verify or release'
+        required: true
+        type: string
+      dry_run:
+        description: 'Run verify/audit/pack gates without publishing or staging a release'
+        required: false
+        type: boolean
+        default: true
 
-# Jobs escalate. npm-release needs contents:write (gh release) + id-token:write
-# (npm provenance). docker needs packages:write. verify is read-only.
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    name: Verify tag + build
+    name: Verify tag, build, lint & audit
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Node
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
-      - name: Verify tag matches package.json version
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          PKG_VERSION=$(node -p "require('./package.json').version")
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          echo "Tag: ${GITHUB_REF_NAME} -> ${TAG_VERSION} | package.json: ${PKG_VERSION}"
-          if [ "${PKG_VERSION}" != "${TAG_VERSION}" ]; then
-            echo "::error::Tag ${TAG_VERSION} does not match package.json version ${PKG_VERSION}"
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches package.json version
+        env:
+          RESOLVED_TAG: ${{ steps.tag.outputs.tag }}
+          RESOLVED_VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          echo "Tag: ${RESOLVED_TAG} -> ${RESOLVED_VERSION} | package.json: ${PKG_VERSION}"
+          if [ "${RESOLVED_TAG}" = "${RESOLVED_VERSION}" ]; then
+            echo "::error::Release tag '${RESOLVED_TAG}' must start with 'v' (expected v${PKG_VERSION})"
+            exit 1
+          fi
+          if [ "${PKG_VERSION}" != "${RESOLVED_VERSION}" ]; then
+            echo "::error::Tag ${RESOLVED_VERSION} does not match package.json version ${PKG_VERSION}"
             exit 1
           fi
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Test
         run: npm test
@@ -58,129 +95,171 @@ jobs:
       - name: Tarball budget
         run: npm run pack:check
 
-      - name: Extract release notes from CHANGELOG
+      - name: Verify CHANGELOG section exists
         env:
-          REF_NAME: ${{ github.ref_name }}
+          RESOLVED_VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          # awk-implementation-independent extraction (cdt-005): gawk and mawk differ on
-          # dynamic-regex backslash handling, and an unescaped '.' in the version string is a
-          # regex wildcard. Use an exact-prefix string match in node, and FAIL LOUDLY if the
-          # section is missing rather than silently shipping a barren "See CHANGELOG.md" body.
           node -e '
-            const { readFileSync, writeFileSync } = require("fs");
-            const version = (process.env.REF_NAME || "").replace(/^v/, "");
-            const target = "## [" + version + "]";
+            const { readFileSync } = require("node:fs");
+            const target = "## [" + process.env.RESOLVED_VERSION + "]";
             const lines = readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
-            if (!lines.some((l) => l.indexOf(target) === 0)) {
+            if (!lines.some((l) => l.startsWith(target))) {
               console.error("::error::No CHANGELOG section found for " + target);
               process.exit(1);
             }
-            let capture = false; const out = [];
-            for (const line of lines) {
-              if (/^## \[/.test(line)) { if (capture) break; capture = line.indexOf(target) === 0; continue; }
-              if (capture) out.push(line);
-            }
-            const notes = out.join("\n").trim();
-            writeFileSync("RELEASE_NOTES.md", (notes || "See CHANGELOG.md") + "\n");
           '
-          echo "--- RELEASE_NOTES.md ---"; cat RELEASE_NOTES.md
 
-  npm-release:
-    name: GitHub Release + npm publish
+  stage-draft:
+    name: Attest, sign & stage draft GitHub Release
     needs: verify
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write # GitHub Release creation
-      id-token: write # npm provenance via Sigstore OIDC (trusted publishing)
+      contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.verify.outputs.tag }}
 
       - name: Setup Node
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
 
-      - name: Verify tag matches package.json version
+      - name: Install dependencies & build
         run: |
-          PKG_VERSION=$(node -p "require('./package.json').version")
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          echo "Tag: ${GITHUB_REF_NAME} -> ${TAG_VERSION} | package.json: ${PKG_VERSION}"
-          if [ "${PKG_VERSION}" != "${TAG_VERSION}" ]; then
-            echo "::error::Tag ${TAG_VERSION} does not match package.json version ${PKG_VERSION}"
-            exit 1
-          fi
+          npm ci
+          npm run build
 
-      - name: Extract release notes from CHANGELOG
+      - name: Pack release tarball and checksums
         env:
-          REF_NAME: ${{ github.ref_name }}
+          PKG_VERSION: ${{ needs.verify.outputs.version }}
         run: |
+          mkdir -p dist-tarballs
+          npm pack --pack-destination "$GITHUB_WORKSPACE/dist-tarballs"
+          pushd dist-tarballs >/dev/null
+          sha256sum *.tgz > "checksums-${PKG_VERSION}.txt"
+          cat "checksums-${PKG_VERSION}.txt"
+          popd >/dev/null
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'dist-tarballs/*'
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e8389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Keyless Cosign sign release artifacts (.sigstore.json)
+        run: |
+          set -euo pipefail
+          for artifact in dist-tarballs/*.tgz dist-tarballs/checksums-*.txt; do
+            cosign sign-blob --yes --bundle "${artifact}.sigstore.json" "${artifact}"
+          done
+          ls -la dist-tarballs
+
+      - name: Extract release notes and create draft GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          PKG_VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="$(mktemp)"
           node -e '
-            const { readFileSync, writeFileSync } = require("fs");
-            const version = (process.env.REF_NAME || "").replace(/^v/, "");
+            const fs = require("node:fs");
+            const version = process.argv[1];
+            const out = process.argv[2];
             const target = "## [" + version + "]";
-            const lines = readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
-            if (!lines.some((l) => l.indexOf(target) === 0)) {
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            if (!lines.some((l) => l.startsWith(target))) {
               console.error("::error::No CHANGELOG section found for " + target);
               process.exit(1);
             }
-            let capture = false; const out = [];
+            let capture = false;
+            const body = [];
             for (const line of lines) {
-              if (/^## \[/.test(line)) { if (capture) break; capture = line.indexOf(target) === 0; continue; }
-              if (capture) out.push(line);
+              if (/^## \[/.test(line)) {
+                if (capture) break;
+                capture = line.startsWith(target);
+                continue;
+              }
+              if (capture) body.push(line);
             }
-            const notes = out.join("\n").trim();
-            writeFileSync("RELEASE_NOTES.md", (notes || "See CHANGELOG.md") + "\n");
-          '
+            const notes = body.join("\n").trim();
+            fs.writeFileSync(out, (notes || `Release ${version}`) + "\n", "utf8");
+          ' "${PKG_VERSION}" "${NOTES_FILE}"
 
-      # GitHub Release is created BEFORE npm publish so a post-publish flake cannot
-      # leave @mcptoolshop/sensor-humor@x.y.z on npm with no Release. Idempotent so
-      # a re-run after a successful create can still reach npm publish.
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            echo "GitHub Release ${GITHUB_REF_NAME} already exists; skipping create"
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft')"
+            if [ "${IS_DRAFT}" = "true" ]; then
+              gh release upload "${TAG}" dist-tarballs/* --clobber --repo "${GITHUB_REPOSITORY}"
+            else
+              echo "::error::Immutable release ${TAG} is already published; refusing to mutate it."
+              rm -f "${NOTES_FILE}"
+              exit 1
+            fi
           else
-            gh release create "${GITHUB_REF_NAME}" \
-              --title "sensor-humor ${GITHUB_REF_NAME}" \
-              --notes-file RELEASE_NOTES.md \
-              --verify-tag
+            gh release create "${TAG}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --draft \
+              --verify-tag \
+              --title "sensor-humor ${TAG}" \
+              --notes-file "${NOTES_FILE}" \
+              dist-tarballs/*
           fi
+          rm -f "${NOTES_FILE}"
 
-      - name: Install npm >=11.5 in a sandbox for OIDC trusted publishing
+  publish-npm:
+    name: Publish to npm via OIDC
+    needs: stage-draft
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm provenance via Sigstore OIDC (trusted publishing)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.verify.outputs.tag }}
+
+      - name: Setup Node (bundled npm >= 11.5 for OIDC)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)
         run: |
-          # Node 22 bundles npm 10.9; in-place `npm i -g npm@latest` races on its
-          # arborist rebuild (MODULE_NOT_FOUND: promise-retry). Install npm@latest
-          # into an isolated sandbox and shadow the system npm via PATH instead.
-          SANDBOX="$HOME/.npm-cli-sandbox"
-          mkdir -p "$SANDBOX"
-          pushd "$SANDBOX" >/dev/null
-          echo '{"name":"npm-cli-sandbox","version":"0.0.0","private":true}' > package.json
-          npm install --no-save --no-audit --no-fund --silent npm@latest
-          popd >/dev/null
-          echo "$SANDBOX/node_modules/.bin" >> "$GITHUB_PATH"
-          "$SANDBOX/node_modules/.bin/npm" --version
+          NPM_VER="$(npm --version)"
+          echo "Bundled npm version: ${NPM_VER}"
+          node -e '
+            const [maj, min] = process.argv[1].split(".").map((n) => Number.parseInt(n, 10));
+            if (!Number.isFinite(maj) || !Number.isFinite(min) || maj < 11 || (maj === 11 && min < 5)) {
+              console.error(`::error::npm >= 11.5.0 is required for OIDC trusted publishing, got ${process.argv[1]}`);
+              process.exit(1);
+            }
+          ' "${NPM_VER}"
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install dependencies & build
+        run: |
+          npm ci
+          npm run build
 
-      - name: Build
-        run: npm run build
-
-      # Last irreversible side-effect of this job. Skip when the version is already
-      # on the registry so a re-run after a successful publish (or a partial prior
-      # run) does not fail npm-release and is not required for GHCR (docker needs
-      # verify, not this job).
       - name: Publish to npm with provenance (OIDC trusted publisher)
+        env:
+          PKG_VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          PKG_NAME=$(node -p "require('./package.json').name")
-          PKG_VERSION=$(node -p "require('./package.json').version")
-          PUBLISHED=$(npm view "${PKG_NAME}@${PKG_VERSION}" version 2>/dev/null || true)
+          PKG_NAME="$(node -p "require('./package.json').name")"
+          PUBLISHED="$(npm view "${PKG_NAME}@${PKG_VERSION}" version 2>/dev/null || true)"
           if [ "${PUBLISHED}" = "${PKG_VERSION}" ]; then
             echo "${PKG_NAME}@${PKG_VERSION} already on npm; skipping publish"
           else
@@ -189,16 +268,18 @@ jobs:
 
   docker:
     name: Build + push image to GHCR
+    needs: stage-draft
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
     runs-on: ubuntu-latest
-    # Idempotent verify only — do not needs: npm-release. npm publish is not
-    # retry-safe; a post-publish failure used to skip this job forever.
-    needs: verify
     timeout-minutes: 15
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.verify.outputs.tag }}
 
       - name: Log in to GHCR
         uses: docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee # v4.2.0
@@ -224,3 +305,23 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  publish-release:
+    name: Seal immutable GitHub Release
+    needs: [publish-npm, docker]
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Publish draft GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          IS_DRAFT="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft')"
+          if [ "${IS_DRAFT}" = "true" ]; then
+            gh release edit "${TAG}" --draft=false --repo "${GITHUB_REPOSITORY}"
+          fi

@@ -111,6 +111,7 @@ export function selectNextTuple(
   k = 4,
   opts: { exclude?: Iterable<string> } = {},
 ): BwsTuple {
+  if (!Number.isInteger(k) || k < 1) throw new Error(`k must be a positive integer (got ${k})`);
   if (items.length < k) throw new Error(`need >= ${k} items to select a tuple (got ${items.length})`);
   const exclude = new Set(opts.exclude ?? []);
   const counts = appearanceCounts(judgments);
