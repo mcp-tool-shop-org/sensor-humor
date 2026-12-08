@@ -109,6 +109,7 @@ export function hasLanguageLeak(text: string): boolean {
  * the boundary-evasion path. Includes variation selectors (U+FE00-FE0F).
  */
 const ZERO_WIDTH_AND_FORMAT = new RegExp(
+  // eslint-disable-next-line no-misleading-character-class -- intentionally matches standalone ZWJ/variation-selector codepoints to strip obfuscation
   '[' +
     '\\u200B-\\u200D' + // zero-width space / non-joiner / joiner
     '\\u200E\\u200F' +  // LRM / RLM
@@ -338,6 +339,7 @@ export function normalizeForDetection(input: string): string {
 export function sanitizeForPrompt(input: string): string {
   return normalizeConfusables(input)            // NFKC + strip zero-width + fold confusables
     .replace(/[\r\n\u2028\u2029]+/g, ' ')  // collapse newlines + Unicode line/para separators
+    // eslint-disable-next-line no-control-regex -- intentionally strips ASCII control characters from untrusted input
     .replace(/[\x00-\x1f\x7f]/g, '')       // strip control characters (incl. DEL)
     .replace(/\s{2,}/g, ' ')               // collapse multiple spaces
     .trim()

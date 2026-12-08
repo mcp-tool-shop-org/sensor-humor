@@ -297,6 +297,7 @@ export class Session implements SensorHumorSession {
    * `limit` is clamped to [0, MAX_TRACES] so an over-large or negative request stays bounded.
    */
   getTraces(limit = MAX_TRACES): TraceEntry[] {
+    if (Number.isNaN(limit)) return [];
     const clamped = Math.max(0, Math.min(MAX_TRACES, Math.floor(limit)));
     // Copy, reverse to newest-first, then slice to the clamped limit.
     return [...this.traces].reverse().slice(0, clamped);
@@ -407,9 +408,10 @@ export class Session implements SensorHumorSession {
    * highest-last_turn selection.
    */
   recentGags(limit = SUMMARY_INJECT_LIMIT): RunningGag[] {
+    if (Number.isNaN(limit)) return [];
     return [...this.running_gags]
       .sort((a, b) => b.last_turn - a.last_turn)
-      .slice(0, Math.max(0, limit));
+      .slice(0, Math.max(0, Math.floor(limit)));
   }
 
   /** Full state summary for prompt context. */

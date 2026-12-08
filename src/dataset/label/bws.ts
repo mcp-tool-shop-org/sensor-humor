@@ -56,6 +56,12 @@ export interface Ranked {
  * (the honest ceiling); it is enough to give every line several appearances for a stable count/BT score.
  */
 export function makeBwsTuples(items: string[], k = 4, repeats = 2): BwsTuple[] {
+  if (!Number.isInteger(k) || k < 1) {
+    throw new Error(`k must be a positive integer (got ${k})`);
+  }
+  if (!Number.isInteger(repeats) || repeats < 0) {
+    throw new Error(`repeats must be a non-negative integer (got ${repeats})`);
+  }
   const n = items.length;
   if (n < k) throw new Error(`need >= ${k} items for a BWS tuple of size ${k} (got ${n})`);
   const tuples: BwsTuple[] = [];
@@ -137,7 +143,7 @@ export function fitBradleyTerry(
     N[wi][li]++;
     N[li][wi]++;
   }
-  let p = new Array(m).fill(1 / m);
+  const p = new Array(m).fill(1 / m);
   for (let iter = 0; iter < iterations; iter++) {
     const np = new Array(m).fill(0);
     for (let i = 0; i < m; i++) {
