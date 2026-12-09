@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-08
+
+- security(ci): add OpenSSF Scorecard workflow and Best Practices passing badge (#31, #34)
+- security: SHA-pin CI/release/Pages GitHub Actions, pin Dockerfile base image digests, add SLSA build provenance + Cosign keyless signing, Dependabot config, and `fast-check` property fuzzing (#32)
+- fix(ci): restore 40-char `cosign-installer` commit SHA (#33) and include `verify` in `release.yml` downstream `needs` arrays so `needs.verify.outputs.*` resolves on tag pushes
+
 ## [1.3.3] - 2026-12-06
 
 - fix(mcp): add behavior-accurate 4-hint ToolAnnotations across all 11 tools (#29)
