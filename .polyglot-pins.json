@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "pins": {
+    "3edd8c5a441cd8c0:ja": {
+      "lang": "ja",
+      "source": "Last N per-call traces (tool, mood, input, prompt fingerprint, retries, validators fired, latency) — one call reconstructs the generation pipeline",
+      "translation": "過去の N 回分の各呼び出しのトレース（ツール、ムード、入力、プロンプトフィンガープリント、再試行回数、トリガーされたバリデーター、レイテンシー）—一回の呼び出しで生成パイプラインを再構築します。",
+      "pinnedAt": "2026-12-11T12:03:32.917Z"
+    },
+    "d20c19cc33dfe9e9:ja": {
+      "lang": "ja",
+      "source": "The server reads its configuration from this `env` block (or the shell that launches it) — it does **not** auto-load a `.env` file. See [`.env.example`](.env.example) for every supported variable. If you installed the package globally, use `\"command\": \"sensor-humor\"` with no `args`.",
+      "translation": "サーバーはこの `env` ブロック（または起動元のシェル）から設定を読み取ります — `.env` ファイルを自動的に読み込むことは**ありません**。サポートされているすべての変数については [`.env.example`](.env.example) を参照してください。パッケージをグローバルにインストールした場合は、`args` を指定せずに `\"command\": \"sensor-humor\"` を使用してください。",
+      "pinnedAt": "2026-12-11T12:03:32.916Z"
+    }
+  }
+}

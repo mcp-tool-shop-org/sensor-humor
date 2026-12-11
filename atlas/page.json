@@ -37,64 +37,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 16,
+      "added": 1,
       "assigned": 0,
-      "changed": 37,
+      "changed": 7,
       "moved": 0,
-      "parts": 6,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `eslint.config.mjs`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also runs tests/character-director.test.ts, tests/fuzz.test.ts, tests/providers-colab.test.ts and 2 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "tests/character-director.test.ts",
-          "tests/fuzz.test.ts",
-          "tests/providers-colab.test.ts",
-          "tests/providers-neon.test.ts",
-          "tests/tool-annotations.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also starts by hand.",
-        "subjects": [
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 2 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/index.ts, `main` gained a step, `getProvider`, before `probeOllama`.",
-        "subjects": [
-          "src/index.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "16 files added and 37 changed content, across 6 parts.",
+        "sentence": "Nothing structural changed since 2026-12-11; 1 file added and 7 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "72165f40bb397c14d25f448370d230065c11239e",
-      "generatedAt": "2026-12-05T20:06:36.665Z"
+      "commit": "cd44f14e5e06db66fae8f436ef7c46892a6dc82c",
+      "generatedAt": "2026-12-11T09:47:47.590Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -179,7 +141,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "cd44f14e5e06db66fae8f436ef7c46892a6dc82c",
+  "commit": "980310d8cde778aaf4bfcbcc31ae5e8488ca5485",
   "defaultBranch": "main",
   "derived": "8 parts, mostly TypeScript (98 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
   "doors": [
@@ -495,7 +457,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-11T09:47:47.590Z",
+  "generatedAt": "2026-12-11T12:04:13.153Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",

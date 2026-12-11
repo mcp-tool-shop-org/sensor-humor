@@ -87,6 +87,10 @@
           "path": ".npmignore"
         },
         {
+          "hash": "7f7bd49fe356c7b5dcb274e4f900c7ebc4e5b33fc5e427759152fc17a3cec8bd",
+          "path": ".polyglot-pins.json"
+        },
+        {
           "hash": "3cd1d139da31e53fdde55544604137e2b4b85149f4b4b5781f145ad9d6b51b87",
           "path": "CHANGELOG.md"
         },
@@ -103,23 +107,23 @@
           "path": "LICENSE"
         },
         {
-          "hash": "bfdeba535ee5c74497d4b1b750d26ff6d5f3bcd8615f922372b612cbeefd3d4d",
+          "hash": "105b023207da5b1a9ffdd16489c4ccaac1efa8052ff22bedd1f3487956ad4ffb",
           "path": "README.es.md"
         },
         {
-          "hash": "78e69c57899d9a9e426a322500e594c8b63c76c95f485f413f1dd690191ffcd7",
+          "hash": "138a340e69b012c73b686bc1720a6f7f941f8298a0f79aa3535ab1f7534a53e5",
           "path": "README.fr.md"
         },
         {
-          "hash": "d86e24788488ce9363dba38d60eeada299af111f32f5ced2ee6933a24fd96cff",
+          "hash": "df1b9e2db30e7a77f259af6af0b1234d3b982bcef3701b687590c02b5ebb9c28",
           "path": "README.hi.md"
         },
         {
-          "hash": "316c68cee22ec6dfa0c2ecd430292c000ceb1bba7e45dd3c907e719ae12dfca9",
+          "hash": "0176edacfbfeec056eaf31ad9658216ce39b879c25e10d32cdb5d2b4741f4508",
           "path": "README.it.md"
         },
         {
-          "hash": "9457cab41a678ec7755dfbf87da9a9d1a76fcb594a217f525117878d5b234326",
+          "hash": "573f954d7dcfe0b760a85e58250a59edd950c786bf46dd958a3d7981f6e4e5df",
           "path": "README.ja.md"
         },
         {
@@ -127,11 +131,11 @@
           "path": "README.md"
         },
         {
-          "hash": "335ea1d81615d20f204bcf42fe3f31e764e706a1c24effbedb15df67ed17756e",
+          "hash": "06c042727b1b31f7a11431f9325ecd66d5e91c63e5788a2a7f4ce1ce9f20ae65",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "d001ae0ae99a0787e024894315ccc93bdae01ba7e7fa3e4c1c63c9d60fb1e43f",
+          "hash": "ad48ada037f6eccd556c87cb4c0fd97c672a1281ea600c7d61e39a19d574d7d4",
           "path": "README.zh.md"
         },
         {
@@ -6151,8 +6155,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "cd44f14e5e06db66fae8f436ef7c46892a6dc82c",
-    "tracked": 170
+    "commit": "980310d8cde778aaf4bfcbcc31ae5e8488ca5485",
+    "tracked": 171
   },
   "landings": [
     {

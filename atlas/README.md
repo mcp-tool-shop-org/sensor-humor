@@ -1,19 +1,14 @@
 # sensor-humor: how it works
 
-Mapped at 2026-12-11 from commit cd44f14 by Atlas 1.28.0.
+Mapped at 2026-12-11 from commit 980310d by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (98 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.
 
-## What changed since 2026-12-05 (72165f4)
+## What changed since 2026-12-11 (cd44f14)
 
-- CI's push trigger now also names `eslint.config.mjs`.
-- CI now also runs tests/character-director.test.ts, tests/fuzz.test.ts, tests/providers-colab.test.ts and 2 more.
-- Release now also starts by hand.
-- And 2 more changes to doors.
-- In src/index.ts, `main` gained a step, `getProvider`, before `probeOllama`.
-- 16 files added and 37 changed content, across 6 parts.
+Nothing structural changed since 2026-12-11; 1 file added and 7 changed content.
 
 ## What comes in
 
