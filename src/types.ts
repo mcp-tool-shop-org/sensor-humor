@@ -39,6 +39,69 @@ export const ROAST_CONTEXTS = ['code', 'error', 'idea', 'situation'] as const;
 
 export type RoastContext = (typeof ROAST_CONTEXTS)[number];
 
+// --- Inference backends & character autonomy ---
+
+export const PROVIDER_KINDS = ['ollama', 'neon', 'colab'] as const;
+export type ProviderKind = (typeof PROVIDER_KINDS)[number];
+
+export const AUTONOMY_MODES = ['auto', 'skeleton', 'guided', 'autonomous'] as const;
+export type AutonomyMode = (typeof AUTONOMY_MODES)[number];
+export type ResolvedAutonomyMode = Exclude<AutonomyMode, 'auto'>;
+
+export const DELIVERY_BEATS = [
+  'deadpan',
+  'slow-burn',
+  'snap',
+  'the-tell',
+  'conspiratorial',
+  'escalating',
+  'withheld',
+] as const;
+export type DeliveryBeat = (typeof DELIVERY_BEATS)[number];
+
+/**
+ * Semantic voice personality sliders (ROADMAP v2.0 P4).
+ * Centered at 1.0 (neutral character baseline); clamped to [0.25, 2.0].
+ *   - energy:  >1 faster tempo + firmer volume; <1 slower, more languid
+ *   - sarcasm: >1 slower pre-target drag + controlled F0 compression / dry edge (Li et al. 2026)
+ *   - chaos:   >1 wider phoneme-rhythm and pitch variance
+ */
+export interface VoiceOverrides {
+  energy?: number;
+  sarcasm?: number;
+  chaos?: number;
+}
+
+/** Piper ONNX VITS synthesis parameters, clamped to naturalness-safe ranges. */
+export interface PiperProsody {
+  length_scale: number;
+  noise_scale: number;
+  noise_w_scale: number;
+  volume: number;
+}
+
+/**
+ * Utterance-adaptive voice and acting direction attached to comedy outputs.
+ * Pairs directly with mcp-voice-soundboard (Piper ONNX) or promptable neural TTS.
+ */
+export interface VoiceDirection {
+  piper_voice: string;
+  character: string;
+  delivery_beat: DeliveryBeat;
+  prosody: PiperProsody;
+  acting_cue: string;
+  /** TTS-ready delivery script (adds subtle pre-turn pause beats without altering display text). */
+  spoken_text: string;
+}
+
+/** Recurring developer/session motif tracked for longitudinal character rapport (DualMem / ZifaMem). */
+export interface SessionMotif {
+  motif: string;
+  count: number;
+  first_turn: number;
+  last_turn: number;
+}
+
 // --- Session state ---
 
 export interface RunningGag {
@@ -84,6 +147,9 @@ export interface MoodSetResult {
   mood: MoodStyle;
   description: string;
   voice_notes: string;
+  character_direction?: string;
+  autonomy_mode?: AutonomyMode;
+  voice?: VoiceDirection;
 }
 
 export interface MoodGetResult {
@@ -92,6 +158,11 @@ export interface MoodGetResult {
   session_gag_count: number;
   /** `auto` plus the current mood's overlay allow-list (F-f0b39d16). */
   allowed_techniques: ComicTechnique[];
+  character_direction?: string;
+  autonomy_mode?: AutonomyMode;
+  resolved_autonomy?: ResolvedAutonomyMode;
+  rapport_stage?: string;
+  voice?: VoiceDirection;
 }
 
 /**
@@ -138,6 +209,8 @@ export interface ComicTimingResult extends Degradable {
   rewrite: string;
   technique_used: string;
   callback_source?: string;
+  device_used?: string;
+  voice?: VoiceDirection;
 }
 
 export interface RoastResult extends Degradable {
@@ -148,6 +221,8 @@ export interface RoastResult extends Degradable {
   technique_used?: ComicTechnique;
   callback_source?: string;
   callback_honored?: boolean;
+  device_used?: string;
+  voice?: VoiceDirection;
 }
 
 export interface HeckleResult extends Degradable {
@@ -157,16 +232,31 @@ export interface HeckleResult extends Degradable {
   technique_used?: ComicTechnique;
   callback_source?: string;
   callback_honored?: boolean;
+  device_used?: string;
+  voice?: VoiceDirection;
 }
 
 export interface CatchphraseGenerateResult extends Degradable {
   phrase: string;
   is_fresh: boolean;
+  voice?: VoiceDirection;
 }
 
 export interface CatchphraseCallbackResult extends Degradable {
   phrase: string;
   use_count: number;
+  voice?: VoiceDirection;
+}
+
+export interface SidekickReactResult extends Degradable {
+  line: string;
+  subtext?: string;
+  mood: MoodStyle;
+  device_used: string;
+  delivery_beat: DeliveryBeat;
+  callback_source?: string;
+  callback_honored?: boolean;
+  voice: VoiceDirection;
 }
 
 export interface GenerationMetadata {

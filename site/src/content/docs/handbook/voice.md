@@ -46,10 +46,10 @@ VOICE_SOUNDBOARD_PIPER_MODEL_DIR=/path/to/piper/models \
 npm start
 ```
 
-3. After any sensor-humor tool call, speak the result:
+3. After any sensor-humor tool call, speak the result using the utterance-adapted `voice` block returned on every comedy output (`result.voice.spoken_text` includes pre-turn comic pause beats and `result.voice.prosody` carries the clamped Piper knobs, tunable via `voice_overrides: { energy, sarcasm, chaos }`):
 
 ```
-voice_speak({ text: result.roast, mood: "roast" })
+voice_speak({ text: result.voice.spoken_text, mood: "roast" })
 ```
 
 ## Kokoro fallback

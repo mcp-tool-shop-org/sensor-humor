@@ -10,7 +10,7 @@
  *
  * Zero deps. CI and `npm run pack:check` both call this.
  */
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 
 /**
  * Gzipped cap — the original v1.1 ROADMAP gate. Language READMEs are force-included by npm;
@@ -26,11 +26,10 @@ function parsePackJson(stdout) {
   return Array.isArray(parsed) ? parsed[0] : parsed;
 }
 
-// shell:true is required on Windows (Node 22 spawnSync of npm.cmd is EINVAL without it).
-// Args are literals — no user input.
-const stdout = execFileSync('npm', ['pack', '--dry-run', '--json'], {
+// Literal command string via execSync avoids Node 24+ DEP0190 (execFileSync args + shell:true)
+// while remaining cross-platform on Windows (npm.cmd) and POSIX.
+const stdout = execSync('npm pack --dry-run --json', {
   encoding: 'utf8',
-  shell: true,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 const info = parsePackJson(stdout);

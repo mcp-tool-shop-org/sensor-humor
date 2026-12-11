@@ -33,12 +33,12 @@ describe('index module', () => {
     expect(src).toContain('heckle(target, technique ?? \'auto\')');
   });
 
-  it('registers all 11 tools', () => {
+  it('registers all 12 tools (including sidekick_react)', () => {
     const src = readFileSync('src/index.ts', 'utf-8');
     const toolRegistrations = src.match(/server\.tool\(/g);
     expect(toolRegistrations).not.toBeNull();
-    // 10 original + debug_chain (ROADMAP v2.0 "Chain Trace Tool").
-    expect(toolRegistrations!.length).toBe(11);
+    // 10 original + debug_chain + sidekick_react.
+    expect(toolRegistrations!.length).toBe(12);
   });
 
   it('registers the debug_chain trace tool', () => {

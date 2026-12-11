@@ -4,7 +4,7 @@ Thank you for contributing to `@mcptoolshop/sensor-humor`!
 
 ## Development Setup
 
-1. Clone the repository and install dependencies from the committed lockfile (Node >= 20 required):
+1. Clone the repository and install dependencies from the committed lockfile (Node >= 22 required):
 
    ```bash
    npm ci

@@ -7,9 +7,12 @@ sidebar:
 
 ## Prerequisites
 
-- **Node.js 18+**
-- **Ollama** running locally with `qwen2.5:7b` pulled (or set `SENSOR_HUMOR_MODEL` for a different model)
-- An MCP client (Claude Code, Cursor, or any MCP-compatible host)
+- **Node.js 22+**
+- **One inference backend:**
+  - **Ollama** running locally with `qwen2.5:7b` pulled (`ollama pull qwen2.5:7b`), **or**
+  - **Google Gemini API (`SENSOR_HUMOR_PROVIDER=neon`)** with `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) for `gemini-4-neon`, **or**
+  - **Google Colab Compute Units (`SENSOR_HUMOR_PROVIDER=colab`)** with `google-colab-cli` (`uv tool install google-colab-cli`)
+- An MCP client (Claude Code, Cursor, VS Code, or OpenCode)
 
 Optional for voice:
 - **mcp-voice-soundboard** with Piper backend

@@ -23,12 +23,15 @@ Built for developers: gentle burns on code smells, dry deadpan error messages, c
 
 ## Features
 
-- 6 moods, each tuned with a fill-in-the-blank skeleton prompt for predictable, high-quality output
-- Session state: running gags, recent bits ring buffer (max 20), catchphrase Map — optionally persisted to disk (`SENSOR_HUMOR_PERSIST`) so callbacks survive a server restart
-- 11 tools: mood_set/mood_get, comic_timing, roast, heckle, catchphrase_generate/catchphrase_callback, running_gag, debug_status, debug_chain, session_reset
-- Local Ollama backend (qwen2.5:7b default, configurable via `SENSOR_HUMOR_MODEL`)
-- Voice pairing: mcp-voice-soundboard with Piper TTS (prosody knobs: length_scale, noise_scale, noise_w_scale, volume)
-- Deterministic: JSON schema enforcement, validation, retry on bad output, mood inheritance enforced
+- **6 inhabited characters (not joke-vending templates):** each mood is wired to a 5-layer Character Voice Profile (`Psyche`, `Theme`, `Rhetoric`, `Delivery`, `Stance`, `the_tell`), rotating rhetorical devices and building longitudinal rapport across a coding session
+- **Scale-aware autonomy & showrunner direction:** `SENSOR_HUMOR_AUTONOMY` (`auto` default) keeps local 7B models structurally guided while unlocking full character autonomy on **Gemini 4 Neon** and **14B+ Colab GPUs** — plus live `direction` on `mood_set` and `sidekick_react`
+- **3 pluggable inference backends (zero extra npm deps):**
+  - **Local Ollama (`ollama`, default):** `qwen2.5:7b` on loopback (`http://127.0.0.1:11434`)
+  - **Google Gemini 4 Neon (`neon`):** drop in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) to run `gemini-4-neon` via Google's Interactions API (`store: false` stateless privacy, `thinking_level: "low"` fast comic timing)
+  - **Google Colab Compute Units (`colab`):** burn bundled Google AI / Colab Pro CUs on a warm GPU VM (`L4` default, `T4`, `A100`, `G4`) via `google-colab-cli`, with CU balance/rate guards and automatic orphan-VM teardown on exit
+- **Utterance-adaptive voice & prosody (`voice`):** every comedy output returns Piper ONNX VITS prosody (`length_scale`, `noise_scale`, `noise_w_scale`, `volume`), an `acting_cue`, pre-turn pause-shaped `spoken_text`, and optional `voice_overrides` (`energy`, `sarcasm`, `chaos`)
+- **12 tools with 4-hint MCP `ToolAnnotations`:** `mood_set`/`mood_get`, `sidekick_react`, `comic_timing`, `roast`, `heckle`, `catchphrase_generate`/`catchphrase_callback`, `running_gag`, `debug_status`, `debug_chain`, `session_reset`
+- **Deterministic safety & reliability floor:** JSON schema enforcement, 6-stage homoglyph/leetspeak harsh filter, simile & language-conformance gates, circuit breaker, and a closed `degraded_reason` union
 
 ## Moods
 
@@ -45,8 +48,11 @@ All moods inherit voice + prosody via mcp-voice-soundboard (Piper recommended).
 
 ## Requirements
 
-- Node.js 18+
-- Ollama running locally with `qwen2.5:7b` pulled (or set `SENSOR_HUMOR_MODEL` for a different model)
+- Node.js 22+
+- **One inference backend:**
+  - **Local Ollama (default):** Ollama running locally with `qwen2.5:7b` pulled (`ollama pull qwen2.5:7b`), **or**
+  - **Google Gemini API (`neon`):** `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) for `gemini-4-neon`, **or**
+  - **Google Colab Compute Units (`colab`):** `google-colab-cli` (`uv tool install google-colab-cli` on Linux, macOS, or Windows WSL) authenticated with available Compute Units
 - mcp-voice-soundboard installed & running (Piper backend recommended, optional)
 - @modelcontextprotocol/sdk
 
@@ -69,7 +75,9 @@ docker run -i --rm -e OLLAMA_HOST=http://host.docker.internal:11434 \
 
 ### Configure your MCP client
 
-Register sensor-humor as a stdio server in your client's MCP config. For Claude Code / Claude Desktop (`claude_desktop_config.json`) or any `mcpServers`-shaped config:
+Register sensor-humor as a stdio server in your client's MCP config (`claude_desktop_config.json`, Cursor, VS Code, or OpenCode):
+
+#### Option A: Local Ollama (default, zero cloud egress)
 
 ```json
 {
@@ -78,8 +86,46 @@ Register sensor-humor as a stdio server in your client's MCP config. For Claude 
       "command": "npx",
       "args": ["-y", "@mcptoolshop/sensor-humor"],
       "env": {
+        "SENSOR_HUMOR_PROVIDER": "ollama",
         "SENSOR_HUMOR_MODEL": "qwen2.5:7b",
         "OLLAMA_HOST": "http://127.0.0.1:11434"
+      }
+    }
+  }
+}
+```
+
+#### Option B: Gemini 4 Neon Sidekick (Google API)
+
+```json
+{
+  "mcpServers": {
+    "sensor-humor": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/sensor-humor"],
+      "env": {
+        "SENSOR_HUMOR_PROVIDER": "neon",
+        "SENSOR_HUMOR_MODEL": "gemini-4-neon",
+        "GEMINI_API_KEY": "your-google-ai-studio-key"
+      }
+    }
+  }
+}
+```
+
+#### Option C: Google Colab Compute Units (`google-colab-cli`)
+
+```json
+{
+  "mcpServers": {
+    "sensor-humor": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/sensor-humor"],
+      "env": {
+        "SENSOR_HUMOR_PROVIDER": "colab",
+        "SENSOR_HUMOR_COLAB_GPU": "L4",
+        "SENSOR_HUMOR_MODEL": "qwen2.5:14b",
+        "SENSOR_HUMOR_COLAB_MIN_BALANCE": "2.0"
       }
     }
   }
@@ -127,17 +173,18 @@ All tools inherit current mood from session.
 
 | Tool | Signature | Description |
 |------|-----------|-------------|
-| `mood_set` | `(style: string)` | Set active mood (dry, roast, chaotic, cheeky, cynic, zoomer) |
-| `mood_get` | `()` | Current mood + gag count + `allowed_techniques` for the active mood |
-| `comic_timing` | `(text, technique?)` | Rewrite with comedic delivery (rule-of-three, misdirection, escalation, callback, understatement, auto) |
-| `roast` | `(target, context?, technique?)` | Affectionate burn in current mood voice, returns severity 1-5. Context: code, error, idea, situation. Optional technique overlay must be valid for the current mood (invalid combos are refused). |
-| `heckle` | `(target, technique?)` | Short pointed jab. Optional technique overlay, same mood×technique matrix as roast. |
-| `catchphrase_generate` | `(context?)` | Create reusable bit (stored in session) |
-| `catchphrase_callback` | `()` | Reuse most-used catchphrase (or null) |
+| `mood_set` | `(style, direction?, autonomy?, voice_overrides?)` | Set active character mood (`dry`, `roast`, `chaotic`, `cheeky`, `cynic`, `zoomer`), optional showrunner stage direction, autonomy tier, and voice sliders |
+| `mood_get` | `()` | Current mood, active direction/autonomy, rapport stage, gag count, `allowed_techniques`, and baseline `voice` |
+| `sidekick_react` | `(moment, direction?, voice_overrides?)` | Autonomous character reaction to a live session moment — returns spoken `line`, covert `subtext`, chosen `device_used`, `delivery_beat`, and utterance-adapted `voice` |
+| `comic_timing` | `(text, technique?, voice_overrides?)` | Rewrite with comedic delivery (rule-of-three, misdirection, escalation, callback, understatement, auto) + `voice` prosody |
+| `roast` | `(target, context?, technique?, voice_overrides?)` | Affectionate burn in current mood voice, returns severity 1-5 + `voice` prosody. Optional technique overlay must be valid for the current mood. |
+| `heckle` | `(target, technique?, voice_overrides?)` | Short pointed jab + `voice` prosody. Optional technique overlay, same mood×technique matrix as roast. |
+| `catchphrase_generate` | `(context?)` | Create reusable bit (stored in session) + `voice` prosody |
+| `catchphrase_callback` | `()` | Reuse most-used catchphrase (or null) + `voice` prosody |
 | `running_gag` | `(setup, tag)` | Plant a recurring bit the sidekick can call back to later (safety-gated). Becomes a callback candidate after `SENSOR_HUMOR_GAG_MIN_DISTANCE` turns; retires after `SENSOR_HUMOR_GAG_MAX_FIRES` fires |
-| `debug_status` | `()` | Live backend health (Ollama reachable, model pulled), resolved config, fallback/rate counts, and session state |
+| `debug_status` | `()` | Live backend health (Ollama, Gemini Neon, or Colab CUs), character profile/autonomy/rapport state, fallback/rate counts, and session state |
 | `debug_chain` | `(limit?)` | Last N per-call traces (tool, mood, input, prompt fingerprint, retries, validators fired, latency) — one call reconstructs the generation pipeline |
-| `session_reset` | `()` | Reset all session state (mood, gags, bits, catchphrases, traces, turn counter) |
+| `session_reset` | `()` | Reset all session state (mood, direction, rapport motifs, gags, bits, catchphrases, traces, turn counter) |
 
 **Degraded output (typed, machine-branchable):** when a tool can't return a genuine model generation it returns an in-voice canned line plus `degraded: true` and a `degraded_reason` from a **closed set** a consuming agent can branch on exhaustively: `safety-filter` (a slur/simile/meta-leak was substituted) · `language` (the model code-switched out of the Latin script and an English line was substituted — a conformance degrade, not a safety one) · `connection` · `timeout` · `model-not-found` · `auth` · `rate-limit` · `server` · `http` · `json-parse` · `validation` · `exhausted` · `unknown`. A genuine generation carries **no** `degraded` flag — its absence is the positive signal. **All** comedy tools carry this, including `catchphrase_callback` (a safety-substituted recall is flagged, never passed off as a genuine one). `roast`/`heckle` also echo the active `mood`; `catchphrase_generate` returns `is_fresh` (`true` = newly minted, `false` = an existing session catchphrase reused).
 
@@ -159,23 +206,41 @@ Each mood maps to a distinct Piper voice + prosody configuration:
 ## Environment Variables
 
 ```bash
-# sensor-humor
-SENSOR_HUMOR_DEBUG=true                # verbose prompt/response dumps
-SENSOR_HUMOR_TIMEOUT_MS=30000          # Ollama call timeout in ms (default: 30000; invalid values fall back to default)
-SENSOR_HUMOR_TEMPERATURE=0.55          # generation temperature, clamped 0.0-2.0 (default: 0.55)
-SENSOR_HUMOR_PROMPT_VERSION=1          # prompt set version (dry.v2 is the exemplar; set 2 to load v2 where it exists, else per-mood v1 fallback)
-SENSOR_HUMOR_MODEL=qwen2.5:7b         # Ollama model (default: qwen2.5:7b)
-SENSOR_HUMOR_PERSIST=false             # persist session to ~/.sensor-humor/session.json (survives restart; 24h expiry)
-SENSOR_HUMOR_SESSION_DIR=              # override the session directory (default: ~/.sensor-humor)
-SENSOR_HUMOR_MAX_RETRIES=1             # Ollama generation retries on bad output (0-3; default: 1)
-SENSOR_HUMOR_GAG_MIN_DISTANCE=2        # turns before a planted running_gag is callback-eligible (default: 2)
-SENSOR_HUMOR_GAG_MAX_FIRES=3           # times a running gag fires before it retires (default: 3)
-SENSOR_HUMOR_FULL_TRACE=false          # debug_chain also captures full prompt/raw/parsed text (default: false)
-OLLAMA_HOST=http://127.0.0.1:11434    # Ollama API host (default: http://127.0.0.1:11434)
-OLLAMA_API_KEY=                        # Bearer token for a remote/cloud Ollama (e.g. https://ollama.com); unset for local
+# provider & character autonomy
+SENSOR_HUMOR_PROVIDER=ollama            # ollama (default) | neon (Google Gemini API) | colab (Colab Compute Units)
+SENSOR_HUMOR_MODEL=qwen2.5:7b          # defaults by provider: qwen2.5:7b (ollama) | gemini-4-neon (neon) | qwen2.5:14b (colab)
+SENSOR_HUMOR_AUTONOMY=auto              # auto (autonomous on neon & >=14B colab, guided on 7B) | skeleton | guided | autonomous
+
+# Google Gemini 4 Neon (when SENSOR_HUMOR_PROVIDER=neon)
+GEMINI_API_KEY=                         # Google AI Studio / Gemini API key (or GOOGLE_API_KEY)
+SENSOR_HUMOR_THINKING_LEVEL=low         # low (default) | medium | high | xhigh
+SENSOR_HUMOR_GEMINI_STORE=false         # false (default, zero cloud retention) | true
+
+# Google Colab Compute Units (when SENSOR_HUMOR_PROVIDER=colab)
+SENSOR_HUMOR_COLAB_GPU=L4               # T4 | L4 (default) | A100 | G4 | H100 | CPU
+SENSOR_HUMOR_COLAB_HIGH_MEM=false       # pass --high-mem to colab new
+SENSOR_HUMOR_COLAB_SESSION=sensor-humor # active Colab session name
+SENSOR_HUMOR_COLAB_AUTO_START=true      # auto-provision VM if session isn't running
+SENSOR_HUMOR_COLAB_STOP_ON_EXIT=true    # auto-stop self-provisioned VM on MCP shutdown
+SENSOR_HUMOR_COLAB_MIN_BALANCE=1.0      # minimum CU balance required to auto-provision
+SENSOR_HUMOR_COLAB_MAX_RATE=            # optional max CU/hr rate ceiling
+
+# general & Ollama settings
+SENSOR_HUMOR_DEBUG=true                 # verbose prompt/response dumps
+SENSOR_HUMOR_TIMEOUT_MS=30000           # call timeout in ms (default: 30000)
+SENSOR_HUMOR_TEMPERATURE=0.55           # Ollama/Colab generation temperature, clamped 0.0-2.0
+SENSOR_HUMOR_PROMPT_VERSION=1           # prompt set version (dry.v2 exemplar; v1 fallback)
+SENSOR_HUMOR_PERSIST=false              # persist session to ~/.sensor-humor/session.json (0700/0600, 1 MiB cap, 24h expiry)
+SENSOR_HUMOR_SESSION_DIR=               # override the session directory (default: ~/.sensor-humor)
+SENSOR_HUMOR_MAX_RETRIES=1              # generation retries on bad output (0-3; default: 1)
+SENSOR_HUMOR_GAG_MIN_DISTANCE=2         # turns before a planted running_gag is callback-eligible
+SENSOR_HUMOR_GAG_MAX_FIRES=3            # times a running gag fires before it retires
+SENSOR_HUMOR_FULL_TRACE=false           # debug_chain also captures full prompt/raw/parsed text
+OLLAMA_HOST=http://127.0.0.1:11434     # Ollama API host (default: http://127.0.0.1:11434)
+OLLAMA_API_KEY=                         # Bearer token for remote Ollama over https:// (refuses plain http:// off-loopback)
 
 # voice integration (in voice-soundboard)
-VOICE_SOUNDBOARD_ENGINE=piper          # or kokoro (default)
+VOICE_SOUNDBOARD_ENGINE=piper           # or kokoro (default)
 VOICE_SOUNDBOARD_PIPER_MODEL_DIR=/path/to/piper/models
 ```
 
@@ -198,9 +263,10 @@ VOICE_SOUNDBOARD_PIPER_MODEL_DIR=/path/to/piper/models
 
 ## Security & Trust
 
-- **Local by default** — talks to Ollama on `localhost` via HTTP. `OLLAMA_HOST` may point elsewhere (e.g. a remote/cloud Ollama); that is the only external egress and is the operator's explicit choice
-- **File system** — none by default. With `SENSOR_HUMOR_PERSIST=true` it reads/writes one file, `~/.sensor-humor/session.json` (override the directory with `SENSOR_HUMOR_SESSION_DIR`), containing only your session's comedy state (bits, gags, catchphrases) — no credentials. The file auto-expires after 24h
-- **Secrets** — none by default. If you point `OLLAMA_HOST` at a remote/cloud Ollama, set `OLLAMA_API_KEY`; it is read from the environment and sent only as a `Bearer` header to that host — never logged, persisted, or echoed (`debug_status` reports only *whether* a key is set, never its value)
+- **Local by default** — talks to Ollama on `127.0.0.1` via HTTP. Opting into `SENSOR_HUMOR_PROVIDER=neon` connects over `https://` to Google's Interactions API (`store: false` by default); opting into `SENSOR_HUMOR_PROVIDER=colab` runs inside your authenticated Google Colab runtime via `google-colab-cli`; pointing `OLLAMA_HOST` at a remote server with `OLLAMA_API_KEY` **enforces `https://`** and fails closed on unencrypted non-loopback `http://` (unless `SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true` is explicitly set for a trusted private tunnel)
+- **File system** — none by default. With `SENSOR_HUMOR_PERSIST=true` it reads/writes one owner-restricted file, `~/.sensor-humor/session.json` (`0700` dir / `0600` file on POSIX, 1 MiB pre-parse cap, override directory with `SENSOR_HUMOR_SESSION_DIR`), containing only your session's comedy state — no credentials. Auto-expires after 24h
+- **Secrets** — none by default. `OLLAMA_API_KEY`, `GEMINI_API_KEY`, and `GOOGLE_API_KEY` are read strictly from environment variables, sent only over authenticated headers, and never logged, persisted, or echoed (`debug_status` reports only boolean presence); `colab-runtime-proxy-token` JWTs are scrubbed before stderr diagnostics
+- **Indirect prompt-injection boundary** — MCP tool outputs flow into your host LLM's context window. Do **not** route untrusted third-party text (public chat, scraped web pages, untrusted issue comments) through `sensor-humor` into a privileged host agent without downstream semantic moderation
 - **No telemetry** — nothing is collected or sent
 - **Session state is in-memory by default** — dies when the server process stops; opt into disk persistence with `SENSOR_HUMOR_PERSIST`
 - **Input sanitization** — all user-provided text is normalized and sanitized before prompt injection: Unicode NFKC fold, zero-width/bidi/format chars stripped, common homoglyphs folded to ASCII, newlines stripped, control chars removed, length capped
@@ -216,7 +282,7 @@ Host LLM (Claude, etc.)
 sensor-humor MCP server (TypeScript, stdio)
   | builds mood prompt + session state
   v
-Ollama (qwen2.5:7b-instruct, local)
+Ollama (`qwen2.5:7b` local) | Gemini 4 Neon (`gemini-4-neon`) | Google Colab GPU (`qwen2.5:14b`)
   | returns JSON (schema-enforced)
   v
 sensor-humor validates -> updates session -> returns to host

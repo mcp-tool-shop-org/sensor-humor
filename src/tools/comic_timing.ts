@@ -8,10 +8,13 @@ import { getSession, fullTraceEnabled } from '../session.js';
 import { baseSystemPrefix } from '../prompts/base.js';
 import { getMoodSystemPrompt } from '../prompts/loader.js';
 import { generateComedy, recordSafetyFilterFire } from '../ollama.js';
-import type { ComicTechnique, ComicTimingResult } from '../types.js';
+import { getModel, getProvider } from '../providers/config.js';
+import type { ComicTechnique, ComicTimingResult, VoiceOverrides } from '../types.js';
 import { hasSimileLeak, SIMILE_RETRY_SUFFIX, hasHarshLeak, hasLanguageLeak, LANGUAGE_RETRY_SUFFIX, sanitizeForPrompt, voicedSafeFallback, STATIC_SAFE_FALLBACK } from '../validators.js';
 import { ROAST_LABEL_PATTERN } from './roast.js';
 import { buildTechniqueGuidance, isVerbatimCallback } from './techniques.js';
+import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
+import { directVoice } from '../character/voice-director.js';
 
 const ComicTimingSchema = z.object({
   rewrite: z.string().max(300),
@@ -65,25 +68,39 @@ const COMIC_TIMING_JSON_SCHEMA = {
 export async function comicTiming(
   text: string,
   technique: ComicTechnique = 'auto',
+  voiceOverrides?: VoiceOverrides,
 ): Promise<ComicTimingResultWithHonor> {
   const session = getSession();
   session.tick();
-  // Snapshot the mood ONCE at entry (matches roast.ts / heckle.ts). Reading session.mood again
-  // after an await would let a concurrent mood_set flip the mood mid-call, so the roast-label
-  // retry decision and the voiced fallback below would enforce/voice the WRONG mood (tools-002).
-  // Content safety is unaffected either way; this fixes voice consistency only.
   const mood = session.mood;
+  const autonomy = resolveAutonomyMode({
+    sessionMode: session.autonomy_mode,
+    provider: getProvider(),
+    model: getModel(),
+  });
+  session.observeInputMotifs(text);
 
   // Check for callback candidates
   const callbackCandidates = session.findCallbackCandidates(text);
   const hasCallbacks = callbackCandidates.length > 0 || session.recent_bits.length > 0;
+  const characterBrief = buildCharacterActingBrief({
+    mood,
+    autonomy,
+    turn: session.turn_counter,
+    recentDevices: session.recent_devices,
+    motifs: session.session_motifs,
+    characterDirection: session.character_direction,
+  });
 
   // Build the full system prompt
   const systemPrompt = [
     baseSystemPrefix(),
     getMoodSystemPrompt(mood),
+    characterBrief,
     `\nSESSION CONTEXT:\n${session.stateSummary()}`,
-  ].join('\n\n');
+  ]
+    .filter((s) => s.length > 0)
+    .join('\n\n');
 
   // Build the user prompt
   const techniqueGuide = buildTechniqueGuidance(technique, hasCallbacks);
@@ -172,10 +189,15 @@ Respond with JSON only.`;
     }
   }
 
-  // Roast pattern nudge: if roast mood and no verdict/label pattern, retry with hint.
-  // Uses the entry-snapshot `mood`, not session.mood, so a concurrent mood_set during an await
-  // above cannot flip this decision (tools-002).
-  if (!result.fallback_reason && mood === 'roast' && !ROAST_LABEL_PATTERN.test(result.data.rewrite)) {
+  // Roast pattern nudge: if roast mood and not in autonomous character mode, enforce verdict/label
+  // pattern via retry so ~7B guided/skeleton runs keep the diagnostic anchor. In autonomous mode
+  // (gemini-4-neon / 14B+ Colab), the character is free to drop the prefix when a direct line hits harder.
+  if (
+    !result.fallback_reason &&
+    autonomy !== 'autonomous' &&
+    mood === 'roast' &&
+    !ROAST_LABEL_PATTERN.test(result.data.rewrite)
+  ) {
     validatorsTriggered.push('roast-label');
     result = await gen(`${userPrompt}\n\nStart with a label like "Verdict:", "Diagnosis:", or "Classification:" followed by 1 tight sentence.`);
   }
@@ -226,6 +248,7 @@ Respond with JSON only.`;
 
   // Update session state
   session.pushBit(result.data.rewrite, result.data.technique_used);
+  session.recordDevice(result.data.technique_used);
 
   // If the model used a callback, update the gag's usage count and record whether the claimed
   // callback was actually HONORED — i.e. callback_source matched a real gag candidate. A gate
@@ -299,5 +322,14 @@ Respond with JSON only.`;
       : {}),
   });
 
-  return result.data;
+  const voice = directVoice({
+    mood,
+    text: result.data.rewrite,
+    overrides: voiceOverrides ?? session.voice_overrides,
+  });
+
+  return {
+    ...result.data,
+    voice,
+  };
 }

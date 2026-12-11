@@ -9,7 +9,8 @@ import { baseSystemPrefix } from '../prompts/base.js';
 import { overlayCoexistenceBlock } from '../prompts/overlay.js';
 import { getMoodSystemPrompt } from '../prompts/loader.js';
 import { generateComedy, recordSafetyFilterFire } from '../ollama.js';
-import type { RoastContext, RoastResult, MoodStyle, ComicTechnique } from '../types.js';
+import { getModel, getProvider } from '../providers/config.js';
+import type { RoastContext, RoastResult, MoodStyle, ComicTechnique, VoiceOverrides } from '../types.js';
 import { hasSimileLeak, SIMILE_RETRY_SUFFIX, hasHarshLeak, hasLanguageLeak, LANGUAGE_RETRY_SUFFIX, sanitizeForPrompt, voicedSafeFallback, STATIC_SAFE_FALLBACK } from '../validators.js';
 import {
   assertMoodTechnique,
@@ -18,6 +19,8 @@ import {
   matchCallbackGag,
   resolveOverlayTechnique,
 } from './techniques.js';
+import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
+import { directVoice } from '../character/voice-director.js';
 
 const RoastSchema = z.object({
   roast: z.string().max(200),
@@ -80,12 +83,19 @@ export async function roast(
   target: string,
   context: RoastContext = 'code',
   technique: ComicTechnique = 'auto',
+  voiceOverrides?: VoiceOverrides,
 ): Promise<RoastResult> {
   const session = getSession();
   const mood = session.mood;
   // F-4a7e6c91: validation before tick — a refused overlay must not age gag distance.
   assertMoodTechnique(mood, technique);
   session.tick();
+  const autonomy = resolveAutonomyMode({
+    sessionMode: session.autonomy_mode,
+    provider: getProvider(),
+    model: getModel(),
+  });
+  session.observeInputMotifs(target);
 
   const callbackCandidates = session.findCallbackCandidates(target);
   const hasEligibleGags = callbackCandidates.length > 0;
@@ -97,10 +107,19 @@ export async function roast(
       ? `\nCALLBACK MATERIAL AVAILABLE:\n${callbackCandidates.map((g) => `- "${sanitizeForPrompt(g.setup)}" (tag: ${sanitizeForPrompt(g.tag)})`).join('\n')}`
       : '';
 
+  const characterBrief = buildCharacterActingBrief({
+    mood,
+    autonomy,
+    turn: session.turn_counter,
+    recentDevices: session.recent_devices,
+    motifs: session.session_motifs,
+    characterDirection: session.character_direction,
+  });
   const coexistence = overlayCoexistenceBlock(mood, effective);
   const systemPrompt = [
     baseSystemPrefix(),
     getMoodSystemPrompt(mood),
+    characterBrief,
     buildRoastGuidance(mood, effective, hasCallbacks),
     coexistence,
     `\nSESSION CONTEXT:\n${session.stateSummary()}`,
@@ -132,10 +151,15 @@ export async function roast(
   // (ROADMAP v2.0 "Chain Trace Tool"), so debug_chain shows WHY a retry/substitution happened.
   const validatorsTriggered: string[] = [];
 
-  // Label pattern enforcement: ONLY in roast mood. Skip when the backend already fell back —
-  // another generateComedy would just re-hit a dead daemon (the unlabeled canned line is already
-  // the terminal output).
-  if (!result.fallback_reason && mood === 'roast' && !ROAST_LABEL_PATTERN.test(result.data.roast)) {
+  // Label pattern enforcement: ONLY in roast mood under guided/skeleton modes. In autonomous mode
+  // (gemini-4-neon / >=14B Colab), the roaster may drop the clinical label when a direct affectionate
+  // burn hits cleaner.
+  if (
+    !result.fallback_reason &&
+    autonomy !== 'autonomous' &&
+    mood === 'roast' &&
+    !ROAST_LABEL_PATTERN.test(result.data.roast)
+  ) {
     validatorsTriggered.push('roast-label');
     const retryPrompt = `${userPrompt}\n\nStart with a label like "Verdict:", "Diagnosis:", or "Classification:" followed by 1 tight sentence.`;
     result = await generateComedy<z.infer<typeof RoastSchema>>(
@@ -302,6 +326,7 @@ export async function roast(
 
   // Update session
   session.pushBit(result.data.roast, 'roast');
+  session.recordDevice(effective === 'auto' ? 'roast' : effective);
 
   const degradedReason =
     result.fallback_reason ?? (safetySubstituted ? 'safety-filter' : languageSubstituted ? 'language' : undefined);
@@ -329,11 +354,18 @@ export async function roast(
       : {}),
   });
 
+  const voice = directVoice({
+    mood,
+    text: result.data.roast,
+    overrides: voiceOverrides ?? session.voice_overrides,
+  });
+
   return {
     roast: result.data.roast,
     severity,
     mood,
     technique_used: effective,
+    voice,
     ...(callback_source ? { callback_source } : {}),
     ...(callback_honored !== undefined ? { callback_honored } : {}),
     ...(degradedReason ? { degraded: true, degraded_reason: degradedReason } : {}),

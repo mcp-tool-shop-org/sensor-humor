@@ -49,7 +49,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "root",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 2,
       "rebaseline": null
     },
     {
@@ -96,12 +96,12 @@
           "scripts"
         ]
       },
-      "cohesion": 0.792272,
+      "cohesion": 0.793135,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 36,
+      "qualifyingSourceCommits": 40,
       "rebaseline": null
     },
     {
@@ -135,7 +135,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 38,
+      "qualifyingSourceCommits": 40,
       "rebaseline": null
     }
   ],
@@ -153,19 +153,29 @@
         "path": ".env.example"
       },
       {
-        "commits": 18,
-        "lines": 300,
+        "commits": 1,
+        "lines": 25,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 20,
+        "lines": 342,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 3,
-        "lines": 14,
+        "commits": 4,
+        "lines": 31,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 6,
-        "lines": 431,
+        "commits": 10,
+        "lines": 745,
         "path": ".github/workflows/release.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/scorecard.yml"
       },
       {
         "commits": 4,
@@ -178,13 +188,18 @@
         "path": ".npmignore"
       },
       {
-        "commits": 12,
-        "lines": 190,
+        "commits": 14,
+        "lines": 202,
         "path": "CHANGELOG.md"
       },
       {
-        "commits": 2,
-        "lines": 29,
+        "commits": 1,
+        "lines": 35,
+        "path": "CONTRIBUTING.md"
+      },
+      {
+        "commits": 3,
+        "lines": 33,
         "path": "Dockerfile"
       },
       {
@@ -213,8 +228,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 18,
-        "lines": 123,
+        "commits": 21,
+        "lines": 127,
         "path": "README.md"
       },
       {
@@ -233,8 +248,8 @@
         "path": "ROADMAP.md"
       },
       {
-        "commits": 5,
-        "lines": 21,
+        "commits": 6,
+        "lines": 45,
         "path": "SECURITY.md"
       },
       {
@@ -243,8 +258,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 8,
-        "lines": 337,
+        "commits": 9,
+        "lines": 343,
         "path": "atlas/README.md"
       },
       {
@@ -253,18 +268,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 8,
-        "lines": 1270,
+        "commits": 9,
+        "lines": 1290,
         "path": "atlas/page.json"
       },
       {
-        "commits": 8,
-        "lines": 3448,
+        "commits": 9,
+        "lines": 3587,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 8,
-        "lines": 7938,
+        "commits": 9,
+        "lines": 9470,
         "path": "atlas/structure.json"
       },
       {
@@ -279,17 +294,22 @@
       },
       {
         "commits": 1,
+        "lines": 18,
+        "path": "eslint.config.mjs"
+      },
+      {
+        "commits": 1,
         "lines": 0,
         "path": "logo.png"
       },
       {
-        "commits": 13,
-        "lines": 4819,
+        "commits": 16,
+        "lines": 6031,
         "path": "package-lock.json"
       },
       {
-        "commits": 15,
-        "lines": 50,
+        "commits": 18,
+        "lines": 60,
         "path": "package.json"
       },
       {
@@ -463,8 +483,8 @@
         "path": "src/dataset/eval/gates.ts"
       },
       {
-        "commits": 4,
-        "lines": 370,
+        "commits": 5,
+        "lines": 374,
         "path": "src/dataset/eval/judge.ts"
       },
       {
@@ -478,13 +498,13 @@
         "path": "src/dataset/eval/rubric.ts"
       },
       {
-        "commits": 2,
-        "lines": 262,
+        "commits": 3,
+        "lines": 263,
         "path": "src/dataset/label/bws-active.ts"
       },
       {
-        "commits": 4,
-        "lines": 0,
+        "commits": 5,
+        "lines": 8,
         "path": "src/dataset/label/bws.ts"
       },
       {
@@ -523,8 +543,8 @@
         "path": "src/dataset/validate.ts"
       },
       {
-        "commits": 18,
-        "lines": 420,
+        "commits": 21,
+        "lines": 1135,
         "path": "src/index.ts"
       },
       {
@@ -568,13 +588,13 @@
         "path": "src/scorecard/rules.ts"
       },
       {
-        "commits": 2,
-        "lines": 219,
+        "commits": 3,
+        "lines": 243,
         "path": "src/scorecard/stats.ts"
       },
       {
-        "commits": 12,
-        "lines": 730,
+        "commits": 13,
+        "lines": 734,
         "path": "src/session.ts"
       },
       {
@@ -618,8 +638,8 @@
         "path": "src/types.ts"
       },
       {
-        "commits": 11,
-        "lines": 499,
+        "commits": 12,
+        "lines": 501,
         "path": "src/validators.ts"
       },
       {
@@ -763,6 +783,11 @@
         "path": "tests/dataset-schema.test.ts"
       },
       {
+        "commits": 1,
+        "lines": 357,
+        "path": "tests/fuzz.test.ts"
+      },
+      {
         "commits": 9,
         "lines": 350,
         "path": "tests/index.test.ts"
@@ -823,6 +848,11 @@
         "path": "tests/techniques.test.ts"
       },
       {
+        "commits": 1,
+        "lines": 131,
+        "path": "tests/tool-annotations.test.ts"
+      },
+      {
         "commits": 16,
         "lines": 1496,
         "path": "tests/tools.test.ts"
@@ -853,9 +883,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-05T20:06:36.665Z",
+  "generatedAt": "2026-12-11T09:47:47.590Z",
   "generatedFrom": {
-    "commit": "72165f40bb397c14d25f448370d230065c11239e"
+    "commit": "cd44f14e5e06db66fae8f436ef7c46892a6dc82c"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -868,9 +898,16 @@
   "pairs": [
     {
       "a": "CHANGELOG.md",
-      "b": "ROADMAP.md",
-      "either": 14,
-      "shared": 7,
+      "b": "package.json",
+      "either": 20,
+      "shared": 10,
+      "strength": 0.5
+    },
+    {
+      "a": "CHANGELOG.md",
+      "b": "src/index.ts",
+      "either": 22,
+      "shared": 11,
       "strength": 0.5
     },
     {
@@ -1028,74 +1065,60 @@
       "strength": 0.6
     },
     {
-      "a": "ROADMAP.md",
-      "b": "package.json",
-      "either": 16,
-      "shared": 8,
-      "strength": 0.5
-    },
-    {
-      "a": "SECURITY.md",
-      "b": "tests/validators.test.ts",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
-    },
-    {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "package-lock.json",
       "b": "package.json",
-      "either": 17,
-      "shared": 9,
-      "strength": 0.529412
+      "either": 20,
+      "shared": 12,
+      "strength": 0.6
     },
     {
       "a": "src/ollama.ts",
       "b": "src/session.ts",
-      "either": 12,
+      "either": 13,
       "shared": 7,
-      "strength": 0.583333
+      "strength": 0.538462
     },
     {
       "a": "src/ollama.ts",
@@ -1135,16 +1158,16 @@
     {
       "a": "src/session.ts",
       "b": "src/tools/comic_timing.ts",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": "src/session.ts",
       "b": "tests/session.test.ts",
-      "either": 11,
+      "either": 12,
       "shared": 6,
-      "strength": 0.545455
+      "strength": 0.5
     },
     {
       "a": "src/tools/catchphrase.ts",
@@ -1184,9 +1207,9 @@
     {
       "a": "src/tools/comic_timing.ts",
       "b": "src/validators.ts",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": "src/tools/comic_timing.ts",
@@ -1232,7 +1255,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 39.75,
+    "appliedChangesetLimit": 43.75,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1241,16 +1264,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-05T15:04:27-05:00",
-    "inScopeFiles": 159,
+    "headDate": "2026-12-09T00:15:26-05:00",
+    "inScopeFiles": 175,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 72,
+    "qualifyingCommits": 82,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-08T20:04:27.000Z",
+    "since": "2026-06-12T05:15:26.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -1266,7 +1289,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 7,
+    "sourceFilesReachingStrongFloor": 9,
     "strength": 0.5,
     "windowDays": 180
   },

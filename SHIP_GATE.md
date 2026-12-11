@@ -9,16 +9,16 @@
 
 ## A. Security Baseline
 
-- [x] `[all]` SECURITY.md exists (report email, supported versions, response timeline) (2026-03-31)
-- [x] `[all]` README includes threat model paragraph (data touched, data NOT touched, permissions required) (2026-03-31)
-- [x] `[all]` No secrets, tokens, or credentials in source or diagnostics output (2026-03-31)
-- [x] `[all]` No telemetry by default — state it explicitly even if obvious (2026-03-31)
+- [x] `[all]` SECURITY.md exists (GitHub Private Vulnerability Reporting, supported versions, response timeline) (2026-12-11)
+- [x] `[all]` README includes threat model paragraph (data touched, data NOT touched, permissions required) (2026-12-11)
+- [x] `[all]` No secrets, tokens, or credentials in source or diagnostics output (2026-12-11)
+- [x] `[all]` No telemetry by default — state it explicitly even if obvious (2026-12-11)
 
 ### Default safety posture
 
-- [ ] `[cli|mcp|desktop]` SKIP: No dangerous actions (kill, delete, restart) — comedy text generation only
-- [x] `[cli|mcp|desktop]` File operations constrained to known directories (2026-03-31) — no file operations at all
-- [x] `[mcp]` Network egress off by default (2026-03-31) — local Ollama only, configurable via OLLAMA_HOST
+- [ ] `[cli|mcp|desktop]` SKIP: No dangerous host OS actions — `session_reset` clears session comedy memory only (`destructiveHint: true` declared)
+- [x] `[cli|mcp|desktop]` File operations constrained to known directories (2026-12-11) — disabled by default; opt-in `SENSOR_HUMOR_PERSIST` (`0700`/`0600`, 1 MiB cap) and `SENSOR_HUMOR_CAPTURE`
+- [x] `[mcp]` Network egress off by default (2026-12-11) — local Ollama loopback default; remote `OLLAMA_API_KEY` enforces `https://`; opt-in Gemini Neon (`https://`, `store: false`) and Colab runtime
 - [x] `[mcp]` Stack traces never exposed — structured error results only (2026-03-31)
 
 ## B. Error Handling
@@ -44,11 +44,11 @@
 ## D. Shipping Hygiene
 
 - [x] `[all]` `verify` script exists (test + build + smoke in one command) (2026-03-31)
-- [x] `[all]` Version in manifest matches git tag (2026-09-07) — v1.3.1 at this treatment; tag cut at Phase 7
-- [x] `[all]` Dependency scanning runs in CI (ecosystem-appropriate) (2026-06-20) — ci.yml `security` job: `npm audit --omit=dev --audit-level=critical` + TruffleHog OSS
-- [ ] `[all]` SKIP: Automated dependency updates not configured — manual monthly review
-- [x] `[npm]` `npm pack --dry-run` includes: dist/, README.md, CHANGELOG.md, LICENSE (2026-03-31)
-- [x] `[npm]` `engines.node` set (2026-03-31) — >=18.0.0
+- [x] `[all]` Version in manifest matches git tag (2026-12-11) — guarded by `tests/version-alignment.test.ts` + `release.yml`
+- [x] `[all]` Dependency scanning runs in CI (ecosystem-appropriate) (2026-12-11) — `ci.yml` `security` job: `npm audit --audit-level=high` (root + `site/`) + TruffleHog OSS
+- [x] `[all]` Automated dependency alerts configured (2026-12-08) — `.github/dependabot.yml` (`open-pull-requests-limit: 0` for manual review)
+- [x] `[npm]` `npm pack --dry-run` includes: dist/, README.md, CHANGELOG.md, LICENSE (2026-12-11) — gated by `npm run pack:check` (< 200 KiB)
+- [x] `[npm]` `engines.node` set (2026-12-11) — `>=22.0.0`
 - [x] `[npm]` Lockfile committed (2026-03-31)
 - [ ] `[vsix]` SKIP: Not a VS Code extension
 - [ ] `[desktop]` SKIP: Not a desktop app

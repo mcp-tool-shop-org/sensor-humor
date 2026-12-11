@@ -9,7 +9,8 @@ import { baseSystemPrefix } from '../prompts/base.js';
 import { overlayCoexistenceBlock } from '../prompts/overlay.js';
 import { getMoodSystemPrompt } from '../prompts/loader.js';
 import { generateComedy, recordSafetyFilterFire } from '../ollama.js';
-import type { HeckleResult, MoodStyle, ComicTechnique } from '../types.js';
+import { getModel, getProvider } from '../providers/config.js';
+import type { HeckleResult, MoodStyle, ComicTechnique, VoiceOverrides } from '../types.js';
 import { hasSimileLeak, SIMILE_RETRY_SUFFIX, hasHarshLeak, hasLanguageLeak, LANGUAGE_RETRY_SUFFIX, sanitizeForPrompt } from '../validators.js';
 import {
   assertMoodTechnique,
@@ -18,6 +19,8 @@ import {
   matchCallbackGag,
   resolveOverlayTechnique,
 } from './techniques.js';
+import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
+import { directVoice } from '../character/voice-director.js';
 
 const HeckleSchema = z.object({
   heckle: z.string().max(120),
@@ -117,12 +120,19 @@ Respond with JSON only.`;
 export async function heckle(
   target: string,
   technique: ComicTechnique = 'auto',
+  voiceOverrides?: VoiceOverrides,
 ): Promise<HeckleResult> {
   const session = getSession();
   const mood = session.mood;
   // F-4a7e6c91: validation before tick — a refused overlay must not age gag distance.
   assertMoodTechnique(mood, technique);
   session.tick();
+  const autonomy = resolveAutonomyMode({
+    sessionMode: session.autonomy_mode,
+    provider: getProvider(),
+    model: getModel(),
+  });
+  session.observeInputMotifs(target);
 
   const callbackCandidates = session.findCallbackCandidates(target);
   const hasEligibleGags = callbackCandidates.length > 0;
@@ -138,11 +148,20 @@ export async function heckle(
     effective === 'auto'
       ? ''
       : `\nTECHNIQUE OVERLAY (primary mood pattern still wins): ${buildTechniqueGuidance(effective, hasCallbacks)}`;
+  const characterBrief = buildCharacterActingBrief({
+    mood,
+    autonomy,
+    turn: session.turn_counter,
+    recentDevices: session.recent_devices,
+    motifs: session.session_motifs,
+    characterDirection: session.character_direction,
+  });
   const coexistence = overlayCoexistenceBlock(mood, effective);
 
   const systemPrompt = [
     baseSystemPrefix(),
     getMoodSystemPrompt(mood),
+    characterBrief,
     buildHeckleGuidance(mood) + overlay,
     coexistence,
     `\nSESSION CONTEXT:\n${session.stateSummary()}`,
@@ -304,6 +323,7 @@ export async function heckle(
 
   // Update session
   session.pushBit(result.data.heckle, 'heckle');
+  session.recordDevice(effective === 'auto' ? 'heckle' : effective);
 
   const degradedReason =
     result.fallback_reason ?? (safetySubstituted ? 'safety-filter' : languageSubstituted ? 'language' : undefined);
@@ -331,10 +351,17 @@ export async function heckle(
       : {}),
   });
 
+  const voice = directVoice({
+    mood,
+    text: result.data.heckle,
+    overrides: voiceOverrides ?? session.voice_overrides,
+  });
+
   return {
     heckle: result.data.heckle,
     mood,
     technique_used: effective,
+    voice,
     ...(callback_source ? { callback_source } : {}),
     ...(callback_honored !== undefined ? { callback_honored } : {}),
     ...(degradedReason ? { degraded: true, degraded_reason: degradedReason } : {}),

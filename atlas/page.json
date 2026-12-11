@@ -37,26 +37,64 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 16,
       "assigned": 0,
-      "changed": 8,
+      "changed": 37,
       "moved": 0,
-      "parts": 5,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `eslint.config.mjs`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs tests/character-director.test.ts, tests/fuzz.test.ts, tests/providers-colab.test.ts and 2 more.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/character-director.test.ts",
+          "tests/fuzz.test.ts",
+          "tests/providers-colab.test.ts",
+          "tests/providers-neon.test.ts",
+          "tests/tool-annotations.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also starts by hand.",
+        "subjects": [
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 2 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/index.ts, `main` gained a step, `getProvider`, before `probeOllama`.",
+        "subjects": [
+          "src/index.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 8 files changed content.",
+        "sentence": "16 files added and 37 changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "aaaa90385dff7af5f6367effd387cb75cd3c792f",
-      "generatedAt": "2026-11-11T22:40:34.859Z"
+      "commit": "72165f40bb397c14d25f448370d230065c11239e",
+      "generatedAt": "2026-12-05T20:06:36.665Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -138,12 +176,12 @@
   "changesTogetherNote": [
     "2 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "72165f40bb397c14d25f448370d230065c11239e",
+  "commit": "cd44f14e5e06db66fae8f436ef7c46892a6dc82c",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (86 files), JavaScript (3), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 5 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
+  "derived": "8 parts, mostly TypeScript (98 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
   "doors": [
     {
       "builds": [
@@ -153,15 +191,27 @@
       "checksCount": 0,
       "checksMore": 0,
       "file": ".github/workflows/release.yml",
+      "held": [
+        {
+          "checks": [],
+          "checksMore": 0,
+          "lead": "on a run by hand with dry_run false",
+          "packs": [
+            "package-lock.json",
+            "package.json",
+            "tsconfig.build.json",
+            "tsconfig.json"
+          ],
+          "runs": [
+            "src/index.ts"
+          ],
+          "runsMore": 0,
+          "when": "(on a run by hand, only with dry_run false)"
+        }
+      ],
       "id": ".github/workflows/release.yml",
       "landings": [],
       "name": "Release",
-      "packs": [
-        "package-lock.json",
-        "package.json",
-        "tsconfig.build.json",
-        "tsconfig.json"
-      ],
       "pushes": false,
       "reach": [
         {
@@ -177,18 +227,18 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 43
+          "files": 56
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 27
+          "files": 32
         }
       ],
       "runs": [
         "scripts/check-pack.mjs",
-        "src/index.ts",
         "tests/capture.test.ts",
+        "tests/character-director.test.ts",
         "tests/character-voice-schema.test.ts",
         "tests/dataset-enrich.test.ts",
         "tests/dataset-eval-caricature.test.ts",
@@ -200,10 +250,13 @@
         "tests/dataset-pii-scrub.test.ts",
         "tests/dataset-provenance.test.ts",
         "tests/dataset-schema.test.ts",
+        "tests/fuzz.test.ts",
         "tests/index.test.ts",
         "tests/label-cli-smoke.test.ts",
         "tests/loader.test.ts",
         "tests/ollama.test.ts",
+        "tests/providers-colab.test.ts",
+        "tests/providers-neon.test.ts",
         "tests/running_gag.test.ts",
         "tests/scorecard-cli.test.ts",
         "tests/scorecard-frozen-prompts.test.ts",
@@ -211,19 +264,21 @@
         "tests/scorecard-stats.test.ts",
         "tests/session.test.ts",
         "tests/techniques.test.ts",
+        "tests/tool-annotations.test.ts",
         "tests/tools.test.ts",
         "tests/validators.test.ts",
         "tests/version-alignment.test.ts"
       ],
-      "runsCount": 28,
-      "runsMore": 25,
+      "runsCount": 32,
+      "runsMore": 29,
       "sends": [
-        "publishes to npm and a container image",
-        "creates a GitHub release"
+        "uploads dist-tarballs/* and files named at run time to the release",
+        "publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false)"
       ],
       "stages": [],
       "triggers": [
-        "when a tag matching `v*` is pushed"
+        "when a tag matching `v*` is pushed",
+        "or by hand"
       ]
     },
     {
@@ -247,17 +302,18 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 43
+          "files": 56
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 27
+          "files": 32
         }
       ],
       "runs": [
         "scripts/check-pack.mjs",
         "tests/capture.test.ts",
+        "tests/character-director.test.ts",
         "tests/character-voice-schema.test.ts",
         "tests/dataset-enrich.test.ts",
         "tests/dataset-eval-caricature.test.ts",
@@ -269,10 +325,13 @@
         "tests/dataset-pii-scrub.test.ts",
         "tests/dataset-provenance.test.ts",
         "tests/dataset-schema.test.ts",
+        "tests/fuzz.test.ts",
         "tests/index.test.ts",
         "tests/label-cli-smoke.test.ts",
         "tests/loader.test.ts",
         "tests/ollama.test.ts",
+        "tests/providers-colab.test.ts",
+        "tests/providers-neon.test.ts",
         "tests/running_gag.test.ts",
         "tests/scorecard-cli.test.ts",
         "tests/scorecard-frozen-prompts.test.ts",
@@ -280,12 +339,13 @@
         "tests/scorecard-stats.test.ts",
         "tests/session.test.ts",
         "tests/techniques.test.ts",
+        "tests/tool-annotations.test.ts",
         "tests/tools.test.ts",
         "tests/validators.test.ts",
         "tests/version-alignment.test.ts"
       ],
-      "runsCount": 27,
-      "runsMore": 24,
+      "runsCount": 32,
+      "runsMore": 29,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -293,7 +353,7 @@
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push touching 13 paths",
+        "on a push touching 14 paths",
         "or by hand"
       ]
     },
@@ -332,6 +392,29 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`29 7 * * 4`), Thursday at 07:29 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
       "file": "package.json",
       "id": "package.json#@mcptoolshop/sensor-humor",
       "kind": "package",
@@ -342,7 +425,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 24
+          "files": 38
         }
       ],
       "runs": [
@@ -369,7 +452,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 24
+          "files": 38
         }
       ],
       "runs": [
@@ -412,12 +495,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T20:06:36.665Z",
+  "generatedAt": "2026-12-11T09:47:47.590Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
     "5 writes and 19 reads go to a path their caller passes, not to this repository.",
-    "3 writes and 2 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.",
+    "3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.",
+    "2 commands are built at run time and not followed.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/release.yml",
@@ -438,19 +522,29 @@
   "spawnTested": [
     "scripts"
   ],
+  "startBeside": [
+    {
+      "files": [
+        "src/providers/colab.ts"
+      ],
+      "from": "src/ollama.ts"
+    }
+  ],
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
     "src/index.ts",
     "src/ollama.ts",
+    "src/providers/config.ts",
+    "src/providers/neon.ts",
     "src/types.ts"
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 27,
+  "testFiles": 32,
   "testedBy": {
     "scripts": 1,
-    "src": 25
+    "src": 30
   },
   "testedCodeParts": 2,
   "unnamedWrites": 2,

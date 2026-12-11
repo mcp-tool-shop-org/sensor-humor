@@ -38,14 +38,13 @@ jobs:
       contents: read
     strategy:
       matrix:
-        # 20 = floor (package.json engines, LTS), 22 = the toolchain release.yml +
-        # Dockerfile + pages.yml actually build/ship on. The release node MUST be in the CI
-        # matrix, or a Node-22-only regression passes CI and breaks at tag-push time (cdt-001).
-        node-version: [20, 22]
+        # 22 = floor (package.json engines, active LTS + release.yml/Dockerfile/pages.yml),
+        # 24 = current active LTS (and release.yml publish-npm runtime).
+        node-version: [22, 24]
     env:
       # 'true' on the one leg whose coverage and test results go to Codecov,
       # on a pull request or a push to the default branch.
-      COVERAGE_LEG: ${{ matrix.node-version == 20 && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
+      COVERAGE_LEG: ${{ matrix.node-version == 22 && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,7 +53,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-      # Atlas requires Node 22 or later, so the check runs on the Node 22 cell only.
       - name: Atlas check
         if: matrix.node-version == 22
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
@@ -162,7 +160,7 @@ jobs:
           fetch-depth: 0 # full history so TruffleHog has a stable scan range
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
       - name: Dependency audit (root)
