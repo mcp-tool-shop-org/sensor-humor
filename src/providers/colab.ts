@@ -1,9 +1,9 @@
 /**
  * Google Colab Compute Units provider (`google-colab-cli`).
  *
- * Lets operators spend bundled Google AI / Colab Pro Compute Units on a warm GPU VM (`L4`, `T4`,
- * `A100`, `G4`, `H100`) without exposing any external proxy/tunnel (100% compliant with Colab
- * managed-runtime ToS):
+ * Lets operators spend bundled Google AI / Colab Pro Compute Units on a warm GPU VM (`T4` default,
+ * or `auto` / comma-separated fallback chain like `L4,T4`, plus `A100`, `G4`, `CPU`) without
+ * exposing any external proxy/tunnel (100% compliant with Colab managed-runtime ToS):
  *   1. Attaches to an active Colab session (`SENSOR_HUMOR_COLAB_SESSION`, default `sensor-humor`)
  *      or auto-provisions one (`colab new -s <name> --gpu <gpu>`) after checking `colab usage`
  *      against `SENSOR_HUMOR_COLAB_MIN_BALANCE` and `SENSOR_HUMOR_COLAB_MAX_RATE`.
@@ -23,9 +23,13 @@ import type { DegradedReason } from '../types.js';
 
 export const DEFAULT_COLAB_MODEL = 'qwen2.5:14b';
 export const DEFAULT_COLAB_SESSION = 'sensor-humor';
-export const DEFAULT_COLAB_GPU = 'L4';
+export const DEFAULT_COLAB_GPU: ColabGpu = 'T4';
+export const AUTO_COLAB_GPU_CHAIN: readonly ColabGpu[] = ['T4', 'L4'];
 export const COLAB_GPUS = ['T4', 'L4', 'A100', 'G4', 'H100', 'CPU'] as const;
 export type ColabGpu = (typeof COLAB_GPUS)[number];
+
+/** Cards whose `google-colab-cli` shape matrix supports `--high-mem` (`L4`/`G4` are Standard-only). */
+const HIGH_MEM_CAPABLE_GPUS: ReadonlySet<ColabGpu> = new Set(['T4', 'A100', 'CPU']);
 
 const DEFAULT_MIN_BALANCE_CU = 1.0;
 const SENTINEL_START = '__SENSOR_HUMOR_JSON_START__';
@@ -85,12 +89,23 @@ export function getColabSessionName(): string {
   return raw;
 }
 
-export function getColabGpu(): ColabGpu {
+export function getColabGpuChain(): ColabGpu[] {
   const raw = process.env.SENSOR_HUMOR_COLAB_GPU?.trim().toUpperCase();
-  if (raw && (COLAB_GPUS as readonly string[]).includes(raw)) {
-    return raw as ColabGpu;
+  if (!raw) return [DEFAULT_COLAB_GPU];
+  if (raw === 'AUTO') return [...AUTO_COLAB_GPU_CHAIN];
+
+  const parsed: ColabGpu[] = [];
+  for (const part of raw.split(',')) {
+    const token = part.trim();
+    if (token && (COLAB_GPUS as readonly string[]).includes(token) && !parsed.includes(token as ColabGpu)) {
+      parsed.push(token as ColabGpu);
+    }
   }
-  return DEFAULT_COLAB_GPU;
+  return parsed.length > 0 ? parsed : [DEFAULT_COLAB_GPU];
+}
+
+export function getColabGpu(): ColabGpu {
+  return getColabGpuChain()[0];
 }
 
 export function getColabHighMem(): boolean {
@@ -220,6 +235,7 @@ const defaultExecutor: ColabExecutor = async (args, opts = {}) => {
 
 let _executor: ColabExecutor = defaultExecutor;
 let _ownedSession: string | null = null;
+let _activeGpu: ColabGpu | null = null;
 const _warmModels = new Set<string>();
 let _lastUsage: ColabUsageInfo = { balance_cu: null, rate_cu_per_hr: null, active_assignments: null };
 
@@ -230,8 +246,16 @@ export function setColabExecutorForTest(fn: ColabExecutor | null): void {
 
 export function resetColabStateForTest(): void {
   _ownedSession = null;
+  _activeGpu = null;
   _warmModels.clear();
   _lastUsage = { balance_cu: null, rate_cu_per_hr: null, active_assignments: null };
+}
+
+function isCapacityFailure(stderr: string, stdout: string): boolean {
+  const combined = `${stderr}\n${stdout}`;
+  return /503|412|capacity|unavailable|exhausted|precondition failed|cannot assign|no backend|too many sessions/i.test(
+    combined,
+  );
 }
 
 function classifyColabCliFailure(stderr: string, stdout: string): DegradedReason {
@@ -292,24 +316,41 @@ async function ensureColabSession(timeoutMs = 60_000): Promise<string> {
     );
   }
 
-  const gpu = getColabGpu();
-  const newArgs = ['new', '-s', session];
-  if (gpu !== 'CPU') {
-    newArgs.push('--gpu', gpu);
-  }
-  if (getColabHighMem()) {
-    newArgs.push('--high-mem');
+  const gpuChain = getColabGpuChain();
+  const wantHighMem = getColabHighMem();
+  let lastFail: ColabExecResult | null = null;
+
+  for (let i = 0; i < gpuChain.length; i++) {
+    const gpu = gpuChain[i];
+    const newArgs = ['new', '-s', session];
+    if (gpu !== 'CPU') {
+      newArgs.push('--gpu', gpu);
+    }
+    if (wantHighMem && HIGH_MEM_CAPABLE_GPUS.has(gpu)) {
+      newArgs.push('--high-mem');
+    }
+
+    const createRes = await _executor(newArgs, { timeoutMs });
+    if (createRes.code === 0) {
+      _ownedSession = session;
+      _activeGpu = gpu;
+      return session;
+    }
+
+    lastFail = createRes;
+    const canFallback = i < gpuChain.length - 1 && isCapacityFailure(createRes.stderr, createRes.stdout);
+    if (!canFallback) {
+      throw new ColabBackendError(
+        `colab new (${gpu}) failed (${createRes.code}): ${createRes.stderr || createRes.stdout}`,
+        classifyColabCliFailure(createRes.stderr, createRes.stdout),
+      );
+    }
   }
 
-  const createRes = await _executor(newArgs, { timeoutMs });
-  if (createRes.code !== 0) {
-    throw new ColabBackendError(
-      `colab new failed (${createRes.code}): ${createRes.stderr || createRes.stdout}`,
-      classifyColabCliFailure(createRes.stderr, createRes.stdout),
-    );
-  }
-  _ownedSession = session;
-  return session;
+  throw new ColabBackendError(
+    `colab new failed across [${gpuChain.join(', ')}] (${lastFail?.code ?? 1}): ${lastFail?.stderr || lastFail?.stdout || 'unavailable'}`,
+    classifyColabCliFailure(lastFail?.stderr ?? '', lastFail?.stdout ?? ''),
+  );
 }
 
 function buildBootstrapPython(model: string): string {
@@ -517,6 +558,8 @@ export async function probeColab(
 export interface ColabStatusSnapshot {
   session: string;
   gpu: ColabGpu;
+  gpu_chain: ColabGpu[];
+  active_gpu: ColabGpu | null;
   high_mem: boolean;
   auto_start: boolean;
   stop_on_exit: boolean;
@@ -531,6 +574,8 @@ export function getColabStatusSnapshot(): ColabStatusSnapshot {
   return {
     session: getColabSessionName(),
     gpu: getColabGpu(),
+    gpu_chain: getColabGpuChain(),
+    active_gpu: _activeGpu,
     high_mem: getColabHighMem(),
     auto_start: getColabAutoStart(),
     stop_on_exit: getColabStopOnExit(),
@@ -551,6 +596,7 @@ export async function shutdownColabIfOwned(timeoutMs = 10_000): Promise<boolean>
   const owned = _ownedSession;
   if (!owned || !getColabStopOnExit()) return false;
   _ownedSession = null;
+  _activeGpu = null;
   _warmModels.clear();
   try {
     const res = await _executor(['stop', '-s', owned], { timeoutMs });

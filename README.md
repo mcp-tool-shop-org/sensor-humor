@@ -28,7 +28,7 @@ Built for developers: gentle burns on code smells, dry deadpan error messages, c
 - **3 pluggable inference backends (zero extra npm deps):**
   - **Local Ollama (`ollama`, default):** `qwen2.5:7b` on loopback (`http://127.0.0.1:11434`)
   - **Google Gemini 4 Neon (`neon`):** drop in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) to run `gemini-4-neon` via Google's Interactions API (`store: false` stateless privacy, `thinking_level: "low"` fast comic timing)
-  - **Google Colab Compute Units (`colab`):** burn bundled Google AI / Colab Pro CUs on a warm GPU VM (`L4` default, `T4`, `A100`, `G4`) via `google-colab-cli`, with CU balance/rate guards and automatic orphan-VM teardown on exit
+  - **Google Colab Compute Units (`colab`):** burn bundled Google AI / Colab Pro CUs on a warm GPU VM (`T4` default, `auto` / comma fallback like `L4,T4`, plus `A100`, `G4`) via `google-colab-cli`, with CU balance/rate guards and automatic orphan-VM teardown on exit
 - **Utterance-adaptive voice & prosody (`voice`):** every comedy output returns Piper ONNX VITS prosody (`length_scale`, `noise_scale`, `noise_w_scale`, `volume`), an `acting_cue`, pre-turn pause-shaped `spoken_text`, and optional `voice_overrides` (`energy`, `sarcasm`, `chaos`)
 - **12 tools with 4-hint MCP `ToolAnnotations`:** `mood_set`/`mood_get`, `sidekick_react`, `comic_timing`, `roast`, `heckle`, `catchphrase_generate`/`catchphrase_callback`, `running_gag`, `debug_status`, `debug_chain`, `session_reset`
 - **Deterministic safety & reliability floor:** JSON schema enforcement, 6-stage homoglyph/leetspeak harsh filter, simile & language-conformance gates, circuit breaker, and a closed `degraded_reason` union
@@ -123,7 +123,7 @@ Register sensor-humor as a stdio server in your client's MCP config (`claude_des
       "args": ["-y", "@mcptoolshop/sensor-humor"],
       "env": {
         "SENSOR_HUMOR_PROVIDER": "colab",
-        "SENSOR_HUMOR_COLAB_GPU": "L4",
+        "SENSOR_HUMOR_COLAB_GPU": "T4",
         "SENSOR_HUMOR_MODEL": "qwen2.5:14b",
         "SENSOR_HUMOR_COLAB_MIN_BALANCE": "2.0"
       }
@@ -217,8 +217,8 @@ SENSOR_HUMOR_THINKING_LEVEL=low         # low (default) | medium | high | xhigh
 SENSOR_HUMOR_GEMINI_STORE=false         # false (default, zero cloud retention) | true
 
 # Google Colab Compute Units (when SENSOR_HUMOR_PROVIDER=colab)
-SENSOR_HUMOR_COLAB_GPU=L4               # T4 | L4 (default) | A100 | G4 | H100 | CPU
-SENSOR_HUMOR_COLAB_HIGH_MEM=false       # pass --high-mem to colab new
+SENSOR_HUMOR_COLAB_GPU=T4               # T4 (default) | auto (T4,L4) | comma chain (e.g. L4,T4) | L4 | A100 | G4 | CPU
+SENSOR_HUMOR_COLAB_HIGH_MEM=false       # pass --high-mem on supported cards (T4, A100, CPU)
 SENSOR_HUMOR_COLAB_SESSION=sensor-humor # active Colab session name
 SENSOR_HUMOR_COLAB_AUTO_START=true      # auto-provision VM if session isn't running
 SENSOR_HUMOR_COLAB_STOP_ON_EXIT=true    # auto-stop self-provisioned VM on MCP shutdown

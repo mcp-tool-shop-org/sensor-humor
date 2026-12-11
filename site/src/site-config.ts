@@ -31,7 +31,7 @@ export const config: SiteConfig = {
       subtitle: 'Character-driven comedy engineering, not joke vending.',
       features: [
         { title: '6 Inhabited Characters', desc: 'Dry, roast, chaotic, cheeky, cynic, zoomer — each backed by a 5-layer Character Voice Profile (Psyche, Theme, Rhetoric, Delivery, Stance) with rhetorical device rotation.' },
-        { title: 'Local, Neon, or Colab CUs', desc: 'Run local Ollama (qwen2.5:7b) by default, drop in GEMINI_API_KEY for Gemini 4 Neon (gemini-4-neon, stateless store:false), or burn bundled Google Colab Compute Units on an L4/A100 GPU.' },
+        { title: 'Local, Neon, or Colab CUs', desc: 'Run local Ollama (qwen2.5:7b) by default, drop in GEMINI_API_KEY for Gemini 4 Neon (gemini-4-neon, stateless store:false), or burn bundled Google Colab Compute Units on a T4/L4/A100 GPU with capacity fallback.' },
         { title: 'Scale-Aware Autonomy', desc: 'SENSOR_HUMOR_AUTONOMY keeps 7B models structurally guided while unlocking autonomous character improv and showrunner stage direction on Neon and 14B+ Colab GPUs.' },
         { title: 'Utterance-Adaptive Voice', desc: 'Every output returns dynamic Piper ONNX VITS prosody, acting cues, pre-turn comic pause scripts (spoken_text), and tunable energy/sarcasm/chaos sliders.' },
         { title: '12 Tools + 4-Hint Annotations', desc: 'mood_set/mood_get, sidekick_react, comic_timing, roast, heckle, catchphrase_generate/catchphrase_callback, running_gag, debug_status, debug_chain, session_reset.' },
@@ -49,7 +49,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Neon (Google API) or Colab CUs',
-          code: '// Gemini 4 Neon sidekick:\n"env": { "SENSOR_HUMOR_PROVIDER": "neon", "GEMINI_API_KEY": "..." }\n\n// Or burn Google Colab Compute Units on an L4 GPU:\n"env": { "SENSOR_HUMOR_PROVIDER": "colab", "SENSOR_HUMOR_COLAB_GPU": "L4" }',
+          code: '// Gemini 4 Neon sidekick:\n"env": { "SENSOR_HUMOR_PROVIDER": "neon", "GEMINI_API_KEY": "..." }\n\n// Or burn Google Colab Compute Units (T4 default, or L4,T4 fallback):\n"env": { "SENSOR_HUMOR_PROVIDER": "colab", "SENSOR_HUMOR_COLAB_GPU": "T4" }',
         },
         { title: 'Pull default local model', code: 'ollama pull qwen2.5:7b' },
         {
