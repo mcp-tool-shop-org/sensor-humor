@@ -110,7 +110,7 @@ function toolError(err: unknown) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: 'sensor-humor',
-    version: '1.4.0',
+    version: '1.4.1',
   });
 
   // --- mood_set ---
@@ -671,7 +671,7 @@ async function main() {
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[sensor-humor] MCP server v1.4.0 running on stdio');
+  console.error('[sensor-humor] MCP server v1.4.1 running on stdio');
 
   // Fire-and-forget health check
   checkOllamaHealth();

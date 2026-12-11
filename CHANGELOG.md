@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-11
+
+### Fixed
+- **Colab Compute Units default & capacity fallback (`#37`):** Switched `DEFAULT_COLAB_GPU` from `L4` to consistently available **`T4`** (`16 GB` VRAM, fits `qwen2.5:14b`), added `SENSOR_HUMOR_COLAB_GPU=auto` (`['T4', 'L4']`) and comma-separated fallback chains (`L4,T4`) that step cleanly across capacity/503/412 failures while aborting immediately on `401`/`403` auth errors, guarded `--high-mem` on Standard-only GPUs (`L4`/`G4`), and exposed `gpu_chain` + `active_gpu` in `debug_status`.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added
