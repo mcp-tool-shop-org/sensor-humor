@@ -37,24 +37,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 7,
+      "changed": 9,
       "moved": 0,
-      "parts": 1,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-11; 1 file added and 7 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-11; 9 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "cd44f14e5e06db66fae8f436ef7c46892a6dc82c",
-      "generatedAt": "2026-12-11T09:47:47.590Z"
+      "commit": "980310d8cde778aaf4bfcbcc31ae5e8488ca5485",
+      "generatedAt": "2026-12-11T12:04:13.153Z"
     },
     "unchanged": true
   },
@@ -141,7 +141,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "980310d8cde778aaf4bfcbcc31ae5e8488ca5485",
+  "commit": "b01ae43553303b0566dd655a40ac7865ed894009",
   "defaultBranch": "main",
   "derived": "8 parts, mostly TypeScript (98 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
   "doors": [
@@ -457,13 +457,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-11T12:04:13.153Z",
+  "generatedAt": "2026-12-11T13:42:47.120Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
     "5 writes and 19 reads go to a path their caller passes, not to this repository.",
     "3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.",
-    "2 commands are built at run time and not followed.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/release.yml",

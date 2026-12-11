@@ -1,14 +1,14 @@
 # sensor-humor: how it works
 
-Mapped at 2026-12-11 from commit 980310d by Atlas 1.28.0.
+Mapped at 2026-12-11 from commit b01ae43 by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (98 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.
 
-## What changed since 2026-12-11 (cd44f14)
+## What changed since 2026-12-11 (980310d)
 
-Nothing structural changed since 2026-12-11; 1 file added and 7 changed content.
+Nothing structural changed since 2026-12-11; 9 files changed content.
 
 ## What comes in
 
@@ -102,7 +102,6 @@ Beside the path, src/ollama.ts also calls src/providers/colab.ts.
 - 2 writes use paths built at run time and are not named here.
 - 5 writes and 19 reads go to a path their caller passes, not to this repository.
 - 3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.
-- 2 commands are built at run time and not followed.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

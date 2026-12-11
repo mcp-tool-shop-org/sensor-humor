@@ -31,7 +31,20 @@ const TEST_JSON_SCHEMA = {
   required: ['line'],
 };
 
-describe('Colab Compute Units provider (google-colab-cli)', () => {
+function respondWithSentinel(stdin: string | undefined, obj: unknown): string {
+  const s = stdin?.match(/__CC_START_[0-9a-f]+__/);
+  const e = stdin?.match(/__CC_END_[0-9a-f]+__/);
+  if (!s || !e) throw new Error('Expected @mcptoolshop/colab-compute sentinel markers');
+  return `[colab] Notice: CLI up to date\n${s[0]}${JSON.stringify(obj)}${e[0]}\n`;
+}
+
+function decodePayload(stdin: string | undefined): Record<string, unknown> {
+  const m = stdin?.match(/b64decode\("([A-Za-z0-9+/=]+)"\)/);
+  if (!m?.[1]) return {};
+  return JSON.parse(Buffer.from(m[1], 'base64').toString('utf8')) as Record<string, unknown>;
+}
+
+describe('Colab Compute Units provider (@mcptoolshop/colab-compute)', () => {
   const savedEnv: Record<string, string | undefined> = {};
   const envKeys = [
     'SENSOR_HUMOR_PROVIDER',
@@ -43,6 +56,8 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
     'SENSOR_HUMOR_COLAB_STOP_ON_EXIT',
     'SENSOR_HUMOR_COLAB_MIN_BALANCE',
     'SENSOR_HUMOR_COLAB_MAX_RATE',
+    'SENSOR_HUMOR_COLAB_CAP_CU',
+    'SENSOR_HUMOR_COLAB_WALL_MS',
     'SENSOR_HUMOR_MAX_RETRIES',
   ];
 
@@ -88,6 +103,7 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
 
   it('auto-provisions a T4 Colab VM by default, bootstraps warm Ollama once, generates comedy, and stops owned VM on shutdown', async () => {
     process.env.SENSOR_HUMOR_PROVIDER = 'colab';
+    process.env.SENSOR_HUMOR_COLAB_CAP_CU = '4.0';
     expect(getProvider()).toBe('colab');
     expect(getModel()).toBe(DEFAULT_COLAB_MODEL);
     expect(DEFAULT_COLAB_GPU).toBe('T4');
@@ -112,18 +128,25 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
         return { code: 0, stdout: 'Allocated T4 session sensor-humor', stderr: '' };
       }
       if (args[0] === 'exec') {
-        const isBootstrap = opts?.stdin?.includes('/api/tags');
-        if (isBootstrap) {
+        const payload = decodePayload(opts?.stdin);
+        if (!('path' in payload)) {
           return {
             code: 0,
-            stdout: '[colab] Notice: CLI up to date\n__SENSOR_HUMOR_JSON_START__{"ok":true,"model":"qwen2.5:14b"}__SENSOR_HUMOR_JSON_END__\n',
+            stdout: respondWithSentinel(opts?.stdin, { ok: true, model: 'qwen2.5:14b', pulled: false }),
             stderr: '',
           };
         }
         return {
           code: 0,
-          stdout:
-            '__SENSOR_HUMOR_JSON_START__{"message":{"content":"{\\"line\\":\\"Burning CUs so you do not burn brain cells.\\"}"},"prompt_eval_count":30,"eval_count":11}__SENSOR_HUMOR_JSON_END__\n',
+          stdout: respondWithSentinel(opts?.stdin, {
+            status: 200,
+            body: {
+              model: 'qwen2.5:14b',
+              message: { content: '{"line":"Burning CUs so you do not burn brain cells."}' },
+              prompt_eval_count: 30,
+              eval_count: 11,
+            },
+          }),
           stderr: '',
         };
       }
@@ -134,7 +157,6 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
       return { code: 1, stdout: '', stderr: 'unexpected command' };
     });
 
-    // Turn 1: provisions + bootstraps + chats
     const r1 = await generateComedy<TestOut>(
       { systemPrompt: 's', userPrompt: 'u1', schema: TestSchema, jsonSchema: TEST_JSON_SCHEMA },
       { line: 'fallback' },
@@ -142,7 +164,6 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
     expect(r1.fallback_reason).toBeUndefined();
     expect(r1.data.line).toBe('Burning CUs so you do not burn brain cells.');
 
-    // Turn 2: reuses warm session & warm model (no second `new` or bootstrap!)
     const r2 = await generateComedy<TestOut>(
       { systemPrompt: 's', userPrompt: 'u2', schema: TestSchema, jsonSchema: TEST_JSON_SCHEMA },
       { line: 'fallback' },
@@ -154,13 +175,13 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
     expect(newCalls[0].args).toEqual(['new', '-s', 'sensor-humor', '--gpu', 'T4']);
 
     const execCalls = calls.filter((c) => c.args[0] === 'exec');
-    // 1 bootstrap + 2 chat calls = 3 total execs
     expect(execCalls).toHaveLength(3);
 
-    expect(getColabStatusSnapshot().owned_by_process).toBe(true);
-    expect(getColabStatusSnapshot().active_gpu).toBe('T4');
+    const snap = getColabStatusSnapshot();
+    expect(snap.owned_by_process).toBe(true);
+    expect(snap.active_gpu).toBe('T4');
+    expect(snap.cap_cu).toBe(4.0);
 
-    // Shutdown compensator stops the self-provisioned VM so CUs do not leak!
     const stopped = await shutdownColabIfOwned();
     expect(stopped).toBe(true);
     expect(calls.some((c) => c.args[0] === 'stop' && c.args[2] === 'sensor-humor')).toBe(true);
@@ -194,7 +215,6 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
       { line: 'fallback' },
     );
     expect(res.fallback_reason).toBe('rate-limit');
-    // Never issued `colab new`
     expect(calls.some((a) => a[0] === 'new')).toBe(false);
   });
 
@@ -202,16 +222,29 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
     process.env.SENSOR_HUMOR_PROVIDER = 'colab';
 
     const calls: string[][] = [];
-    setColabExecutorForTest(async (args): Promise<ColabExecResult> => {
+    setColabExecutorForTest(async (args, opts): Promise<ColabExecResult> => {
       calls.push(args);
       if (args[0] === 'sessions') {
         return { code: 0, stdout: 'sensor-humor  A100  Standard  IDLE\n', stderr: '' };
       }
       if (args[0] === 'exec') {
+        const payload = decodePayload(opts?.stdin);
+        if (!('path' in payload)) {
+          return {
+            code: 0,
+            stdout: respondWithSentinel(opts?.stdin, { ok: true, model: 'qwen2.5:14b' }),
+            stderr: '',
+          };
+        }
         return {
           code: 0,
-          stdout:
-            '__SENSOR_HUMOR_JSON_START__{"ok":true,"message":{"content":"{\\"line\\":\\"Pre-existing A100.\\"}"}}__SENSOR_HUMOR_JSON_END__',
+          stdout: respondWithSentinel(opts?.stdin, {
+            status: 200,
+            body: {
+              model: 'qwen2.5:14b',
+              message: { content: '{"line":"Pre-existing A100."}' },
+            },
+          }),
           stderr: '',
         };
       }
@@ -252,17 +285,23 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
         return { code: 0, stdout: 'Allocated T4 session sensor-humor', stderr: '' };
       }
       if (args[0] === 'exec') {
-        if (opts?.stdin?.includes('/api/tags')) {
+        const payload = decodePayload(opts?.stdin);
+        if (!('path' in payload)) {
           return {
             code: 0,
-            stdout: '__SENSOR_HUMOR_JSON_START__{"ok":true,"model":"qwen2.5:14b"}__SENSOR_HUMOR_JSON_END__',
+            stdout: respondWithSentinel(opts?.stdin, { ok: true, model: 'qwen2.5:14b' }),
             stderr: '',
           };
         }
         return {
           code: 0,
-          stdout:
-            '__SENSOR_HUMOR_JSON_START__{"message":{"content":"{\\"line\\":\\"T4 rescued the punchline.\\"}"}}__SENSOR_HUMOR_JSON_END__',
+          stdout: respondWithSentinel(opts?.stdin, {
+            status: 200,
+            body: {
+              model: 'qwen2.5:14b',
+              message: { content: '{"line":"T4 rescued the punchline."}' },
+            },
+          }),
           stderr: '',
         };
       }
@@ -274,7 +313,6 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
       { line: 'fallback' },
     );
     expect(res.data.line).toBe('T4 rescued the punchline.');
-    // L4 must NOT receive --high-mem (Standard-only), whereas T4 DOES receive --high-mem
     expect(newInvocations).toEqual([
       ['new', '-s', 'sensor-humor', '--gpu', 'L4'],
       ['new', '-s', 'sensor-humor', '--gpu', 'T4', '--high-mem'],
@@ -310,7 +348,6 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
       { line: 'fallback' },
     );
     expect(res.fallback_reason).toBe('auth');
-    // Auth errors abort immediately without probing fallback cards
     expect(newInvocations).toHaveLength(1);
     expect(newInvocations[0]).toEqual(['new', '-s', 'sensor-humor', '--gpu', 'T4']);
   });
