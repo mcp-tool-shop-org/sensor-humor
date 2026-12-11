@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { z } from 'zod';
 import {
+  DEFAULT_COLAB_GPU,
   DEFAULT_COLAB_MODEL,
+  getColabGpuChain,
   getColabStatusSnapshot,
   parseColabUsage,
   resetColabStateForTest,
@@ -84,10 +86,11 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
     expect(scrubbed).toContain('colab-runtime-proxy-token=[REDACTED]');
   });
 
-  it('auto-provisions an L4 Colab VM, bootstraps warm Ollama once, generates comedy, and stops owned VM on shutdown', async () => {
+  it('auto-provisions a T4 Colab VM by default, bootstraps warm Ollama once, generates comedy, and stops owned VM on shutdown', async () => {
     process.env.SENSOR_HUMOR_PROVIDER = 'colab';
     expect(getProvider()).toBe('colab');
     expect(getModel()).toBe(DEFAULT_COLAB_MODEL);
+    expect(DEFAULT_COLAB_GPU).toBe('T4');
 
     const calls: Array<{ args: string[]; stdin?: string }> = [];
     let activeSessions = '';
@@ -105,8 +108,8 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
         };
       }
       if (args[0] === 'new') {
-        activeSessions = 'sensor-humor  L4  Standard  IDLE\n';
-        return { code: 0, stdout: 'Allocated L4 session sensor-humor', stderr: '' };
+        activeSessions = 'sensor-humor  T4  Standard  IDLE\n';
+        return { code: 0, stdout: 'Allocated T4 session sensor-humor', stderr: '' };
       }
       if (args[0] === 'exec') {
         const isBootstrap = opts?.stdin?.includes('/api/tags');
@@ -148,13 +151,14 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
 
     const newCalls = calls.filter((c) => c.args[0] === 'new');
     expect(newCalls).toHaveLength(1);
-    expect(newCalls[0].args).toEqual(['new', '-s', 'sensor-humor', '--gpu', 'L4']);
+    expect(newCalls[0].args).toEqual(['new', '-s', 'sensor-humor', '--gpu', 'T4']);
 
     const execCalls = calls.filter((c) => c.args[0] === 'exec');
     // 1 bootstrap + 2 chat calls = 3 total execs
     expect(execCalls).toHaveLength(3);
 
     expect(getColabStatusSnapshot().owned_by_process).toBe(true);
+    expect(getColabStatusSnapshot().active_gpu).toBe('T4');
 
     // Shutdown compensator stops the self-provisioned VM so CUs do not leak!
     const stopped = await shutdownColabIfOwned();
@@ -222,5 +226,92 @@ describe('Colab Compute Units provider (google-colab-cli)', () => {
     expect(getColabStatusSnapshot().owned_by_process).toBe(false);
     expect(await shutdownColabIfOwned()).toBe(false);
     expect(calls.some((a) => a[0] === 'stop')).toBe(false);
+  });
+
+  it('falls back cleanly along GPU chain (L4 -> T4) on 503 capacity error and guards --high-mem for Standard-only GPUs', async () => {
+    process.env.SENSOR_HUMOR_PROVIDER = 'colab';
+    process.env.SENSOR_HUMOR_COLAB_GPU = 'L4,T4';
+    process.env.SENSOR_HUMOR_COLAB_HIGH_MEM = 'true';
+    expect(getColabGpuChain()).toEqual(['L4', 'T4']);
+
+    const newInvocations: string[][] = [];
+    setColabExecutorForTest(async (args, opts): Promise<ColabExecResult> => {
+      if (args[0] === 'sessions') return { code: 0, stdout: '', stderr: '' };
+      if (args[0] === 'usage') {
+        return {
+          code: 0,
+          stdout: 'Current balance: 50.0 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n',
+          stderr: '',
+        };
+      }
+      if (args[0] === 'new') {
+        newInvocations.push(args);
+        if (args.includes('L4')) {
+          return { code: 1, stdout: '', stderr: 'HTTP 503 Service Unavailable: L4 capacity exhausted' };
+        }
+        return { code: 0, stdout: 'Allocated T4 session sensor-humor', stderr: '' };
+      }
+      if (args[0] === 'exec') {
+        if (opts?.stdin?.includes('/api/tags')) {
+          return {
+            code: 0,
+            stdout: '__SENSOR_HUMOR_JSON_START__{"ok":true,"model":"qwen2.5:14b"}__SENSOR_HUMOR_JSON_END__',
+            stderr: '',
+          };
+        }
+        return {
+          code: 0,
+          stdout:
+            '__SENSOR_HUMOR_JSON_START__{"message":{"content":"{\\"line\\":\\"T4 rescued the punchline.\\"}"}}__SENSOR_HUMOR_JSON_END__',
+          stderr: '',
+        };
+      }
+      return { code: 0, stdout: '', stderr: '' };
+    });
+
+    const res = await generateComedy<TestOut>(
+      { systemPrompt: 's', userPrompt: 'u', schema: TestSchema, jsonSchema: TEST_JSON_SCHEMA },
+      { line: 'fallback' },
+    );
+    expect(res.data.line).toBe('T4 rescued the punchline.');
+    // L4 must NOT receive --high-mem (Standard-only), whereas T4 DOES receive --high-mem
+    expect(newInvocations).toEqual([
+      ['new', '-s', 'sensor-humor', '--gpu', 'L4'],
+      ['new', '-s', 'sensor-humor', '--gpu', 'T4', '--high-mem'],
+    ]);
+    expect(getColabStatusSnapshot().active_gpu).toBe('T4');
+  });
+
+  it('parses SENSOR_HUMOR_COLAB_GPU=auto into T4-first fallback chain without falling back on auth errors', async () => {
+    process.env.SENSOR_HUMOR_PROVIDER = 'colab';
+    process.env.SENSOR_HUMOR_COLAB_GPU = 'auto';
+    process.env.SENSOR_HUMOR_MAX_RETRIES = '0';
+    expect(getColabGpuChain()).toEqual(['T4', 'L4']);
+
+    const newInvocations: string[][] = [];
+    setColabExecutorForTest(async (args): Promise<ColabExecResult> => {
+      if (args[0] === 'sessions') return { code: 0, stdout: '', stderr: '' };
+      if (args[0] === 'usage') {
+        return {
+          code: 0,
+          stdout: 'Current balance: 50.0 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n',
+          stderr: '',
+        };
+      }
+      if (args[0] === 'new') {
+        newInvocations.push(args);
+        return { code: 1, stdout: '', stderr: 'HTTP 401 Unauthenticated: run colab login' };
+      }
+      return { code: 0, stdout: '', stderr: '' };
+    });
+
+    const res = await generateComedy<TestOut>(
+      { systemPrompt: 's', userPrompt: 'u', schema: TestSchema, jsonSchema: TEST_JSON_SCHEMA },
+      { line: 'fallback' },
+    );
+    expect(res.fallback_reason).toBe('auth');
+    // Auth errors abort immediately without probing fallback cards
+    expect(newInvocations).toHaveLength(1);
+    expect(newInvocations[0]).toEqual(['new', '-s', 'sensor-humor', '--gpu', 'T4']);
   });
 });
