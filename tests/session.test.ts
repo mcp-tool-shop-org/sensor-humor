@@ -1,8 +1,16 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Session, resetSession, getSession, snapshotIsFresh, type SessionSnapshot } from '../src/session.js';
+import {
+  Session,
+  resetSession,
+  getSession,
+  dropInMemorySession,
+  MAX_SESSION_FILE_BYTES,
+  snapshotIsFresh,
+  type SessionSnapshot,
+} from '../src/session.js';
 import { MOOD_STYLES, DEFAULT_MOOD } from '../src/types.js';
 import {
   isolatePersistEnv,
@@ -507,6 +515,16 @@ describe('Session file persistence (SENSOR_HUMOR_PERSIST)', () => {
     const s = resetSession();
     s.pushBit('ephemeral', 'heckle');
     expect(existsSync(join(dir, 'session.json'))).toBe(false);
+  });
+
+  it('refuses to parse an oversized session.json (> MAX_SESSION_FILE_BYTES) and starts fresh', () => {
+    const file = join(dir, 'session.json');
+    writeFileSync(file, 'x'.repeat(MAX_SESSION_FILE_BYTES + 64), 'utf-8');
+    dropInMemorySession();
+    const s = getSession();
+    expect(s.mood).toBe(DEFAULT_MOOD);
+    expect(s.turn_counter).toBe(0);
+    expect(s.recent_bits).toEqual([]);
   });
 });
 

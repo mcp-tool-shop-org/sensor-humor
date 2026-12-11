@@ -3,20 +3,25 @@
  * In-memory only — session dies when server stops.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
+  AUTONOMY_MODES,
   DEFAULT_MOOD,
   MOOD_STYLES,
+  type AutonomyMode,
   type MoodStyle,
   type RecentBit,
   type RunningGag,
   type SensorHumorSession,
+  type SessionMotif,
   type TraceEntry,
+  type VoiceOverrides,
 } from './types.js';
 import { sanitizeForPrompt, hasHarshLeak, hasSimileLeak, hasLanguageLeak } from './validators.js';
 import { captureRow } from './capture.js';
+import { extractInputMotifs } from './character/director.js';
 
 const MAX_RECENT_BITS = 20;
 /**
@@ -29,10 +34,14 @@ const MAX_TRACES = 10;
 // recent_bits and evict the stalest entry (lowest last_turn / use count) when over the cap.
 const MAX_RUNNING_GAGS = 30;
 const MAX_CATCHPHRASES = 30;
+const MAX_RECENT_DEVICES = 6;
+const MAX_SESSION_MOTIFS = 20;
 // How many entries each summary injects into the prompt — bounded so the prompt stays small even
 // before eviction kicks in (recentBitsSummary already slices to the last 5; mirror that here).
 const SUMMARY_INJECT_LIMIT = 5;
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000; // stale gags aren't funny
+/** Pre-parse byte cap (1 MiB) so a corrupted/giant session.json cannot exhaust memory on startup. */
+export const MAX_SESSION_FILE_BYTES = 1024 * 1024;
 
 // Snapshot schema versions this build can load. Adding a future version is a one-line change here
 // (plus whatever migration fromSnapshot needs). An unknown version is discarded, not force-fit.
@@ -129,6 +138,10 @@ export interface SessionSnapshot {
   recent_bits: RecentBit[];
   catchphrases: [string, number][];
   turn_counter: number;
+  character_direction?: string;
+  autonomy_mode?: AutonomyMode;
+  recent_devices?: string[];
+  session_motifs?: SessionMotif[];
 }
 
 /** A snapshot is usable only if well-formed and within the 24h expiry window. */
@@ -160,6 +173,16 @@ export class Session implements SensorHumorSession {
    * session by virtue of a fresh Session() starting empty.
    */
   traces: TraceEntry[];
+  /** Showrunner stage direction guiding the active character across turns. */
+  character_direction?: string;
+  /** Requested character autonomy tier ('auto' scales by provider/model tier). */
+  autonomy_mode: AutonomyMode;
+  /** Session-level semantic voice sliders (energy / sarcasm / chaos). */
+  voice_overrides?: VoiceOverrides;
+  /** Ring of recent rhetorical devices used, for drift/repetition suppression (Qi et al. 2026). */
+  recent_devices: string[];
+  /** Recurring technical/situational motifs noticed across turns (DualMem / ZifaMem rapport). */
+  session_motifs: SessionMotif[];
 
   constructor() {
     this.mood = DEFAULT_MOOD;
@@ -170,6 +193,9 @@ export class Session implements SensorHumorSession {
     this.gags_evicted = 0;
     this.catchphrases_evicted = 0;
     this.traces = [];
+    this.autonomy_mode = 'auto';
+    this.recent_devices = [];
+    this.session_motifs = [];
   }
 
   /** Advance turn counter. Call once per tool invocation. */
@@ -180,6 +206,75 @@ export class Session implements SensorHumorSession {
   /** Set the active mood. */
   setMood(style: MoodStyle): void {
     this.mood = style;
+    this.save();
+  }
+
+  /** Set or clear persistent showrunner stage direction for the character. */
+  setCharacterDirection(direction: string | undefined): void {
+    const trimmed = direction?.trim();
+    this.character_direction = trimmed && trimmed.length > 0 ? sanitizeForPrompt(trimmed).slice(0, 240) : undefined;
+    this.save();
+  }
+
+  /** Set the session's character autonomy mode. */
+  setAutonomyMode(mode: AutonomyMode): void {
+    this.autonomy_mode = mode;
+    this.save();
+  }
+
+  /** Set or clear session-wide voice sliders. */
+  setVoiceOverrides(overrides: VoiceOverrides | undefined): void {
+    if (
+      !overrides ||
+      (overrides.energy === undefined && overrides.sarcasm === undefined && overrides.chaos === undefined)
+    ) {
+      this.voice_overrides = undefined;
+      return;
+    }
+    this.voice_overrides = { ...overrides };
+  }
+
+  /** Record a rhetorical device used this turn for anti-repetition rotation. */
+  recordDevice(device: string | undefined): void {
+    if (!device) return;
+    const clean = sanitizeForPrompt(device).slice(0, 80);
+    if (!clean) return;
+    this.recent_devices.push(clean);
+    if (this.recent_devices.length > MAX_RECENT_DEVICES) {
+      this.recent_devices.shift();
+    }
+    this.save();
+  }
+
+  /** Track recurring developer/codebase motifs across turns to build longitudinal rapport. */
+  observeInputMotifs(input: string): void {
+    const found = extractInputMotifs(input);
+    if (found.length === 0) return;
+    for (const m of found) {
+      const existing = this.session_motifs.find((e) => e.motif === m);
+      if (existing) {
+        existing.count += 1;
+        existing.last_turn = this.turn_counter;
+      } else {
+        this.session_motifs.push({
+          motif: m,
+          count: 1,
+          first_turn: this.turn_counter,
+          last_turn: this.turn_counter,
+        });
+        if (this.session_motifs.length > MAX_SESSION_MOTIFS) {
+          let stalest = 0;
+          for (let i = 1; i < this.session_motifs.length; i++) {
+            const a = this.session_motifs[i];
+            const b = this.session_motifs[stalest];
+            if (a.count < b.count || (a.count === b.count && a.last_turn < b.last_turn)) {
+              stalest = i;
+            }
+          }
+          this.session_motifs.splice(stalest, 1);
+        }
+      }
+    }
     this.save();
   }
 
@@ -435,6 +530,10 @@ export class Session implements SensorHumorSession {
       recent_bits: this.recent_bits,
       catchphrases: Array.from(this.catchphrases.entries()),
       turn_counter: this.turn_counter,
+      ...(this.character_direction ? { character_direction: this.character_direction } : {}),
+      ...(this.autonomy_mode !== 'auto' ? { autonomy_mode: this.autonomy_mode } : {}),
+      ...(this.recent_devices.length > 0 ? { recent_devices: [...this.recent_devices] } : {}),
+      ...(this.session_motifs.length > 0 ? { session_motifs: this.session_motifs.map((m) => ({ ...m })) } : {}),
     };
   }
 
@@ -508,6 +607,46 @@ export class Session implements SensorHumorSession {
           .slice(-MAX_CATCHPHRASES),
       );
       sess.turn_counter = isFiniteNumber(s.turn_counter) && s.turn_counter >= 0 ? s.turn_counter : 0;
+      if (
+        typeof s.character_direction === 'string' &&
+        s.character_direction.trim().length > 0 &&
+        !isDirty(s.character_direction)
+      ) {
+        sess.character_direction = sanitizeForPrompt(s.character_direction).slice(0, 240);
+      }
+      sess.autonomy_mode =
+        typeof s.autonomy_mode === 'string' && (AUTONOMY_MODES as readonly string[]).includes(s.autonomy_mode)
+          ? (s.autonomy_mode as AutonomyMode)
+          : 'auto';
+      sess.recent_devices = Array.isArray(s.recent_devices)
+        ? s.recent_devices
+            .filter((d): d is string => typeof d === 'string' && d.trim().length > 0 && !isDirty(d))
+            .map((d) => sanitizeForPrompt(d).slice(0, 80))
+            .slice(-MAX_RECENT_DEVICES)
+        : [];
+      sess.session_motifs = Array.isArray(s.session_motifs)
+        ? s.session_motifs
+            .filter((m): m is SessionMotif => {
+              if (m === null || typeof m !== 'object') return false;
+              const entry = m as SessionMotif;
+              return (
+                typeof entry.motif === 'string' &&
+                entry.motif.trim().length > 0 &&
+                !isDirty(entry.motif) &&
+                isFiniteNumber(entry.count) &&
+                entry.count >= 1 &&
+                isFiniteNumber(entry.first_turn) &&
+                isFiniteNumber(entry.last_turn)
+              );
+            })
+            .map((m) => ({
+              motif: sanitizeForPrompt(m.motif).slice(0, 40),
+              count: m.count,
+              first_turn: m.first_turn,
+              last_turn: m.last_turn,
+            }))
+            .slice(-MAX_SESSION_MOTIFS)
+        : [];
       return sess;
     } catch (err) {
       if (process.env.SENSOR_HUMOR_DEBUG === 'true') {
@@ -525,11 +664,11 @@ export class Session implements SensorHumorSession {
     if (!persistEnabled()) return;
     const file = sessionFilePath();
     try {
-      mkdirSync(join(file, '..'), { recursive: true });
-      // Atomic write: write to a temp file then rename into place, so an interrupted
-      // write cannot clobber a good prior session.json.
+      mkdirSync(join(file, '..'), { recursive: true, mode: 0o700 });
+      // Atomic write: write to a temp file (owner-only mode on POSIX) then rename into place,
+      // so an interrupted write cannot clobber a good prior session.json.
       const tmp = `${file}.tmp`;
-      writeFileSync(tmp, JSON.stringify(this.serialize()), 'utf-8');
+      writeFileSync(tmp, JSON.stringify(this.serialize()), { encoding: 'utf-8', mode: 0o600 });
       renameSync(tmp, file);
     } catch (err) {
       console.error(
@@ -540,12 +679,19 @@ export class Session implements SensorHumorSession {
   }
 }
 
-/** Load a persisted session if enabled, present, and fresh (<24h); otherwise null. */
+/** Load a persisted session if enabled, present, bounded in size, and fresh (<24h); otherwise null. */
 function loadPersisted(): Session | null {
   if (!persistEnabled()) return null;
   const file = sessionFilePath();
   try {
     if (!existsSync(file)) return null;
+    const st = statSync(file);
+    if (!st.isFile() || st.size > MAX_SESSION_FILE_BYTES) {
+      console.error(
+        `[sensor-humor] Refusing persisted session at ${file} (not a regular file or exceeds ${MAX_SESSION_FILE_BYTES} bytes). Starting fresh.`,
+      );
+      return null;
+    }
     const snapshot = JSON.parse(readFileSync(file, 'utf-8')) as SessionSnapshot;
     if (!snapshotIsFresh(snapshot, Date.now())) {
       if (process.env.SENSOR_HUMOR_DEBUG === 'true') {
@@ -565,6 +711,11 @@ function loadPersisted(): Session | null {
 
 /** Singleton session for the current server process. */
 let _session: Session | null = null;
+
+/** Drop the in-memory singleton without overwriting disk, so the next getSession() reloads from disk. */
+export function dropInMemorySession(): void {
+  _session = null;
+}
 
 export function getSession(): Session {
   if (!_session) {

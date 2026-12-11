@@ -1,16 +1,28 @@
 ---
 title: Tool Reference
-description: Complete API reference for all 11 sensor-humor tools
+description: Complete API reference for all 12 sensor-humor tools
 sidebar:
   order: 3
 ---
 
 ## mood_set
 
-Set the active comedy mood for the session.
+Set the active comedy character for the session, with optional showrunner stage direction, autonomy tier, and voice personality sliders.
 
 **Input:**
 - `style` (string, required) — one of: `dry`, `roast`, `chaotic`, `cheeky`, `cynic`, `zoomer`
+- `direction` (string, optional) — persistent stage direction steering the character across turns (pass `""` to clear)
+- `autonomy` (string, optional) — `auto` (default), `skeleton`, `guided`, or `autonomous`
+- `voice_overrides` (object, optional) — `{ energy?: number, sarcasm?: number, chaos?: number }` in `[0.25, 2.0]`
+
+## sidekick_react
+
+Autonomous character-driven reaction to a live coding/session moment (spoken `line` + covert `subtext` + `delivery_beat` + utterance-adapted `voice` prosody).
+
+**Input:**
+- `moment` (string, required) — what just happened in the session
+- `direction` (string, optional) — one-off director note for this beat
+- `voice_overrides` (object, optional) — per-call `{ energy, sarcasm, chaos }` sliders
 
 **Output:**
 ```json

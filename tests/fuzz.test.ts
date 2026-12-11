@@ -33,6 +33,10 @@ import { validateProfile } from '../src/character/voice-schema.js';
 import { parseYesNo, parseMoodChoice, counterbalancedOptions } from '../src/dataset/eval/judge.js';
 import { binomialTailGE, moodShuffledGate, degradedLineGate } from '../src/dataset/eval/gates.js';
 import { scoreCaricature } from '../src/dataset/eval/caricature.js';
+import { directVoice } from '../src/character/voice-director.js';
+import { buildCharacterActingBrief, extractInputMotifs } from '../src/character/director.js';
+import { scrubColabSecrets } from '../src/providers/colab.js';
+import { DELIVERY_BEATS } from '../src/types.js';
 import { makeBwsTuples, bwsCountScores, fitBradleyTerry } from '../src/dataset/label/bws.js';
 import { selectNextTuple } from '../src/dataset/label/bws-active.js';
 
@@ -349,6 +353,56 @@ describe('property-based fuzz suite (fast-check)', () => {
         },
       ),
       { seed: SEED, numRuns: 150 },
+    );
+  });
+
+  it('voice & character director + colab secret scrubber: prosody bounds hold and proxy tokens never leak', () => {
+    const arbBeat = fc.option(fc.constantFrom(...DELIVERY_BEATS), { nil: undefined });
+    fc.assert(
+      fc.property(
+        arbMood,
+        arbText,
+        arbBeat,
+        arbWeirdNum,
+        arbWeirdNum,
+        arbWeirdNum,
+        fc.integer({ min: 0, max: 100 }),
+        (mood, text, beat, energy, sarcasm, chaos, turn) => {
+          const v = directVoice({
+            mood,
+            text,
+            beat,
+            overrides: { energy, sarcasm, chaos },
+          });
+          expect(Number.isFinite(v.prosody.length_scale)).toBe(true);
+          expect(v.prosody.length_scale).toBeGreaterThanOrEqual(0.7);
+          expect(v.prosody.length_scale).toBeLessThanOrEqual(1.55);
+          expect(v.prosody.noise_scale).toBeGreaterThanOrEqual(0.15);
+          expect(v.prosody.noise_scale).toBeLessThanOrEqual(0.95);
+          expect(v.prosody.noise_w_scale).toBeGreaterThanOrEqual(0.15);
+          expect(v.prosody.noise_w_scale).toBeLessThanOrEqual(0.98);
+          expect(v.prosody.volume).toBeGreaterThanOrEqual(0.5);
+          expect(v.prosody.volume).toBeLessThanOrEqual(1.35);
+
+          const motifs = extractInputMotifs(text);
+          expect(motifs.length).toBeLessThanOrEqual(3);
+
+          const brief = buildCharacterActingBrief({
+            mood,
+            autonomy: 'autonomous',
+            turn,
+            recentDevices: [text],
+            motifs: motifs.map((m) => ({ motif: m, count: 2, first_turn: 1, last_turn: turn })),
+            characterDirection: text,
+          });
+          expect(typeof brief).toBe('string');
+
+          const token = 'eyJ' + 'abc123XYZ.payload.sig';
+          const scrubbed = scrubColabSecrets(`${text} colab-runtime-proxy-token=${token} end`);
+          expect(scrubbed).not.toContain(token);
+        },
+      ),
+      { seed: SEED, numRuns: 200 },
     );
   });
 });

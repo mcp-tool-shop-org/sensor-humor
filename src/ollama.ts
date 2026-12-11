@@ -7,9 +7,24 @@
 import { createHash } from 'node:crypto';
 import { Ollama } from 'ollama';
 import type { z } from 'zod';
-import type { DegradedReason, GenerationMetadata } from './types.js';
+import { type DegradedReason, type GenerationMetadata, type ProviderKind } from './types.js';
+import {
+  NeonBackendError,
+  chatNeon,
+  getThinkingLevel,
+  hasGeminiApiKey,
+  probeNeon,
+} from './providers/neon.js';
+import {
+  ColabBackendError,
+  chatColab,
+  getColabGpu,
+  getColabSessionName,
+  probeColab,
+} from './providers/colab.js';
+import { getModel, getProvider } from './providers/config.js';
 
-const DEFAULT_MODEL = 'qwen2.5:7b';
+export { hasGeminiApiKey, getThinkingLevel, getModel, getProvider };
 const DEFAULT_TEMPERATURE = 0.55;
 const DEFAULT_TOP_P = 0.85;
 const DEFAULT_TOP_K = 40;
@@ -100,6 +115,8 @@ export function getInferenceSettings(): InferenceSettings {
 }
 
 function classifyError(err: unknown): DegradedReason {
+  if (err instanceof NeonBackendError) return err.reason;
+  if (err instanceof ColabBackendError) return err.reason;
   if (err instanceof SyntaxError) return 'json-parse';
   if (err instanceof Error) {
     const msg = err.message;
@@ -113,27 +130,13 @@ function classifyError(err: unknown): DegradedReason {
       return 'http';
     }
     if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNRESET/.test(msg)) return 'connection';
-    if (/Ollama timeout after|timeout|abort/i.test(msg)) return 'timeout';
+    if (/Ollama timeout after|Colab CLI timeout|timeout|abort/i.test(msg)) return 'timeout';
     if (err.name === 'ZodError' || /ZodError/.test(msg)) return 'validation';
   }
   return 'unknown';
 }
 
 const DEFAULT_HOST = 'http://127.0.0.1:11434';
-
-export function getModel(): string {
-  const env = process.env.SENSOR_HUMOR_MODEL;
-  if (env === undefined) return DEFAULT_MODEL;
-  const trimmed = env.trim();
-  if (trimmed === '') {
-    // An empty/whitespace model would surface later as an opaque model-not-found; name it now.
-    if (isDebug()) {
-      console.error(`[sensor-humor] SENSOR_HUMOR_MODEL is empty/whitespace; using default "${DEFAULT_MODEL}"`);
-    }
-    return DEFAULT_MODEL;
-  }
-  return trimmed;
-}
 
 export function getOllamaHost(): string {
   const env = process.env.OLLAMA_HOST;
@@ -166,7 +169,32 @@ export function isFullTrace(): boolean {
 
 /** True when an Ollama API key is configured (for a remote/cloud OLLAMA_HOST). */
 export function hasApiKey(): boolean {
-  return !!process.env.OLLAMA_API_KEY;
+  return Boolean(process.env.OLLAMA_API_KEY && process.env.OLLAMA_API_KEY.trim() !== '');
+}
+
+/** True when a parsed URL hostname targets the local machine (loopback). */
+export function isLoopbackHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  return h === 'localhost' || h === '::1' || h === '0:0:0:0:0:0:0:1' || /^127(?:\.\d{1,3}){3}$/.test(h);
+}
+
+/** Explicit operator override allowing unencrypted HTTP with OLLAMA_API_KEY on a private tunnel/LAN. */
+export function allowInsecureHttp(): boolean {
+  return process.env.SENSOR_HUMOR_ALLOW_INSECURE_HTTP === 'true';
+}
+
+/**
+ * SEC-01 / F-05 guard: never transmit OLLAMA_API_KEY as a cleartext Bearer token over http://
+ * to a non-loopback host unless SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true is explicitly set.
+ */
+export function isInsecureRemoteKeyConfig(hostUrl = getOllamaHost(), apiKeySet = hasApiKey()): boolean {
+  if (!apiKeySet || allowInsecureHttp()) return false;
+  try {
+    const parsed = new URL(hostUrl);
+    return parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname);
+  } catch {
+    return true;
+  }
 }
 
 /**
@@ -177,10 +205,12 @@ export function hasApiKey(): boolean {
  * into every request init. The key is never logged, persisted, or echoed. (A-BK-002)
  */
 function buildClientConfig(signal?: AbortSignal): ConstructorParameters<typeof Ollama>[0] {
-  const apiKey = process.env.OLLAMA_API_KEY;
+  const host = getOllamaHost();
+  const apiKey = process.env.OLLAMA_API_KEY?.trim();
+  const safeToSendKey = Boolean(apiKey) && !isInsecureRemoteKeyConfig(host, Boolean(apiKey));
   return {
-    host: getOllamaHost(),
-    ...(apiKey ? { headers: { Authorization: `Bearer ${apiKey}` } } : {}),
+    host,
+    ...(safeToSendKey ? { headers: { Authorization: `Bearer ${apiKey}` } } : {}),
     ...(signal
       ? {
           fetch: ((input: RequestInfo | URL, init?: RequestInit) =>
@@ -298,6 +328,33 @@ function recordSuccess(latencyMs: number): void {
 function logTerminalBackendError(reason: DegradedReason): void {
   if (_terminalLogged) return;
   _terminalLogged = true;
+  const provider = getProvider();
+  if (provider === 'neon') {
+    if (reason === 'auth') {
+      console.error(
+        `[sensor-humor] Google Gemini API rejected the request (auth). ` +
+          `Set GEMINI_API_KEY (or GOOGLE_API_KEY) to run Neon as your sidekick. Serving fallback; will not retry.`,
+      );
+    } else if (reason === 'model-not-found') {
+      console.error(
+        `[sensor-humor] Gemini model "${getModel()}" was not found on Google API. ` +
+          `Use SENSOR_HUMOR_MODEL=gemini-4-neon (default). Serving fallback; will not retry.`,
+      );
+    }
+    return;
+  }
+  if (provider === 'colab') {
+    if (reason === 'auth') {
+      console.error(
+        `[sensor-humor] Google Colab CLI is not authenticated. Run \`colab auth\` or check OAuth/ADC credentials. Serving fallback.`,
+      );
+    } else if (reason === 'model-not-found') {
+      console.error(
+        `[sensor-humor] Model "${getModel()}" could not be pulled inside Colab session "${getColabSessionName()}" (${getColabGpu()}). Serving fallback.`,
+      );
+    }
+    return;
+  }
   if (reason === 'auth') {
     console.error(
       `[sensor-humor] Ollama at ${getOllamaHost()} rejected the request (auth). ` +
@@ -373,11 +430,35 @@ export function recordSafetyFilterFire(): void {
   _stats.safety_filter_fires++;
 }
 
-/** Best-effort liveness probe: is Ollama reachable, and is the configured model pulled? */
+/** Best-effort liveness probe across the active provider (local/remote Ollama, Gemini Neon, or Colab CUs). */
 export async function probeOllama(
   timeoutMs = 3000,
-): Promise<{ reachable: boolean; model_available: boolean; model: string; reason?: string }> {
+): Promise<{
+  reachable: boolean;
+  model_available: boolean;
+  model: string;
+  provider?: ProviderKind;
+  reason?: string;
+}> {
+  const provider = getProvider();
   const model = getModel();
+  if (provider === 'neon') {
+    const res = await probeNeon(model, timeoutMs);
+    return { ...res, provider };
+  }
+  if (provider === 'colab') {
+    const res = await probeColab(model, Math.max(timeoutMs, 5000));
+    return {
+      reachable: res.reachable,
+      model_available: res.model_available,
+      model: res.model,
+      provider,
+      ...(res.reason ? { reason: res.reason } : {}),
+    };
+  }
+  if (isInsecureRemoteKeyConfig()) {
+    return { reachable: false, model_available: false, model, provider, reason: 'auth' };
+  }
   try {
     // Per-call AbortController so the timeout branch cancels the underlying list()
     // request instead of leaking the socket on a hung backend. (A-BK-002)
@@ -400,9 +481,9 @@ export async function probeOllama(
     const model_available = names.some(
       (n) => n === model || n === `${model}:latest` || n.startsWith(`${model}:`),
     );
-    return { reachable: true, model_available, model };
+    return { reachable: true, model_available, model, provider };
   } catch (err) {
-    return { reachable: false, model_available: false, model, reason: classifyError(err) };
+    return { reachable: false, model_available: false, model, provider, reason: classifyError(err) };
   }
 }
 
@@ -419,16 +500,14 @@ export interface GenerateComedyOptions<T> {
   numPredict?: number;
 }
 
-/**
- * Short, stable fingerprint of the ACTIVE prompt for a generation (ROADMAP v2.0 trace's
- * prompt_hash). Binds the resolved model + temperature + the full system prompt (which already
- * carries base + mood + session state), so two runs' outputs are attributable to a
- * prompt-vs-model change deterministically. Mirrors the sha256(...).slice(0,12) idiom used by
- * debug_status in index.ts. Exported so callers/tests can reproduce or assert it.
- */
 export function promptFingerprint(systemPrompt: string): string {
+  const provider = getProvider();
+  const prefix =
+    provider === 'ollama'
+      ? `${getModel()}|${getTemperature()}`
+      : `${provider}|${getModel()}|${provider === 'neon' ? getThinkingLevel() : getTemperature()}`;
   return createHash('sha256')
-    .update(`${getModel()}|${getTemperature()}|${systemPrompt}`)
+    .update(`${prefix}|${systemPrompt}`)
     .digest('hex')
     .slice(0, 12);
 }
@@ -468,6 +547,7 @@ export async function generateComedy<T>(
   fallback: T,
 ): Promise<GenerateComedyResult<T>> {
   const { systemPrompt, userPrompt, schema, jsonSchema, numPredict } = options;
+  const provider = getProvider();
   const model = getModel();
   const temperature = getTemperature();
   const maxRetries = getMaxRetries();
@@ -477,6 +557,26 @@ export async function generateComedy<T>(
   // this call), and is the trace's prompt_hash. Always computed (cheap, and the light trace fields
   // are always populated). (ROADMAP v2.0 "Chain Trace Tool")
   const fingerprint = promptFingerprint(systemPrompt);
+
+  // Fail-closed TLS guard (SEC-01 / F-05): refuse to send OLLAMA_API_KEY over cleartext http://
+  // to a non-loopback host unless SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true is explicitly opted in.
+  if (provider === 'ollama' && isInsecureRemoteKeyConfig()) {
+    _stats.total_calls++;
+    if (!_terminalLogged) {
+      _terminalLogged = true;
+      console.error(
+        `[sensor-humor] Refusing to send OLLAMA_API_KEY over unencrypted http:// to non-loopback host ${getOllamaHost()}. ` +
+          `Use https:// or set SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true for a trusted private tunnel. Serving fallback.`,
+      );
+    }
+    recordFallback('auth');
+    return {
+      data: fallback,
+      fallback_reason: 'auth',
+      retries: 0,
+      prompt_fingerprint: fingerprint,
+    };
+  }
 
   // Fail-fast: the backend is already known-dead. Skip the retry budget (and a hung timeout)
   // unless a cooldown probe shows the daemon recovered.
@@ -510,55 +610,91 @@ export async function generateComedy<T>(
     }
 
     // Per-attempt AbortController so a winning timeout cancels the underlying socket
-    // instead of leaking it on a hung backend. The signal is threaded both onto the
-    // request and into the client's fetch (the ollama client does not forward a signal
-    // to fetch on non-streamed calls). (A-BK-002)
+    // instead of leaking it on a hung backend.
     const controller = new AbortController();
-    const client = getAbortableClient(controller.signal);
     try {
       const timeoutMs = getTimeoutMs();
-      // Abort is driven solely by the custom fetch wrapper in buildClientConfig, which merges
-      // controller.signal into every fetch init. A request-level `signal` on chat() is a no-op
-      // on non-streamed calls (the ollama client never reads it), so it is deliberately omitted
-      // here — do NOT re-add it and do NOT remove the fetch wrapper, or timeout cancellation
-      // silently breaks (A-BK-002 / server-002).
-      const chatPromise = client.chat({
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        format: jsonSchema,
-        options: {
-          temperature,
-          top_p: DEFAULT_TOP_P,
-          top_k: DEFAULT_TOP_K,
-          mirostat: DEFAULT_MIROSTAT,
-          mirostat_tau: DEFAULT_MIROSTAT_TAU,
-          num_predict: numPredict ?? MAX_PREDICT,
-        },
-      });
-      // The timeout timer is cleared in the finally below so a winning chat
-      // never leaves a dangling timer holding the event loop open (BK-03).
       let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
       const timeoutPromise = new Promise<never>((_, reject) => {
         timeoutHandle = setTimeout(
-          () => reject(new Error(`Ollama timeout after ${timeoutMs}ms`)),
+          () => reject(new Error(`${provider === 'ollama' ? 'Ollama' : provider} timeout after ${timeoutMs}ms`)),
           timeoutMs,
         );
         timeoutHandle.unref?.();
       });
-      let response: Awaited<typeof chatPromise>;
+
+      const invokeBackend = async (): Promise<{
+        raw: string;
+        tokensIn: number;
+        tokensOut: number;
+      }> => {
+        if (provider === 'neon') {
+          const neonRes = await chatNeon({
+            model,
+            systemPrompt,
+            userPrompt,
+            jsonSchema,
+            signal: controller.signal,
+          });
+          return {
+            raw: neonRes.content,
+            tokensIn: neonRes.tokensIn,
+            tokensOut: neonRes.tokensOut + neonRes.thoughtTokens,
+          };
+        }
+        if (provider === 'colab') {
+          const colabRes = await chatColab({
+            model,
+            systemPrompt,
+            userPrompt,
+            jsonSchema,
+            temperature,
+            topP: DEFAULT_TOP_P,
+            topK: DEFAULT_TOP_K,
+            mirostat: DEFAULT_MIROSTAT,
+            mirostatTau: DEFAULT_MIROSTAT_TAU,
+            numPredict: numPredict ?? MAX_PREDICT,
+            timeoutMs,
+          });
+          return {
+            raw: colabRes.content,
+            tokensIn: colabRes.tokensIn,
+            tokensOut: colabRes.tokensOut,
+          };
+        }
+        const client = getAbortableClient(controller.signal);
+        const res = await client.chat({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          format: jsonSchema,
+          options: {
+            temperature,
+            top_p: DEFAULT_TOP_P,
+            top_k: DEFAULT_TOP_K,
+            mirostat: DEFAULT_MIROSTAT,
+            mirostat_tau: DEFAULT_MIROSTAT_TAU,
+            num_predict: numPredict ?? MAX_PREDICT,
+          },
+        });
+        return {
+          raw: res.message.content,
+          tokensIn: res.prompt_eval_count ?? 0,
+          tokensOut: res.eval_count ?? 0,
+        };
+      };
+
+      let backendRes: { raw: string; tokensIn: number; tokensOut: number };
       try {
-        response = await Promise.race([chatPromise, timeoutPromise]);
+        backendRes = await Promise.race([invokeBackend(), timeoutPromise]);
       } finally {
         clearTimeout(timeoutHandle);
-        // Cancel the underlying request whether the timeout won or chat() rejected,
-        // so a hung backend never leaks the socket past this call.
         controller.abort();
       }
 
-      const raw = response.message.content;
+      const raw = backendRes.raw;
       const latencyMs = Date.now() - startMs;
 
       if (debug) {
@@ -593,8 +729,8 @@ export async function generateComedy<T>(
         ? {
             model,
             temperature,
-            tokens_in: response.prompt_eval_count ?? 0,
-            tokens_out: response.eval_count ?? 0,
+            tokens_in: backendRes.tokensIn,
+            tokens_out: backendRes.tokensOut,
             latency_ms: latencyMs,
           }
         : undefined;

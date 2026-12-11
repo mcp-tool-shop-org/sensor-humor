@@ -19,8 +19,18 @@ vi.mock('ollama', () => ({
 }));
 
 // Must import AFTER mock setup
-const { generateComedy, getTemperature, getMaxRetries, hasApiKey, getOllamaStats, resetOllamaStats, promptFingerprint } =
-  await import('../src/ollama.js');
+const {
+  generateComedy,
+  getTemperature,
+  getMaxRetries,
+  hasApiKey,
+  isLoopbackHost,
+  isInsecureRemoteKeyConfig,
+  probeOllama,
+  getOllamaStats,
+  resetOllamaStats,
+  promptFingerprint,
+} = await import('../src/ollama.js');
 
 const TestSchema = z.object({
   text: z.string(),
@@ -556,6 +566,83 @@ describe('generateComedy', () => {
       process.env.SENSOR_HUMOR_FULL_TRACE = 'true';
       const on = await generateComedy<TestResult>(makeOptions(), fallback);
       expect(on.raw_output).toBe('{"text": "hello"}');
+    });
+  });
+
+  describe('remote OLLAMA_HOST + OLLAMA_API_KEY TLS enforcement (SEC-01 / F-05)', () => {
+    afterEach(() => {
+      delete process.env.OLLAMA_HOST;
+      delete process.env.OLLAMA_API_KEY;
+      delete process.env.SENSOR_HUMOR_ALLOW_INSECURE_HTTP;
+    });
+
+    it('identifies loopback hostnames accurately', () => {
+      expect(isLoopbackHost('127.0.0.1')).toBe(true);
+      expect(isLoopbackHost('127.0.0.42')).toBe(true);
+      expect(isLoopbackHost('localhost')).toBe(true);
+      expect(isLoopbackHost('::1')).toBe(true);
+      expect(isLoopbackHost('[::1]')).toBe(true);
+      expect(isLoopbackHost('remote.example.com')).toBe(false);
+      expect(isLoopbackHost('192.168.1.25')).toBe(false);
+    });
+
+    it('refuses cleartext http:// when OLLAMA_API_KEY targets a non-loopback host', async () => {
+      resetOllamaStats();
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        process.env.OLLAMA_HOST = 'http://remote.example.com:11434';
+        process.env.OLLAMA_API_KEY = 'secret-' + 'token';
+
+        expect(isInsecureRemoteKeyConfig()).toBe(true);
+
+        const probe = await probeOllama(500);
+        expect(probe.reachable).toBe(false);
+        expect(probe.reason).toBe('auth');
+
+        const result = await generateComedy<TestResult>(makeOptions(), fallback);
+        expect(result.data.text).toBe('fallback');
+        expect(result.fallback_reason).toBe('auth');
+        // Never hits the network when TLS guard trips.
+        expect(mockChat).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('allows https:// remote hosts with OLLAMA_API_KEY and loopback http:// with OLLAMA_API_KEY', async () => {
+      process.env.OLLAMA_API_KEY = 'secret-' + 'token';
+
+      process.env.OLLAMA_HOST = 'https://remote.example.com';
+      expect(isInsecureRemoteKeyConfig()).toBe(false);
+
+      process.env.OLLAMA_HOST = 'http://127.0.0.1:11434';
+      expect(isInsecureRemoteKeyConfig()).toBe(false);
+
+      process.env.OLLAMA_HOST = 'http://localhost:11434';
+      expect(isInsecureRemoteKeyConfig()).toBe(false);
+
+      mockChat.mockResolvedValue({
+        message: { content: '{"text": "loopback ok"}' },
+        prompt_eval_count: 1,
+        eval_count: 1,
+      });
+      const res = await generateComedy<TestResult>(makeOptions(), fallback);
+      expect(res.data.text).toBe('loopback ok');
+    });
+
+    it('allows cleartext http:// to a private remote host when SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true', async () => {
+      process.env.OLLAMA_HOST = 'http://10.0.0.5:11434';
+      process.env.OLLAMA_API_KEY = 'secret-' + 'token';
+      process.env.SENSOR_HUMOR_ALLOW_INSECURE_HTTP = 'true';
+
+      expect(isInsecureRemoteKeyConfig()).toBe(false);
+      mockChat.mockResolvedValue({
+        message: { content: '{"text": "tunnel ok"}' },
+        prompt_eval_count: 1,
+        eval_count: 1,
+      });
+      const res = await generateComedy<TestResult>(makeOptions(), fallback);
+      expect(res.data.text).toBe('tunnel ok');
     });
   });
 });

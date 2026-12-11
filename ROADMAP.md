@@ -1,7 +1,7 @@
 # sensor-humor Roadmap
 
-**Current:** v1.3.2 — shipping 2026-10-14
-**Quality baseline:** 6 moods at 70%+, 425 tests, terminal safety gate, degradation signal (`degraded`), persistent session, Ollama Cloud auth, simile post-validation, mood-specific fallbacks, Piper prosody, live sessions addictive with voice on.
+**Current:** v1.4.0 — shipping 2026-12-11
+**Quality baseline:** 6 moods wired to 5-layer Character Voice Profiles, 3 providers (`ollama` local `qwen2.5:7b`, `neon` Google API `gemini-4-neon`, `colab` Google Colab Compute Units `qwen2.5:14b`), 12 tools (`sidekick_react` autonomous improv), utterance-adaptive Piper voice prosody + sliders, 730+ tests, terminal safety + HTTPS credential gates.
 
 Everything below must meaningfully move quality, determinism, debuggability, developer time, or end-user edge. Nothing else gets in.
 
@@ -75,14 +75,14 @@ Always-on `SENSOR_HUMOR_MODEL_MAP` (mood→7B weights) is a persona discontinuit
 
 **Gate:** A scorecard run can pin a single model without changing the server's default.
 
-### Priority 4: Voice Personality Sliders (2 days)
+### Priority 4: Voice Personality Sliders — ✅ SHIPPED in v1.4.0 (2026-12-11)
 
-Fixed prosody per mood is good. User-tunable prosody per call is better.
+Fixed prosody per mood is good. Utterance-adaptive prosody + user-tunable sliders per call is better.
 
-- [ ] Add optional `voice_overrides` param to voice_speak: `{ energy?: number, sarcasm?: number, chaos?: number }`
-- [ ] Map semantic sliders to Piper knobs: energy → length_scale (inverse) + volume, sarcasm → noise_scale, chaos → noise_w_scale
-- [ ] Clamp all values to safe ranges (no unintelligible output)
-- [ ] Log effective knobs in trace
+- [x] Add optional `voice_overrides` param (`{ energy?: number, sarcasm?: number, chaos?: number }`) across comedy tools & `mood_set`
+- [x] Map semantic sliders + utterance delivery beats (`deadpan`, `slow-burn`, `the-tell`, `withheld`, `snap`, `conspiratorial`, `escalating`) to Piper ONNX VITS knobs + pre-turn `spoken_text` pause beats + `acting_cue`
+- [x] Clamp all values to naturalness-safe ranges (`length_scale ∈ [0.70, 1.55]`, `noise_scale ∈ [0.15, 0.95]`, `noise_w_scale ∈ [0.15, 0.98]`, `volume ∈ [0.50, 1.35]`), verified by `fast-check` fuzzing
+- [x] Return effective `voice` block directly on tool results + `debug_status`
 
 **Gate:** `voice_speak(mood: "roast", voice_overrides: { sarcasm: 1.5 })` produces audibly different output vs default.
 

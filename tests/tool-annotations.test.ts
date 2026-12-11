@@ -62,6 +62,7 @@ const EXPECTED: Record<
   // NOT read-only despite the "recall" name: it bumps use_count, pushes a bit, ticks, and saves.
   catchphrase_callback: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   running_gag: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  sidekick_react: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   // Read-only + open-world: reads session state, probes the backend, mutates nothing.
   debug_status: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   debug_chain: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },

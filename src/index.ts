@@ -8,30 +8,56 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { MOOD_STYLES, COMIC_TECHNIQUES, ROAST_CONTEXTS } from './types.js';
+import { AUTONOMY_MODES, MOOD_STYLES, COMIC_TECHNIQUES, ROAST_CONTEXTS, MOOD_DESCRIPTIONS } from './types.js';
 import { moodSet, moodGet } from './tools/mood.js';
 import { comicTiming } from './tools/comic_timing.js';
 import { roast } from './tools/roast.js';
 import { heckle } from './tools/heckle.js';
-import { InvalidTechniqueError } from './tools/techniques.js';
+import { sidekickReact } from './tools/sidekick_react.js';
+import { InvalidTechniqueError, allowedTechniquesForMood } from './tools/techniques.js';
 import { catchphraseGenerate, catchphraseCallback } from './tools/catchphrase.js';
 import { runningGag } from './tools/running_gag.js';
 import { getSession, resetSession, persistEnabled, sessionFilePath, getGagMinDistance, getGagMaxFires, fullTraceEnabled } from './session.js';
-import { MOOD_DESCRIPTIONS } from './types.js';
 import { createHash } from 'node:crypto';
 import { baseSystemPrefix } from './prompts/base.js';
 import { getMoodVoiceNotes, getMoodSystemPrompt, getPromptVersion, getActivePromptKey } from './prompts/loader.js';
-import { getModel, getOllamaHost, getTimeoutMs, getTemperature, getMaxRetries, getOllamaStats, isDebug, probeOllama, hasApiKey } from './ollama.js';
-import { allowedTechniquesForMood } from './tools/techniques.js';
+import {
+  getModel,
+  getProvider,
+  getOllamaHost,
+  getTimeoutMs,
+  getTemperature,
+  getMaxRetries,
+  getOllamaStats,
+  isDebug,
+  probeOllama,
+  hasApiKey,
+  hasGeminiApiKey,
+  getThinkingLevel,
+} from './ollama.js';
+import { getColabStatusSnapshot, shutdownColabIfOwned } from './providers/colab.js';
+import { getCharacterProfile } from './character/registry.js';
+import { rapportStageForTurn, resolveAutonomyMode } from './character/director.js';
+import { directVoice } from './character/voice-director.js';
+import { captureStatus } from './capture.js';
+
+const VoiceOverridesSchema = z
+  .object({
+    energy: z.number().min(0.25).max(2.0).optional().describe('Tempo + volume multiplier (1.0 = baseline, >1 faster/louder, <1 languid)'),
+    sarcasm: z.number().min(0.25).max(2.0).optional().describe('Sarcastic drag + controlled F0 compression (1.0 = baseline, >1 drier/slower drag)'),
+    chaos: z.number().min(0.25).max(2.0).optional().describe('Rhythm and pitch variance multiplier (1.0 = baseline, >1 looser timing)'),
+  })
+  .optional()
+  .describe('Optional semantic voice personality sliders for Piper TTS prosody.');
 
 /** Hints keyed by error code, so a tool error tells the caller how to fix it. */
 const ERROR_HINTS: Record<string, string> = {
-  validation: 'Check the tool arguments against the documented schema (e.g. a valid mood, or a mood×technique combo the current mood supports).',
-  connection: 'Ensure Ollama is running and OLLAMA_HOST is reachable.',
-  'model-not-found': 'The configured model is not pulled. Run: ollama pull <SENSOR_HUMOR_MODEL> (default qwen2.5:7b).',
-  timeout: 'The model took too long — raise SENSOR_HUMOR_TIMEOUT_MS or use a smaller model.',
-  auth: 'Ollama rejected the request (auth). Check credentials for a remote/cloud OLLAMA_HOST.',
-  'rate-limit': 'Rate limited by the Ollama host. Retry after a short delay.',
+  validation: 'Check the tool arguments against the documented schema (e.g. a valid mood, stage direction, or mood×technique combo).',
+  connection: 'Ensure your inference backend is reachable (Ollama daemon running, Google Gemini API reachable, or google-colab-cli installed).',
+  'model-not-found': 'The configured model is unavailable. For Ollama run `ollama pull <model>`; for Neon use `gemini-4-neon`.',
+  timeout: 'The model took too long — raise SENSOR_HUMOR_TIMEOUT_MS or use a faster thinking level / model.',
+  auth: 'Backend rejected credentials. Check GEMINI_API_KEY / GOOGLE_API_KEY (Neon), `colab auth` (Colab), or OLLAMA_API_KEY over https:// (remote Ollama).',
+  'rate-limit': 'Rate limited or out of Colab Compute Units. Retry after a delay or check `colab usage`.',
   unknown: 'Set SENSOR_HUMOR_DEBUG=true and check stderr for detail.',
 };
 
@@ -84,31 +110,48 @@ function toolError(err: unknown) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: 'sensor-humor',
-    version: '1.3.4',
+    version: '1.4.0',
   });
 
   // --- mood_set ---
   server.tool(
     'mood_set',
-    'Set the comedic mood/persona for this session. Affects the voice of all comedy tools.',
+    'Set the comedic character persona for this session, plus optional showrunner stage direction, autonomy tier, and voice prosody sliders.',
     {
       style: z.enum(MOOD_STYLES).describe(
-        'The mood to set. Options: dry (deadpan), roast (affectionate burns), chaotic (normal-to-absurd), cheeky (playful teasing), cynic (bitter realism), zoomer (Gen-Z snark)',
+        'The mood/character to set. Options: dry (deadpan), roast (affectionate burns), chaotic (normal-to-absurd), cheeky (playful teasing), cynic (bitter realism), zoomer (self-aware Gen-Z snark)',
       ),
+      direction: z
+        .string()
+        .max(240)
+        .optional()
+        .describe(
+          'Optional showrunner stage direction steering the character across turns (e.g. "personally offended by YAML configs"; pass "" to clear).',
+        ),
+      autonomy: z
+        .enum(AUTONOMY_MODES)
+        .optional()
+        .describe(
+          'Optional character autonomy tier: auto (scales with backend/model — autonomous on Gemini 4 Neon & >=14B Colab, guided on 7B), skeleton, guided, or autonomous.',
+        ),
+      voice_overrides: VoiceOverridesSchema,
     },
     {
       // Mutates session state: Session.setMood writes this.mood and calls save() (disk write when
-      // SENSOR_HUMOR_PERSIST=true) — not read-only. Overwrites a single field (additive update,
-      // not a destructive delete). Re-setting the same mood yields the same state (idempotent).
+      // SENSOR_HUMOR_PERSIST=true) — not read-only. Overwrites fields (additive update,
+      // not a destructive delete). Re-setting the same mood/options yields the same state (idempotent).
       // Touches only local session state — no network/LLM — so the interaction world is closed.
       readOnlyHint: false,
       destructiveHint: false,
       idempotentHint: true,
       openWorldHint: false,
     },
-    async ({ style }) => {
+    async ({ style, direction, autonomy, voice_overrides }) => {
       try {
-        const result = moodSet(style);
+        const result =
+          direction !== undefined || autonomy !== undefined || voice_overrides !== undefined
+            ? moodSet(style, { direction, autonomy, voice_overrides })
+            : moodSet(style);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -156,6 +199,7 @@ export function createServer(): McpServer {
         .describe(
           'Comedy technique to use. rule-of-three, misdirection, escalation, callback (references earlier session bits), understatement, or auto (let the sidekick choose)',
         ),
+      voice_overrides: VoiceOverridesSchema,
     },
     {
       // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, and an
@@ -167,9 +211,11 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ text, technique }) => {
+    async ({ text, technique, voice_overrides }) => {
       try {
-        const result = await comicTiming(text, technique ?? 'auto');
+        const result = voice_overrides
+          ? await comicTiming(text, technique ?? 'auto', voice_overrides)
+          : await comicTiming(text, technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -195,6 +241,7 @@ export function createServer(): McpServer {
         .describe(
           'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
         ),
+      voice_overrides: VoiceOverridesSchema,
     },
     {
       // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
@@ -205,9 +252,11 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ target, context, technique }) => {
+    async ({ target, context, technique, voice_overrides }) => {
       try {
-        const result = await roast(target, context ?? 'code', technique ?? 'auto');
+        const result = voice_overrides
+          ? await roast(target, context ?? 'code', technique ?? 'auto', voice_overrides)
+          : await roast(target, context ?? 'code', technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -229,6 +278,7 @@ export function createServer(): McpServer {
         .describe(
           'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
         ),
+      voice_overrides: VoiceOverridesSchema,
     },
     {
       // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
@@ -239,9 +289,11 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ target, technique }) => {
+    async ({ target, technique, voice_overrides }) => {
       try {
-        const result = await heckle(target, technique ?? 'auto');
+        const result = voice_overrides
+          ? await heckle(target, technique ?? 'auto', voice_overrides)
+          : await heckle(target, technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -347,6 +399,40 @@ export function createServer(): McpServer {
     },
   );
 
+  // --- sidekick_react ---
+  server.tool(
+    'sidekick_react',
+    'Let the comedic sidekick react autonomously in-character to a live session moment — character-driven observation, subtext, device rotation, and utterance-adaptive TTS voice direction rather than forced joke templates.',
+    {
+      moment: z.string().describe('What just happened in the coding session (the event, diff, bug, win, or suspicious situation).'),
+      direction: z
+        .string()
+        .max(240)
+        .optional()
+        .describe('Optional one-off director note for how to play this beat (e.g. "suspicious rather than celebratory").'),
+      voice_overrides: VoiceOverridesSchema,
+    },
+    {
+      // Mutates session state (tick, pushBit, recordDevice, observeInputMotifs, persisted save,
+      // capture-row append) — not read-only. Additive, not destructive. Non-idempotent: ticks the
+      // turn counter and LLM output varies per call. Calls the active inference backend ⇒ open world.
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
+    async ({ moment, direction, voice_overrides }) => {
+      try {
+        const result = await sidekickReact(moment, { direction, voice_overrides });
+        return {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err) {
+        return toolError(err);
+      }
+    },
+  );
+
   // --- debug_status ---
   server.tool(
     'debug_status',
@@ -372,15 +458,37 @@ export function createServer(): McpServer {
         // (base + the resolved mood prompt) + model + temperature, so two runs' outputs can be
         // attributed to a prompt-vs-model change deterministically. active_prompt_key surfaces the
         // REAL version in effect (exposes a silent v2->v1 downgrade that prompt_version hides).
+        const provider = getProvider();
+        const model = getModel();
+        const resolvedAutonomy = resolveAutonomyMode({
+          sessionMode: session.autonomy_mode,
+          provider,
+          model,
+        });
+        const profile = getCharacterProfile(session.mood);
         const activePromptKey = getActivePromptKey(session.mood);
         const activePromptText = `${baseSystemPrefix()}\n${getMoodSystemPrompt(session.mood)}\n${getMoodVoiceNotes(session.mood)}`;
         const promptFingerprint = createHash('sha256')
-          .update(`${activePromptKey}|${getModel()}|${getTemperature()}|${activePromptText}`)
+          .update(`${activePromptKey}|${model}|${getTemperature()}|${activePromptText}`)
           .digest('hex')
           .slice(0, 12);
         const status = {
+          provider,
           mood: session.mood,
           mood_description: MOOD_DESCRIPTIONS[session.mood],
+          character_profile: {
+            id: profile.id,
+            label: profile.label,
+            schema: profile.schema,
+            core_attitude: profile.core_attitude,
+          },
+          ...(session.character_direction ? { character_direction: session.character_direction } : {}),
+          autonomy_mode: session.autonomy_mode,
+          resolved_autonomy: resolvedAutonomy,
+          rapport_stage: rapportStageForTurn(session.turn_counter).label,
+          recent_devices: session.recent_devices,
+          session_motifs: session.session_motifs,
+          voice: directVoice({ mood: session.mood, text: '', overrides: session.voice_overrides }),
           allowed_techniques: allowedTechniquesForMood(session.mood),
           voice_notes: getMoodVoiceNotes(session.mood),
           turn_counter: session.turn_counter,
@@ -394,9 +502,12 @@ export function createServer(): McpServer {
           buffer_stats: session.bufferStats(),
           catchphrases: Object.fromEntries(session.catchphrases),
           voice_backend: process.env.VOICE_SOUNDBOARD_ENGINE || 'default (kokoro)',
-          model: getModel(),
+          model,
           ollama_host: getOllamaHost(),
           ollama_api_key_set: hasApiKey(),
+          gemini_api_key_set: hasGeminiApiKey(),
+          ...(provider === 'neon' ? { thinking_level: getThinkingLevel() } : {}),
+          ...(provider === 'colab' ? { colab: getColabStatusSnapshot() } : {}),
           timeout_ms: getTimeoutMs(),
           temperature: getTemperature(),
           max_retries: getMaxRetries(),
@@ -408,12 +519,14 @@ export function createServer(): McpServer {
           prompt_version: getPromptVersion(),
           active_prompt_key: activePromptKey,
           prompt_fingerprint: promptFingerprint,
+          backend_reachable: probe.reachable,
           ollama_reachable: probe.reachable,
           // When unreachable, surface the already-classified cause so the operator gets a one-call
           // answer (connection vs auth vs timeout) without re-running under SENSOR_HUMOR_DEBUG. (B6)
           ...(probe.reachable ? {} : { unreachable_reason: probe.reason }),
           model_available: probe.model_available,
           generation: getOllamaStats(),
+          capture: captureStatus(),
           debug: isDebug(),
         };
         return {
@@ -497,17 +610,32 @@ export function createServer(): McpServer {
   return server;
 }
 
-// --- Ollama health check (non-blocking) ---
+// --- Backend health check (non-blocking) ---
 async function checkOllamaHealth(): Promise<void> {
+  const provider = getProvider();
   const probe = await probeOllama();
   if (!probe.reachable) {
+    if (provider === 'neon') {
+      console.error(
+        `[sensor-humor] WARNING: Google Gemini API not reachable (${probe.reason ?? 'connection'}). ` +
+          `Set GEMINI_API_KEY (or GOOGLE_API_KEY) to use Neon (${probe.model}) as your sidekick. Tools will use fallbacks until available.`,
+      );
+      return;
+    }
+    if (provider === 'colab') {
+      console.error(
+        `[sensor-humor] WARNING: Google Colab runtime not reachable (${probe.reason ?? 'connection'}). ` +
+          `Ensure google-colab-cli (\`colab\`) is installed, authenticated, and has Compute Units. Tools will use fallbacks until available.`,
+      );
+      return;
+    }
     // Distinguish the AUTH case: an unreachable-due-to-auth backend is a wrong/missing key, not a
     // down daemon — the fix is OLLAMA_API_KEY, not "start ollama". Naming it here saves the operator
     // a wrong debugging path. Mirrors ERROR_HINTS.auth.
     if (probe.reason === 'auth') {
       console.error(
         `[sensor-humor] WARNING: Ollama rejected the request at ${getOllamaHost()} (auth). ` +
-          `Set OLLAMA_API_KEY for this remote/cloud host. Tools will use fallbacks until it's fixed.`,
+          `Set OLLAMA_API_KEY for this remote/cloud host (over https://). Tools will use fallbacks until it's fixed.`,
       );
       return;
     }
@@ -517,13 +645,25 @@ async function checkOllamaHealth(): Promise<void> {
     return;
   }
   if (!probe.model_available) {
+    if (provider === 'neon') {
+      console.error(
+        `[sensor-humor] WARNING: Gemini model "${probe.model}" is unavailable. Set SENSOR_HUMOR_MODEL=gemini-4-neon.`,
+      );
+      return;
+    }
+    if (provider === 'colab') {
+      console.error(
+        `[sensor-humor] WARNING: Colab session cannot provision "${probe.model}" (check \`colab usage\` Compute Unit balance).`,
+      );
+      return;
+    }
     // The #1 fresh-install failure: daemon up, model not pulled. Name the exact fix.
     console.error(
       `[sensor-humor] WARNING: model "${probe.model}" is not pulled. Tools will use fallbacks. Run: ollama pull ${probe.model}`,
     );
     return;
   }
-  console.error('[sensor-humor] Ollama connection verified');
+  console.error(`[sensor-humor] Backend verified (${provider}: ${probe.model})`);
 }
 
 // --- Start server ---
@@ -531,20 +671,21 @@ async function main() {
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[sensor-humor] MCP server v1.3.4 running on stdio');
+  console.error('[sensor-humor] MCP server v1.4.0 running on stdio');
 
   // Fire-and-forget health check
   checkOllamaHealth();
 
-  // Graceful shutdown — close the transport (flushing buffered stdout) before exit,
-  // guarded against a double signal, with a hard-exit safety net. (BK-06)
+  // Graceful shutdown — close the transport (flushing buffered stdout) and stop any self-owned
+  // Colab runtime (orphan-VM compensator) before exit, guarded against a double signal. (BK-06)
   let shuttingDown = false;
   const shutdown = async () => {
     if (shuttingDown) return;
     shuttingDown = true;
     console.error('[sensor-humor] Shutting down...');
-    const hardExit = setTimeout(() => process.exit(0), 2000);
+    const hardExit = setTimeout(() => process.exit(0), 4000);
     hardExit.unref?.();
+    await shutdownColabIfOwned(3000).catch(() => false);
     try {
       await server.close();
     } catch {

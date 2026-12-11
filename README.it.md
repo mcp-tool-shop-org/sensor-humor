@@ -11,39 +11,49 @@
   <a href="https://github.com/mcp-tool-shop-org/sensor-humor/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mcp-tool-shop-org/sensor-humor/ci.yml?branch=main&label=CI" alt="CI"></a>
   <a href="https://github.com/mcp-tool-shop-org/sensor-humor/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://mcp-tool-shop-org.github.io/sensor-humor/"><img src="https://img.shields.io/badge/landing-page-34d399" alt="Landing Page"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/sensor-humor"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/sensor-humor/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17786"><img src="https://www.bestpractices.dev/projects/17786/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
-MCP, uno strumento che dota il tuo LLM di un simpatico compagno comico: personalità basata sull'umore, richiami consapevoli della sessione, gag ricorrenti, battute, insulti e frasi ad effetto, il tutto con integrazione vocale tramite Piper TTS (controllo della prosodia).
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/sensor-humor)](https://m8ven.ai/mcp/mcp-tool-shop-org/sensor-humor?s=readme)
 
-Progettato per gli sviluppatori: commenti delicati su potenziali problemi nel codice, messaggi di errore asciutti e laconici, escalation caotica in caso di errori di compilazione. Non sovrascrive mai il tono dell'LLM host, ma offre una voce distinta che interviene quando viene chiamata.
+Strumento MCP che fornisce al tuo LLM un compagno comico persistente: personalità basata sull'umore, richiami consapevoli della sessione, gag ricorrenti, battute, insulti e frasi ad effetto, il tutto con integrazione vocale tramite Piper TTS (con controllo della prosodia).
+
+Progettato per gli sviluppatori: commenti delicati sui problemi del codice, messaggi di errore asciutti e laconici, escalation caotica in caso di errori di compilazione. Non sovrascrive mai il tono dell'LLM host, ma offre una voce distinta che interviene quando viene chiamata.
 
 ## Funzionalità
 
-- 6 umori, ciascuno ottimizzato con un prompt di riempimento per ottenere risultati prevedibili e di alta qualità.
-- Stato della sessione: gag ricorrenti, buffer ad anello delle ultime battute (massimo 20), mappa delle frasi ad effetto, che possono essere salvate su disco (`SENSOR_HUMOR_PERSIST`) in modo che i richiami sopravvivano a un riavvio del server.
-- 11 strumenti: mood_set/mood_get, comic_timing, roast, heckle, catchphrase_generate/catchphrase_callback, running_gag, debug_status, debug_chain, session_reset.
-- Backend Ollama locale (qwen2.5:7b predefinito, configurabile tramite `SENSOR_HUMOR_MODEL`).
-- Abbinamento vocale: mcp-voice-soundboard con Piper TTS (controlli della prosodia: length_scale, noise_scale, noise_w_scale, volume).
-- Deterministico: applicazione dello schema JSON, convalida, riprova in caso di output non valido, applicazione dell'ereditarietà dell'umore.
+- **6 personaggi definiti (non semplici modelli per battute):** ogni umore è collegato a un profilo vocale del personaggio a 5 livelli (`Psyche`, `Theme`, `Rhetoric`, `Delivery`, `Stance`, `the_tell`), con dispositivi retorici a rotazione e sviluppo di un rapporto duraturo durante una sessione di codifica.
+- **Autonomia consapevole della scala e direzione del "capo":** `SENSOR_HUMOR_AUTONOMY` (`auto` predefinito) mantiene i modelli locali da 7B strutturalmente guidati, sbloccando al contempo la piena autonomia del personaggio su **Gemini 4 Neon** e **GPU Colab da 14B+**; inoltre, offre funzionalità `direction` in tempo reale su `mood_set` e `sidekick_react`.
+- **3 backend di inferenza collegabili (nessuna dipendenza npm aggiuntiva):**
+- **Ollama locale (`ollama`, predefinito):** `qwen2.5:7b` in loopback (`http://127.0.0.1:11434`)
+- **Google Gemini 4 Neon (`neon`):** basta inserire `GEMINI_API_KEY` (o `GOOGLE_API_KEY`) per eseguire `gemini-4-neon` tramite l'API Interactions di Google (`store: false`, privacy senza stato, `thinking_level: "low"`, tempi di risposta comici rapidi)
+- **Unità di calcolo Google Colab (`colab`):** utilizza le unità di calcolo Google AI/Colab Pro incluse su una VM GPU attiva (`L4` predefinito, `T4`, `A100`, `G4`) tramite `google-colab-cli`, con protezioni per il saldo/la tariffa delle unità di calcolo e chiusura automatica della VM orfana all'uscita.
+- **Voce e prosodia adattive all'enunciato (`voice`):** ogni output comico restituisce la prosodia Piper ONNX VITS (`length_scale`, `noise_scale`, `noise_w_scale`, `volume`), una `acting_cue`, una pausa pre-turno modellata `spoken_text` e opzionalmente `voice_overrides` (`energy`, `sarcasm`, `chaos`).
+- **12 strumenti con MCP a 4 suggerimenti (`ToolAnnotations`):** `mood_set`/`mood_get`, `sidekick_react`, `comic_timing`, `roast`, `heckle`, `catchphrase_generate`/`catchphrase_callback`, `running_gag`, `debug_status`, `debug_chain`, `session_reset`.
+- **Livello di sicurezza e affidabilità deterministico:** applicazione dello schema JSON, filtro rigoroso di omoglifi/leetspeak a 6 fasi, controlli di similitudine e conformità linguistica, interruttore automatico e unione chiusa `degraded_reason`.
 
 ## Umore
 
-Ogni umore utilizza un prompt di riempimento che forza il modello a mantenere una forma prevedibile e di alta qualità.
+Ogni umore utilizza un prompt di riempimento che forza il modello in una forma prevedibile e di alta qualità.
 
-- **dry** (asciutto) — laconico, minimalista, palesemente ovvio (predefinito).
-- **roast** (insulto affettuoso) — commenti pungenti e affettuosi, etichette di verdetto/diagnosi.
-- **cynic** (cinico) — realismo disilluso e taciturno ("Ovviamente:", "Prevedibilmente:").
-- **cheeky** (sfacciato) — scherzoso e malizioso ("Oh, tesoro", "Mossa audace").
-- **chaotic** (caotico) — frase coerente, seguita da un improvviso colpo di scena assurdo ("Si dice che...").
-- **zoomer** — sarcasmo Gen-Z, perennemente online (reazione, frecciatina, MAIUSCOLO, tag).
+- **asciutto:** laconico, minimalista, palesemente ovvio (predefinito)
+- **sarcastico:** battute affettuose e pungenti, etichette di verdetto/diagnosi
+- **cinico:** realismo disilluso e silenziosamente crudele ("Certo:", "Prevedibilmente:")
+- **sfacciato:** giocoso, malizioso ("Oh, tesoro", "Mossa audace")
+- **caotico:** frase coerente, quindi improvvisa svolta assurda ("Si dice che...")
+- **zoomer:** sarcasmo Gen-Z terminale e ossessionato da internet (reazione, frecciatina, MAIUSCOLO, tag)
 
-Tutti gli umori ereditano la voce e la prosodia tramite mcp-voice-soundboard (si consiglia Piper).
+Tutti gli umori ereditano voce e prosodia tramite mcp-voice-soundboard (si consiglia Piper).
 
 ## Requisiti
 
-- Node.js 18+
-- Ollama in esecuzione localmente con `qwen2.5:7b` scaricato (o impostare `SENSOR_HUMOR_MODEL` per un modello diverso).
-- mcp-voice-soundboard installato e in esecuzione (si consiglia il backend Piper, opzionale).
+- Node.js 22+
+- **Un backend di inferenza:**
+- **Ollama locale (predefinito):** Ollama in esecuzione localmente con `qwen2.5:7b` scaricato (`ollama pull qwen2.5:7b`), **oppure**
+- **Google Gemini API (`neon`):** `GEMINI_API_KEY` (o `GOOGLE_API_KEY`) per `gemini-4-neon`, **oppure**
+- **Unità di calcolo Google Colab (`colab`):** `google-colab-cli` (`uv tool install google-colab-cli` su Linux, macOS o Windows WSL) autenticato con le unità di calcolo disponibili.
+- mcp-voice-soundboard installato e in esecuzione (si consiglia il backend Piper, opzionale)
 - @modelcontextprotocol/sdk
 
 ## Installazione
@@ -56,7 +66,7 @@ npm install /path/to/sensor-humor
 
 ### Docker
 
-Un'immagine container viene pubblicata su GHCR ad ogni rilascio. sensor-humor comunica tramite MCP su stdio, quindi eseguilo in modo interattivo e puntalo su un Ollama accessibile:
+Un'immagine container viene pubblicata su GHCR con ogni rilascio. sensor-humor comunica tramite MCP su stdio, quindi eseguilo in modo interattivo e puntalo a un Ollama accessibile:
 
 ```bash
 docker run -i --rm -e OLLAMA_HOST=http://host.docker.internal:11434 \
@@ -65,7 +75,9 @@ docker run -i --rm -e OLLAMA_HOST=http://host.docker.internal:11434 \
 
 ### Configura il tuo client MCP
 
-Registra sensor-humor come server stdio nella configurazione MCP del tuo client. Per Claude Code / Claude Desktop (`claude_desktop_config.json`) o qualsiasi configurazione in formato `mcpServers`:
+Registra sensor-humor come server stdio nella configurazione MCP del tuo client (`claude_desktop_config.json`, Cursor, VS Code o OpenCode):
+
+#### Opzione A: Ollama locale (predefinito, nessun trasferimento di dati al cloud)
 
 ```json
 {
@@ -74,8 +86,46 @@ Registra sensor-humor come server stdio nella configurazione MCP del tuo client.
       "command": "npx",
       "args": ["-y", "@mcptoolshop/sensor-humor"],
       "env": {
+        "SENSOR_HUMOR_PROVIDER": "ollama",
         "SENSOR_HUMOR_MODEL": "qwen2.5:7b",
         "OLLAMA_HOST": "http://127.0.0.1:11434"
+      }
+    }
+  }
+}
+```
+
+#### Opzione B: Gemini 4 Neon Sidekick (API Google)
+
+```json
+{
+  "mcpServers": {
+    "sensor-humor": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/sensor-humor"],
+      "env": {
+        "SENSOR_HUMOR_PROVIDER": "neon",
+        "SENSOR_HUMOR_MODEL": "gemini-4-neon",
+        "GEMINI_API_KEY": "your-google-ai-studio-key"
+      }
+    }
+  }
+}
+```
+
+#### Opzione C: Unità di calcolo Google Colab (`google-colab-cli`)
+
+```json
+{
+  "mcpServers": {
+    "sensor-humor": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/sensor-humor"],
+      "env": {
+        "SENSOR_HUMOR_PROVIDER": "colab",
+        "SENSOR_HUMOR_COLAB_GPU": "L4",
+        "SENSOR_HUMOR_MODEL": "qwen2.5:14b",
+        "SENSOR_HUMOR_COLAB_MIN_BALANCE": "2.0"
       }
     }
   }
@@ -107,7 +157,7 @@ VOICE_SOUNDBOARD_ENGINE=piper VOICE_SOUNDBOARD_PIPER_MODEL_DIR=/path/to/piper/mo
 ```
 
 4. Nel tuo client MCP (Claude Code, Cursor, ecc.):
-- Aggiungi entrambi i server.
+- Aggiungi entrambi i server
 - Prova la catena:
 
 ```
@@ -115,7 +165,7 @@ mood_set(style: "roast")
 roast(target: "800-line god function")
 ```
 
-È stata restituita una battuta. Se [mcp-voice-soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard) è anch'esso configurato, `voice_speak(mood: "roast")` la pronuncia con la prosodia Piper appropriata all'umore.
+Testo sarcastico restituito. Se [mcp-voice-soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard) è configurato, `voice_speak(mood: "roast")` lo pronuncia con la prosodia Piper appropriata all'umore.
 
 ## Strumenti
 
@@ -123,30 +173,31 @@ Tutti gli strumenti ereditano l'umore corrente dalla sessione.
 
 | Strumento | Firma | Descrizione |
 |------|-----------|-------------|
-| `mood_set` | `(style: string)` | Imposta l'umore attivo (dry, roast, chaotic, cheeky, cynic, zoomer). |
-| `mood_get` | `()` | Umore corrente + numero di gag + `allowed_techniques` per l'umore attivo. |
-| `comic_timing` | `(text, technique?)` | Rielabora con una consegna comica (regola dei tre, depistaggio, escalation, richiamo, understatement, auto). |
-| `roast` | `(target, context?, technique?)` | Commento affettuoso con la voce dell'umore corrente, restituisce una gravità da 1 a 5. Contesto: codice, errore, idea, situazione. L'eventuale sovrapposizione di tecniche deve essere valida per l'umore corrente (le combinazioni non valide vengono rifiutate). |
-| `heckle` | `(target, technique?)` | Breve frecciatina. Eventuale sovrapposizione di tecniche, stessa matrice umore × tecnica di roast. |
-| `catchphrase_generate` | `(context?)` | Crea un elemento riutilizzabile (memorizzato nella sessione). |
-| `catchphrase_callback` | `()` | Riutilizza la frase ad effetto più utilizzata (o null). |
-| `running_gag` | `(setup, tag)` | Inserisci una gag ricorrente a cui il compagno può fare riferimento in seguito (con protezione). Diventa un candidato per il richiamo dopo `SENSOR_HUMOR_GAG_MIN_DISTANCE` turni; viene ritirato dopo `SENSOR_HUMOR_GAG_MAX_FIRES`. |
-| `debug_status` | `()` | Stato di salute del backend live (Ollama raggiungibile, modello scaricato), configurazione risolta, conteggi di fallback/frequenza e stato della sessione. |
-| `debug_chain` | `(limit?)` | Ultime N tracce per chiamata (strumento, umore, input, impronta del prompt, tentativi, validatori attivati, latenza): una singola chiamata ricostruisce la pipeline di generazione. |
-| `session_reset` | `()` | Reimposta tutto lo stato della sessione (umore, gag, elementi, frasi ad effetto, tracce, contatore dei turni). |
+| `mood_set` | `(style, direction?, autonomy?, voice_overrides?)` | Imposta l'umore del personaggio attivo (`dry`, `roast`, `chaotic`, `cheeky`, `cynic`, `zoomer`), direzione scenica opzionale, livello di autonomia e cursori vocali. |
+| `mood_get` | `()` | Umore corrente, direzione/autonomia attiva, fase del rapporto, conteggio delle gag, `allowed_techniques` e `voice` di base. |
+| `sidekick_react` | `(moment, direction?, voice_overrides?)` | Reazione autonoma del personaggio a un momento della sessione in diretta: restituisce `line` parlato, `subtext` nascosto, `device_used` scelto, `delivery_beat` e `voice` adattato all'enunciato. |
+| `comic_timing` | `(text, technique?, voice_overrides?)` | Riscrivi con una consegna comica (regola dei tre, depistaggio, escalation, richiamo, understatement, automatico) + `voice` prosodia. |
+| `roast` | `(target, context?, technique?, voice_overrides?)` | Battuta affettuosa con la voce dell'umore corrente, restituisce una gravità da 1 a 5 + `voice` prosodia. L'overlay della tecnica opzionale deve essere valido per l'umore corrente. |
+| `heckle` | `(target, technique?, voice_overrides?)` | Breve frecciatina + `voice` prosodia. Overlay della tecnica opzionale, stessa matrice umore × tecnica di sarcastico. |
+| `catchphrase_generate` | `(context?)` | Crea un frammento riutilizzabile (memorizzato nella sessione) + `voice` prosodia. |
+| `catchphrase_callback` | `()` | Riutilizza la frase più usata (o null) + `voice` prosodia. |
+| `running_gag` | `(setup, tag)` | Inserisci una gag ricorrente a cui il compagno può fare riferimento in seguito (con protezione della sicurezza). Diventa un candidato per il richiamo dopo `SENSOR_HUMOR_GAG_MIN_DISTANCE` turni; viene eliminato dopo `SENSOR_HUMOR_GAG_MAX_FIRES`. |
+| `debug_status` | `()` | Stato del backend in tempo reale (Ollama, Gemini Neon o unità di calcolo Colab), profilo del personaggio/autonomia/stato del rapporto, conteggi di fallback/tariffa e stato della sessione. |
+| `debug_chain` | `(limit?)` | Le ultime N tracce per chiamata (strumento, tono, input, impronta del prompt, tentativi, validatori attivati, latenza) — una singola chiamata ricostruisce la pipeline di generazione. |
+| `session_reset` | `()` | Ripristina tutto lo stato della sessione (tono, direzione, elementi caratteristici, battute, frammenti, frasi tipiche, tracce, contatore di turni). |
 
-**Output degradato (digitato, ramificabile a livello di macchina):** quando uno strumento non può restituire una generazione di modello autentica, restituisce una frase preregistrata con la voce, più `degraded: true` e un `degraded_reason` da un **insieme chiuso** su cui un agente che lo utilizza può ramificarsi in modo esaustivo: `safety-filter` (è stata sostituita un'imprecazione/similitudine/perdita di metadati) · `language` (il modello è passato dall'alfabeto latino ed è stata sostituita una frase in inglese: si tratta di una degradazione della conformità, non della sicurezza) · `connection` · `timeout` · `model-not-found` · `auth` · `rate-limit` · `server` · `http` · `json-parse` · `validation` · `exhausted` · `unknown`. Una generazione autentica non contiene **nessun** `degraded`; la sua assenza è il segnale positivo. **Tutti** gli strumenti comici lo includono, compreso `catchphrase_callback` (un richiamo sostituito per motivi di sicurezza viene contrassegnato, ma non viene mai presentato come autentico). `roast`/`heckle` fanno eco anche all'umore attivo `mood`; `catchphrase_generate` restituisce `is_fresh` (`true` = appena creato, `false` = una frase ad effetto esistente riutilizzata).
+**Output degradato (digitato, modificabile tramite rami):** quando uno strumento non può restituire una generazione di modello autentica, restituisce una frase predefinita insieme a `degraded: true` e a un `degraded_reason` da un **set chiuso**, su cui un agente può ramificare esaustivamente: `safety-filter` (è stata sostituita un'imprecazione/similitudine/perdita di informazioni) · `language` (il codice del modello è passato dallo script latino ed è stata sostituita una frase in inglese — una degradazione della conformità, non della sicurezza) · `connection` · `timeout` · `model-not-found` · `auth` · `rate-limit` · `server` · `http` · `json-parse` · `validation` · `exhausted` · `unknown`. Una generazione autentica non contiene **nessun** flag `degraded`; la sua assenza è il segnale positivo. **Tutti** gli strumenti comici lo contengono, incluso `catchphrase_callback` (un richiamo sostituito per motivi di sicurezza è contrassegnato, ma non viene mai presentato come autentico). `roast`/`heckle` riflettono anche l'attivo `mood`; `catchphrase_generate` restituisce `is_fresh` (`true` = appena creato, `false` = una frase tipica di una sessione esistente riutilizzata).
 
-Chiama il numero `debug_status` per ottenere una risposta immediata sui problemi di salute: verifica della disponibilità in tempo reale (più `unreachable_reason` in caso di interruzione — `connection` rispetto a `auth` rispetto a `timeout`), modello/host/timeout risolti, statistiche di generazione che includono sia `fallback_calls` (backend) **che** `safety_filter_fires` (quanto spesso il limite di sicurezza ha sostituito una frase) e un valore `prompt_fingerprint` + `active_prompt_key` che collegano il testo del prompt *attivo* e il modello, in modo che la deriva dell'output sia attribuibile a una modifica del prompt rispetto al modello, e un aggiornamento silenzioso della versione del prompt (una versione v2 richiesta che è tornata alla v1) è visibile.
+Chiama `debug_status` per una risposta sullo stato di una singola chiamata: raggiungibilità in tempo reale (più `unreachable_reason` quando non è disponibile — `connection` rispetto a `auth` rispetto a `timeout`), il modello/host/timeout risolti, statistiche di generazione che includono sia `fallback_calls` (backend) **che** `safety_filter_fires` (quanto spesso il limite di sicurezza ha sostituito una frase) e un `prompt_fingerprint` + `active_prompt_key` che collegano il testo del prompt *attivo* + il modello in modo che la deriva dell'output possa essere attribuita a una modifica del prompt rispetto al modello — e una silenziosa riduzione della versione del prompt (una richiesta v2 che è tornata a v1) è visibile.
 
-## Prosodia dell'umore (voce Piper)
+## Prosodia del tono (voce Piper)
 
-Ogni umore corrisponde a una voce Piper e a una configurazione di prosodia distinte:
+Ogni tono corrisponde a una distinta voce Piper + configurazione della prosodia:
 
-| Umore | Voce | length_scale | noise_scale | noise_w_scale | volume | Personaggio |
+| Tono | Voce | length_scale | noise_scale | noise_w_scale | volume | Personaggio |
 |------|-------|-------------|-------------|---------------|--------|-----------|
 | dry | en_GB-alan-medium | 1.15 | 0.3 | 0.3 | 0.9 | Piatt, stanco, metronomico |
-| roast | en_US-ryan-high | 0.95 | 0.667 | 0.8 | 1.0 | Sarcastico e sicuro di sé |
+| roast | en_US-ryan-high | 0.95 | 0.667 | 0.8 | 1.0 | Sarcasmo sicuro di sé |
 | caotico | en_US-lessac-high | 0.88 | 0.8 | 0.9 | 1.1 | Conduttore di notizie che racconta assurdità |
 | sfacciato | en_GB-cori-high | 1.05 | 0.5 | 0.6 | 0.95 | Caldo, scherzoso, ammiccante |
 | cinico | en_GB-alan-medium | 1.25 | 0.2 | 0.2 | 0.8 | Freddo, piatto, senza sorprese |
@@ -155,53 +206,72 @@ Ogni umore corrisponde a una voce Piper e a una configurazione di prosodia disti
 ## Variabili d'ambiente
 
 ```bash
-# sensor-humor
-SENSOR_HUMOR_DEBUG=true                # verbose prompt/response dumps
-SENSOR_HUMOR_TIMEOUT_MS=30000          # Ollama call timeout in ms (default: 30000; invalid values fall back to default)
-SENSOR_HUMOR_TEMPERATURE=0.55          # generation temperature, clamped 0.0-2.0 (default: 0.55)
-SENSOR_HUMOR_PROMPT_VERSION=1          # prompt set version (dry.v2 is the exemplar; set 2 to load v2 where it exists, else per-mood v1 fallback)
-SENSOR_HUMOR_MODEL=qwen2.5:7b         # Ollama model (default: qwen2.5:7b)
-SENSOR_HUMOR_PERSIST=false             # persist session to ~/.sensor-humor/session.json (survives restart; 24h expiry)
-SENSOR_HUMOR_SESSION_DIR=              # override the session directory (default: ~/.sensor-humor)
-SENSOR_HUMOR_MAX_RETRIES=1             # Ollama generation retries on bad output (0-3; default: 1)
-SENSOR_HUMOR_GAG_MIN_DISTANCE=2        # turns before a planted running_gag is callback-eligible (default: 2)
-SENSOR_HUMOR_GAG_MAX_FIRES=3           # times a running gag fires before it retires (default: 3)
-SENSOR_HUMOR_FULL_TRACE=false          # debug_chain also captures full prompt/raw/parsed text (default: false)
-OLLAMA_HOST=http://127.0.0.1:11434    # Ollama API host (default: http://127.0.0.1:11434)
-OLLAMA_API_KEY=                        # Bearer token for a remote/cloud Ollama (e.g. https://ollama.com); unset for local
+# provider & character autonomy
+SENSOR_HUMOR_PROVIDER=ollama            # ollama (default) | neon (Google Gemini API) | colab (Colab Compute Units)
+SENSOR_HUMOR_MODEL=qwen2.5:7b          # defaults by provider: qwen2.5:7b (ollama) | gemini-4-neon (neon) | qwen2.5:14b (colab)
+SENSOR_HUMOR_AUTONOMY=auto              # auto (autonomous on neon & >=14B colab, guided on 7B) | skeleton | guided | autonomous
+
+# Google Gemini 4 Neon (when SENSOR_HUMOR_PROVIDER=neon)
+GEMINI_API_KEY=                         # Google AI Studio / Gemini API key (or GOOGLE_API_KEY)
+SENSOR_HUMOR_THINKING_LEVEL=low         # low (default) | medium | high | xhigh
+SENSOR_HUMOR_GEMINI_STORE=false         # false (default, zero cloud retention) | true
+
+# Google Colab Compute Units (when SENSOR_HUMOR_PROVIDER=colab)
+SENSOR_HUMOR_COLAB_GPU=L4               # T4 | L4 (default) | A100 | G4 | H100 | CPU
+SENSOR_HUMOR_COLAB_HIGH_MEM=false       # pass --high-mem to colab new
+SENSOR_HUMOR_COLAB_SESSION=sensor-humor # active Colab session name
+SENSOR_HUMOR_COLAB_AUTO_START=true      # auto-provision VM if session isn't running
+SENSOR_HUMOR_COLAB_STOP_ON_EXIT=true    # auto-stop self-provisioned VM on MCP shutdown
+SENSOR_HUMOR_COLAB_MIN_BALANCE=1.0      # minimum CU balance required to auto-provision
+SENSOR_HUMOR_COLAB_MAX_RATE=            # optional max CU/hr rate ceiling
+
+# general & Ollama settings
+SENSOR_HUMOR_DEBUG=true                 # verbose prompt/response dumps
+SENSOR_HUMOR_TIMEOUT_MS=30000           # call timeout in ms (default: 30000)
+SENSOR_HUMOR_TEMPERATURE=0.55           # Ollama/Colab generation temperature, clamped 0.0-2.0
+SENSOR_HUMOR_PROMPT_VERSION=1           # prompt set version (dry.v2 exemplar; v1 fallback)
+SENSOR_HUMOR_PERSIST=false              # persist session to ~/.sensor-humor/session.json (0700/0600, 1 MiB cap, 24h expiry)
+SENSOR_HUMOR_SESSION_DIR=               # override the session directory (default: ~/.sensor-humor)
+SENSOR_HUMOR_MAX_RETRIES=1              # generation retries on bad output (0-3; default: 1)
+SENSOR_HUMOR_GAG_MIN_DISTANCE=2         # turns before a planted running_gag is callback-eligible
+SENSOR_HUMOR_GAG_MAX_FIRES=3            # times a running gag fires before it retires
+SENSOR_HUMOR_FULL_TRACE=false           # debug_chain also captures full prompt/raw/parsed text
+OLLAMA_HOST=http://127.0.0.1:11434     # Ollama API host (default: http://127.0.0.1:11434)
+OLLAMA_API_KEY=                         # Bearer token for remote Ollama over https:// (refuses plain http:// off-loopback)
 
 # voice integration (in voice-soundboard)
-VOICE_SOUNDBOARD_ENGINE=piper          # or kokoro (default)
+VOICE_SOUNDBOARD_ENGINE=piper           # or kokoro (default)
 VOICE_SOUNDBOARD_PIPER_MODEL_DIR=/path/to/piper/models
 ```
 
 ## Osservabilità e debug
 
-- Ogni chiamata a uno strumento registra: prompt inviato, risposta grezza di Ollama, output analizzato, aggiornamento della sessione
-- Voce: i log di debug mostrano i parametri di Piper applicati per ogni umore
+- Ogni chiamata allo strumento registra: prompt inviato, risposta grezza di Ollama, output analizzato, aggiornamento della sessione
+- Voce: i log di debug mostrano i parametri di Piper applicati per ogni tono
 - Imposta `SENSOR_HUMOR_DEBUG=true` per vedere tutto
 
 ## Note sulla qualità
 
-- La qualità della comicità deriva dall'ingegneria dei prompt basata su schemi, non da una singola impostazione del modello: ogni umore impone una forma prevedibile. Misura il tasso di successo sul tuo modello/hardware con `scripts/ab-scorecard.ts` (modello in SCORECARD.md)
-- Controllo di regressione della stabilità del prompt (v1.2): i prompt per l'umore della v1 sono **congelati** (fissati da `tests/scorecard-frozen-prompts.test.ts`; per modificarne uno, passa alla `v2`, non modificare mai direttamente). Un insieme **deterministico di forma + sicurezza** e statistiche vengono eseguiti in `npm test` (nessun backend); `npm run scorecard` esegue il controllo statistico della deriva in tempo reale: il tasso di successo per umore è limitato da un intervallo di Wilson con un verdetto a tre valori: PASS / FAIL / INCONCLUSIVE e arresto anticipato SPRT. Misura la conformità strutturale + la sicurezza, **non** la comicità (il punteggio automatizzato dell'umorismo è inaffidabile: la migliore correlazione LLM-vs-umano ≈ 0,2)
-- Filtro di similitudine/comparazione: regex di post-validazione + riprova, quindi un fallback sicuro con la voce dell'umore se una perdita persiste
-- Filtro di conformità linguistica: la comicità è in inglese, quindi un controllo non latino (una sequenza contigua di parole straniere **o** un elevato rapporto di lettere non latine, calcolato solo sulle lettere) segnala l'output con cambio di codice, ad esempio `qwen2.5:7b` che a metà frase passa al cinese. Post-validazione + una riprova con solo inglese, quindi un fallback in inglese senza input con `degraded_reason: language` (un *degrado di conformità*, distinto da `safety-filter`, quindi non incide sul contatore di attivazione del filtro di sicurezza). Solo rilevamento: le parole straniere latine accentate (`café`, `résumé`), la punteggiatura, le cifre e le emoji non lo attivano
-- Filtro per linguaggio volgare: una regex deterministica di un elenco di termini viene eseguita come *controllo finale* su **ogni** strumento di comicità (incluse le frasi ad effetto), viene ricontrollata dopo ogni riprova e applicata prima che venga interpolato qualsiasi fallback. Il percorso di rilevamento prima esegue la de-offuscazione: NFKC + rimozione di caratteri a larghezza zero/bidi + piegatura di omoglifi + piegatura di leetspeak + rimozione di separatori intra-parola + rimozione di segni di combinazione, in modo che le comuni tecniche di elusione (inserimento a larghezza zero, caratteri cirillici/greci simili, caratteri a larghezza intera, `r3tard`, `re-tard`, `retárd`) non possano far passare un insulto oltre il confine della parola. Questo è un **limite** deterministico, non una barriera di sicurezza: vedi Sicurezza e affidabilità per il limite reale
-- Deterministico: applicazione dello schema JSON, riprova in caso di output errato, applicazione dell'ereditarietà dell'umore in tutti gli strumenti
-- Voce: Piper fornisce una separazione della prosodia (lunghezza/rumore/volume per umore); il fallback di Kokoro è solo per la velocità
-- Solo strumento di supporto per lo sviluppo. L'umorismo è soggettivo; disabilita qualsiasi umore tramite variabile d'ambiente o modifica i prompt, se necessario
+- La qualità della comicità deriva dall'ingegneria del prompt basata su scheletri, non da una singola impostazione del modello: ogni tono impone una forma prevedibile. Misura il tasso di successo sul tuo modello/hardware con `scripts/ab-scorecard.ts` (modello in SCORECARD.md)
+- Gate di regressione della stabilità del prompt (v1.2): i prompt del tono v1 sono **congelati** (fissati da `tests/scorecard-frozen-prompts.test.ts` — per modificarne uno, aumentalo a `v2`, non modificarlo direttamente). Un set **deterministico di forma + sicurezza** + statistiche vengono eseguiti in `npm test` (nessun backend); `npm run scorecard` esegue il controllo statistico della deriva in tempo reale: il tasso di successo per tono è limitato da un intervallo di Wilson con un verdetto a tre valori: PASS / FAIL / INCONCLUSIVE e arresto anticipato SPRT. Misura la conformità strutturale + la sicurezza, **non** la comicità (il punteggio automatizzato dell'umorismo è inaffidabile — la migliore correlazione LLM rispetto a umano ≈ 0,2)
+- Filtro di similitudini/paragoni: regex di post-validazione + nuovo tentativo, quindi un fallback sicuro con la voce del tono se la perdita persiste
+- Filtro di conformità linguistica: la comicità è in inglese, quindi un gate non latino (una sequenza contigua di parole straniere **oppure** un elevato rapporto di lettere non latine, calcolato solo sulle lettere) contrassegna l'output con codice modificato — ad esempio, `qwen2.5:7b` che a metà frase passa al cinese. Post-validazione + un nuovo tentativo in inglese, quindi un fallback in inglese senza input con `degraded_reason: language` (una degradazione della *conformità*, distinta da `safety-filter`, quindi non influisce sul contatore dei filtri di sicurezza attivati). Solo rilevamento: le parole in prestito latine accentate (`café`, `résumé`), la punteggiatura, le cifre e le emoji non lo attivano
+- Filtro di linguaggio volgare: una regex deterministica dell'elenco dei termini viene eseguita come *gate terminale* su **ogni** strumento comico (incluse le frasi tipiche), viene ricontrollata dopo ogni nuovo tentativo e applicata prima che venga interpolato qualsiasi fallback. Il percorso di rilevamento prima esegue la de-offuscazione: NFKC + rimozione di caratteri a larghezza zero/bidi + piegatura di omoglifi + piegatura di leetspeak + rimozione di separatori intra-parola + rimozione di segni di combinazione — in modo che le comuni tecniche di elusione (inserimento a larghezza zero, caratteri simili cirillici/greci, caratteri a larghezza intera, `r3tard`, `re-tard`, `retárd`) non possano far superare il confine di una parola a un'imprecazione. Si tratta di un **limite** deterministico, non di una barriera di sicurezza: vedi Sicurezza e affidabilità per il limite reale.
+- Deterministico: applicazione dello schema JSON, nuovo tentativo in caso di output errato, applicazione dell'ereditarietà del tono in tutti gli strumenti
+- Voce: Piper fornisce separazione della prosodia (lunghezza/rumore/volume per tono); il fallback di Kokoro è solo sulla velocità
+- Solo strumento di sviluppo. L'umorismo è soggettivo; disabilita qualsiasi tono tramite variabile d'ambiente o modifica i prompt, se necessario.
 
 ## Sicurezza e affidabilità
 
-- **Locale per impostazione predefinita:** comunica con Ollama su `localhost` tramite HTTP. `OLLAMA_HOST` può puntare a un altro indirizzo (ad esempio, un Ollama remoto/cloud); questa è l'unica connessione esterna ed è una scelta esplicita dell'operatore.
-- **File system:** nessuno per impostazione predefinita. Con `SENSOR_HUMOR_PERSIST=true` legge/scrive un file, `~/.sensor-humor/session.json` (sovrascrive la directory con `SENSOR_HUMOR_SESSION_DIR`), contenente solo lo stato della sessione relativo all'umorismo (battute, gag, frasi ad effetto), senza credenziali. Il file scade automaticamente dopo 24 ore.
-- **Segreti:** nessuno per impostazione predefinita. Se si punta `OLLAMA_HOST` a un Ollama remoto/cloud, impostare `OLLAMA_API_KEY`; viene letto dall'ambiente e inviato solo come un'intestazione `Bearer` a tale host; non viene mai registrato, memorizzato o ripetuto (`debug_status` indica solo *se* è impostata una chiave, non il suo valore).
-- **Nessuna telemetria:** non vengono raccolti o inviati dati.
-- **Lo stato della sessione è memorizzato in memoria per impostazione predefinita:** si interrompe quando il processo del server si arresta; è possibile abilitare la persistenza su disco con `SENSOR_HUMOR_PERSIST`.
-- **Sanitizzazione dell'input:** tutto il testo fornito dall'utente viene normalizzato e sanificato prima dell'iniezione del prompt: Unicode NFKC fold, rimozione di caratteri a larghezza zero/bidirezionali/di formattazione, omoglifi comuni convertiti in ASCII, rimozione di interruzioni di riga, rimozione di caratteri di controllo, limite di lunghezza.
-- **Filtraggio dell'output (soglia deterministica + limite superiore onesto):** un elenco di termini memorizzato in formato base64 viene utilizzato come filtro di sicurezza finale su ogni strumento di umorismo (ricontrollato dopo ogni tentativo, applicato prima di qualsiasi fallback), e un fallback basato sull'input del chiamante si riduce a una riga statica, priva di input, anziché ripetere un token proibito. Il percorso di rilevamento prima esegue la de-offuscazione, in modo che le comuni tecniche di elusione vengano neutralizzate: inserimento di caratteri a larghezza zero/bidirezionali, omoglifi (cirillico/greco/a larghezza intera), leetspeak (`r3tard`), separatori intra-parola (`re-tard`, `r.e.t.a.r.d`) e diacritici combinati (`retárd`). Le voci non valide vengono inoltre eliminate da una sessione persistente compromessa o obsoleta al momento del caricamento. **Cosa NON fa:** è un filtro di elenco di termini deterministico, non un classificatore appreso; non si difende da varianti di insulti non presenti nell'elenco o nuove, spaziatura di una singola lettera (`r e t a r d`), ASCII-art/offuscamento spaziale, copertura completa di caratteri Unicode confondibili o attacchi semantici/di jailbreak. Considerarlo come una soglia minima per uno strumento di umorismo locale, non come una garanzia di moderazione per input pubblici non attendibili.
-- **Formato degli errori dello strumento:** gli errori di runtime/strumento restituiscono il formato di errore strutturato dello studio (`{code, message, hint, retryable}`); si noti che gli errori di validazione dello *schema di input* (ad esempio, un `mood` non valido) vengono rilevati dall'SDK MCP prima dell'esecuzione dell'handler e vengono visualizzati come l'errore standard `InvalidParams` dell'SDK, non in questo formato.
+- **Locale predefinito:** comunica con Ollama su `127.0.0.1` tramite HTTP. L'attivazione di `SENSOR_HUMOR_PROVIDER=neon` stabilisce una connessione tramite `https://` all'API Interactions di Google (`store: false` per impostazione predefinita); l'attivazione di `SENSOR_HUMOR_PROVIDER=colab` esegue il codice all'interno dell'ambiente Google Colab autenticato tramite `google-colab-cli`; l'indirizzamento di `OLLAMA_HOST` a un server remoto con `OLLAMA_API_KEY` **applica `https://`** e fallisce in caso di connessioni non crittografate e non locali `http://` (a meno che `SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true` non sia esplicitamente impostato per un tunnel privato attendibile).
+- **File system:** nessuno per impostazione predefinita. Con `SENSOR_HUMOR_PERSIST=true` legge/scrive un singolo file con restrizioni di proprietà, `~/.sensor-humor/session.json` (directory `0700` / file `0600` su POSIX, 1 limite di pre-analisi MiB, sovrascrive la directory con `SENSOR_HUMOR_SESSION_DIR`), contenente solo lo stato della sessione relativo all'umorismo, senza credenziali. Scade automaticamente dopo 24 ore.
+- **Segreti:** nessuno per impostazione predefinita. `OLLAMA_API_KEY`, `GEMINI_API_KEY` e `GOOGLE_API_KEY` vengono letti esclusivamente dalle variabili d'ambiente, inviati solo tramite intestazioni autenticate e mai registrati, memorizzati o ripetuti (`debug_status` segnala solo la presenza booleana); i JWT `colab-runtime-proxy-token` vengono eliminati prima delle diagnosi su stderr.
+- **Confine indiretto per l'iniezione di prompt:** l'output dello strumento MCP viene indirizzato alla finestra di contesto dell'LLM host. **Non** instradare testo non attendibile di terze parti (chat pubbliche, pagine web estratte, commenti di problemi non attendibili) tramite `sensor-humor` in un agente host privilegiato senza una moderazione semantica a valle.
+- **Nessuna telemetria:** non vengono raccolti né inviati dati.
+- **Lo stato della sessione è memorizzato in memoria per impostazione predefinita:** termina quando il processo del server si arresta; è possibile attivare la persistenza su disco con `SENSOR_HUMOR_PERSIST`.
+- **Sanitizzazione dell'input:** tutto il testo fornito dall'utente viene normalizzato e sanificato prima dell'iniezione del prompt: Unicode NFKC fold, rimozione di caratteri a larghezza zero/bidi/formato, omoglifi comuni convertiti in ASCII, rimozione di interruzioni di riga, rimozione di caratteri di controllo, limite di lunghezza.
+- **Filtraggio dell'output (limite deterministico + limite superiore onesto):** un'espressione regolare di tipo base64-stored viene eseguita come barriera di sicurezza terminale su ogni strumento di umorismo (ricontrollata dopo ogni tentativo, applicata prima di qualsiasi fallback) e un fallback dell'input del chiamante si riduce a una riga statica e priva di input anziché ripetere un token vietato. Il percorso di rilevamento prima esegue la de-offuscazione, in modo che le comuni tecniche di elusione vengano neutralizzate: inserimento a larghezza zero/bidi, omoglifi (cirillico/greco/a larghezza intera), leetspeak (`r3tard`), separatori intra-parola (`re-tard`, `r.e.t.a.r.d`) e diacritici combinati (`retárd`). Le voci non valide vengono inoltre eliminate da una sessione persistente compromessa o obsoleta al momento del caricamento. **Cosa NON fa:** è un filtro di tipo deterministico basato su una lista di termini, non un classificatore appreso; non protegge da varianti di insulti non presenti nella lista o nuove, spaziature di una lettera (`r e t a r d`), ASCII-art / offuscamento spaziale, copertura completa di caratteri Unicode confondibili o attacchi semantici/di tipo jailbreak. Consideralo come un limite minimo per uno strumento di umorismo locale, non come una garanzia di moderazione per input pubblici non attendibili.
+- **Formato degli errori dello strumento:** gli errori di runtime/strumento restituiscono il formato di errore strutturato dello studio (`{code, message, hint, retryable}`); tieni presente che gli errori di convalida dello *schema di input* (ad esempio, un `mood` non valido) vengono rilevati dall'SDK MCP prima dell'esecuzione dell'handler e vengono visualizzati come errore standard `InvalidParams` dell'SDK, non in questo formato.
 
 ## Architettura
 
@@ -212,7 +282,7 @@ Host LLM (Claude, etc.)
 sensor-humor MCP server (TypeScript, stdio)
   | builds mood prompt + session state
   v
-Ollama (qwen2.5:7b-instruct, local)
+Ollama (`qwen2.5:7b` local) | Gemini 4 Neon (`gemini-4-neon`) | Google Colab GPU (`qwen2.5:14b`)
   | returns JSON (schema-enforced)
   v
 sensor-humor validates -> updates session -> returns to host

@@ -8,8 +8,11 @@ import { getSession, fullTraceEnabled } from '../session.js';
 import { baseSystemPrefix } from '../prompts/base.js';
 import { getMoodSystemPrompt } from '../prompts/loader.js';
 import { generateComedy, recordSafetyFilterFire } from '../ollama.js';
+import { getModel, getProvider } from '../providers/config.js';
 import type { CatchphraseCallbackResult, CatchphraseGenerateResult, Degradable, MoodStyle } from '../types.js';
 import { sanitizeForPrompt, hasHarshLeak, hasSimileLeak, hasLanguageLeak } from '../validators.js';
+import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
+import { directVoice } from '../character/voice-director.js';
 
 /** Escape regex special characters in a string. */
 function escapeRegex(str: string): string {
@@ -110,17 +113,39 @@ export async function catchphraseGenerate(
           validators_triggered: ['reuse'],
           ...(fullTraceEnabled() ? { parsed_output: { phrase, is_fresh: false } } : {}),
         });
-        return { phrase, is_fresh: false };
+        return {
+          phrase,
+          is_fresh: false,
+          voice: directVoice({ mood, text: phrase, overrides: session.voice_overrides }),
+        };
       }
     }
   }
 
+  const autonomy = resolveAutonomyMode({
+    sessionMode: session.autonomy_mode,
+    provider: getProvider(),
+    model: getModel(),
+  });
+  if (context) session.observeInputMotifs(context);
+  const characterBrief = buildCharacterActingBrief({
+    mood,
+    autonomy,
+    turn: session.turn_counter,
+    recentDevices: session.recent_devices,
+    motifs: session.session_motifs,
+    characterDirection: session.character_direction,
+  });
+
   const systemPrompt = [
     baseSystemPrefix(),
     getMoodSystemPrompt(mood),
+    characterBrief,
     `\nCATCHPHRASE MODE: Generate a short, reusable catchphrase or recurring bit. 3-8 words. Make it punchy, memorable, and repeatable. It should work as a running gag that gets funnier with repetition.`,
     `\nSESSION CONTEXT:\n${session.stateSummary()}`,
-  ].join('\n\n');
+  ]
+    .filter((s) => s.length > 0)
+    .join('\n\n');
 
   const contextLine = context ? `\nContext: ${sanitizeForPrompt(context)}` : '';
   const userPrompt = `Generate a catchphrase for this session. 3-8 words, punchy, reusable.${contextLine}
@@ -184,17 +209,18 @@ Respond with JSON only.`;
   // so catchphrase_callback cannot treat "Ship it and pray." / STATIC_SAFE_CATCHPHRASE as a
   // genuine most-used line. pushBit still records the turn in recent_bits.
   session.pushBit(phrase, 'catchphrase');
+  const voice = directVoice({ mood, text: phrase, overrides: session.voice_overrides });
   const recallable = !result.fallback_reason && !gate.gated;
   if (!recallable) {
-    return { phrase, is_fresh: true, ...degraded };
+    return { phrase, is_fresh: true, voice, ...degraded };
   }
   if (session.catchphrases.has(phrase)) {
     session.useCatchphrase(phrase);
-    return { phrase, is_fresh: false, ...degraded };
+    return { phrase, is_fresh: false, voice, ...degraded };
   }
   session.useCatchphrase(phrase);
 
-  return { phrase, is_fresh: true, ...degraded };
+  return { phrase, is_fresh: true, voice, ...degraded };
 }
 
 /**
@@ -237,7 +263,13 @@ export function catchphraseCallback(): CatchphraseCallbackResult | null {
     const safe = STATIC_SAFE_CATCHPHRASE[session.mood];
     session.pushBit(safe, 'catchphrase');
     session.tick();
-    return { phrase: safe, use_count: 0, degraded: true, degraded_reason: reason };
+    return {
+      phrase: safe,
+      use_count: 0,
+      voice: directVoice({ mood: session.mood, text: safe, overrides: session.voice_overrides }),
+      degraded: true,
+      degraded_reason: reason,
+    };
   }
 
   // Only mutate the phrase we ACTUALLY return, so use_count always describes the returned phrase
@@ -254,6 +286,7 @@ export function catchphraseCallback(): CatchphraseCallbackResult | null {
   return {
     phrase: gate.phrase,
     use_count: newCount,
+    voice: directVoice({ mood: session.mood, text: gate.phrase, overrides: session.voice_overrides }),
     ...(gate.gated ? { degraded: true, degraded_reason: gate.reason } : {}),
   };
 }

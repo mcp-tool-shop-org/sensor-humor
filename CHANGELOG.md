@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-11
+
+### Added
+- **Neon sidekick provider (`SENSOR_HUMOR_PROVIDER=neon`)** — run `gemini-4-neon` (or any Gemini 4 / hosted Gemma 4 model) as your comedic sidekick via Google's Interactions API (`GEMINI_API_KEY` or `GOOGLE_API_KEY`) with zero extra npm dependencies, `store: false` stateless privacy by default, `thinking_level: "low"` snappy timing, and structured JSON output.
+- **Google Colab Compute Units provider (`SENSOR_HUMOR_PROVIDER=colab`)** — spend bundled Google AI / Colab Pro Compute Units on a warm GPU VM (`L4` default, `T4`, `A100`, `G4`, `H100`) via `google-colab-cli` (Linux, macOS, and Windows WSL). Includes `colab usage` CU balance/rate preflight caps, persistent in-VM `ollama serve` (`qwen2.5:14b` default), proxy-token redaction, and an orphan-VM `colab stop` compensator on server shutdown.
+- **Live 5-layer Character Acting Director, Autonomy & `sidekick_react` (12th tool)** — wires all six validated `comedic-moods-voice/v0.5` profiles (`Psyche`, `Theme`, `Rhetoric`, `Delivery`, `Stance`, `the_tell`) into live generation with scale-aware autonomy (`autonomous` on Gemini 4 Neon and `>=14B` Colab models, `guided` on local 7B), rhetorical-device drift suppression, longitudinal session rapport/motifs, showrunner `direction` on `mood_set`, and `sidekick_react` (spoken `line` + covert `subtext` + `delivery_beat`).
+- **Utterance-adaptive Voice Prosody & Personality Sliders (`voice`)** — every comedy response now returns a `voice` direction block (`piper_voice`, utterance-adapted `prosody` for Piper ONNX VITS, `acting_cue`, and pre-turn pause-shaped `spoken_text`), plus optional `voice_overrides` (`{ energy, sarcasm, chaos }`) clamped to naturalness-safe ranges.
+
+### Security & Hardening
+- Replaced the undeliverable `@users.noreply.github.com` disclosure email in `SECURITY.md` with GitHub Private Vulnerability Reporting, documented indirect prompt-injection boundaries, and added release provenance verification commands.
+- Enforced `https://` whenever `OLLAMA_API_KEY` (or `GEMINI_API_KEY`) targets a non-loopback host (`SENSOR_HUMOR_ALLOW_INSECURE_HTTP=true` required for private cleartext tunnels).
+- Hardened `SENSOR_HUMOR_PERSIST` (`0700` dir / `0600` file on POSIX + 1 MiB pre-parse size guard), bumped Node support floor and CI matrix to active LTS **Node 22 + Node 24** (`engines.node >= 22.0.0`), and tightened manifest floors (`@modelcontextprotocol/sdk ^1.32.1`, `ollama ^0.5.18`).
+
 ## [1.3.4] - 2026-12-08
 
 - security(ci): add OpenSSF Scorecard workflow and Best Practices passing badge (#31, #34)
