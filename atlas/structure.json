@@ -75,7 +75,7 @@
           "path": ".dockerignore"
         },
         {
-          "hash": "36cda42db2edafeccb44202b596429434e5b05885fe24da19eaf5e126fcb91ef",
+          "hash": "5216789587fefb5b37e5118dd3c8373ebe7f4102d56a2112a9b0ccfd209e51e8",
           "path": ".env.example"
         },
         {
@@ -91,7 +91,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "3cd1d139da31e53fdde55544604137e2b4b85149f4b4b5781f145ad9d6b51b87",
+          "hash": "a265d8edeccfeaa367e1bf085d0cd63784cd0b3c9de855628cbae3c1565d4d11",
           "path": "CHANGELOG.md"
         },
         {
@@ -127,7 +127,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "c8fe149766b1d2d75046e3083dba51102a7bfadd479032fa02341209cabfef24",
+          "hash": "722d41277742da3f2f9bd4970ac629b5a764267d153bbbed7b85e33e25ffcc72",
           "path": "README.md"
         },
         {
@@ -203,11 +203,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "60f67ede00eab8c196fde8cf3e1fd2bb21c249f75b37895044ee8e92244cf96b",
+          "hash": "eba9b00fee4692f85ce2e2fdf76aac3613e01d2c3aba5d624e01edc4c798dfb3",
           "path": "package-lock.json"
         },
         {
-          "hash": "a0df294a6af99d666578984638e803f1751f67facae9e80f8ef40f240bc06d9a",
+          "hash": "8f147ce49b5f6d85f57d077e06190d78273f5eef6c5e3d63ae5e45cd280a13c0",
           "path": "package.json"
         },
         {
@@ -847,7 +847,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "b8c6fd5abd8a4193eb587b760e9a00e2dba66b3a31abd70f7e27f6910961f41b",
+          "hash": "9e161bf04a6a1fb16f3f7b9215a66939601acacb5cf8e06c0812f981ad119309",
           "importNames": [
             {
               "form": "import",
@@ -896,7 +896,7 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 2,
+      "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 2,
       "entryPoints": [
@@ -1508,7 +1508,7 @@
               "line": 691
             }
           ],
-          "hash": "6a48f4fcfee66b53554f9b755ffd1ccd3e0b0d41ede1c558baab3132198de351",
+          "hash": "c99c84dc6015a9a0242939e958505549de7a722e59879a0740f972535a49efa3",
           "importNames": [
             {
               "form": "import",
@@ -2245,13 +2245,16 @@
           "exports": [
             "chatColab",
             "getColabAutoStart",
+            "getColabCapCu",
             "getColabGpu",
+            "getColabGpuChain",
             "getColabHighMem",
             "getColabMaxRate",
             "getColabMinBalance",
             "getColabSessionName",
             "getColabStatusSnapshot",
             "getColabStopOnExit",
+            "getColabWallMs",
             "parseColabUsage",
             "probeColab",
             "readColabUsage",
@@ -2263,84 +2266,97 @@
           ],
           "failurePaths": [
             {
-              "in": "defaultExecutor",
-              "kind": "throw",
-              "line": 196
-            },
-            {
-              "in": "defaultExecutor",
-              "kind": "throw",
-              "line": 215
+              "in": "readColabUsage",
+              "kind": "catch",
+              "line": 251
             },
             {
               "in": "readColabUsage",
               "kind": "throw",
-              "line": 249
-            },
-            {
-              "in": "ensureColabSession",
-              "kind": "throw",
-              "line": 262
-            },
-            {
-              "in": "ensureColabSession",
-              "kind": "throw",
-              "line": 272
-            },
-            {
-              "in": "ensureColabSession",
-              "kind": "throw",
-              "line": 282
-            },
-            {
-              "in": "ensureColabSession",
-              "kind": "throw",
-              "line": 289
-            },
-            {
-              "in": "ensureColabSession",
-              "kind": "throw",
-              "line": 306
-            },
-            {
-              "in": "extractSentinelJson",
-              "kind": "throw",
-              "line": 372
-            },
-            {
-              "in": "extractSentinelJson",
-              "kind": "throw",
-              "line": 377
-            },
-            {
-              "in": "ensureColabOllamaReady",
-              "kind": "throw",
-              "line": 392
+              "line": 252
             },
             {
               "in": "chatColab",
-              "kind": "throw",
-              "line": 451
-            },
-            {
-              "in": "chatColab",
-              "kind": "throw",
-              "line": 466
-            },
-            {
-              "in": "probeColab",
               "kind": "catch",
-              "line": 511
+              "line": 302
+            },
+            {
+              "in": "chatColab",
+              "kind": "throw",
+              "line": 303
             },
             {
               "in": "shutdownColabIfOwned",
               "kind": "catch",
-              "line": 558
+              "line": 405
             }
           ],
-          "hash": "331664e4cef3b2d1cd47a7f326ce2e47f02eb83ce7c68f6213bfeefb9fcfe7d5",
+          "hash": "00f6d61a0dbf7e4812863ef81d18fce6b621e7575253cd6ab00e3ba787b84d42",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 10,
+              "names": [
+                {
+                  "name": "AUTO_GPU_CHAIN"
+                },
+                {
+                  "name": "COLAB_CARDS_LIST"
+                },
+                {
+                  "name": "ColabComputeError"
+                },
+                {
+                  "name": "ColabOllamaClient"
+                },
+                {
+                  "name": "ColabSessionManager"
+                },
+                {
+                  "name": "DEFAULT_CARD"
+                },
+                {
+                  "name": "parseCardChain"
+                },
+                {
+                  "name": "parseColabUsage"
+                },
+                {
+                  "name": "scrubColabSecrets"
+                },
+                {
+                  "name": "sessionExistsInOutput"
+                },
+                {
+                  "name": "CardShape",
+                  "type": true
+                },
+                {
+                  "name": "ColabCard",
+                  "type": true
+                },
+                {
+                  "name": "ColabExecResult",
+                  "type": true
+                },
+                {
+                  "name": "ColabExecutor",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/colab-compute",
+              "specifier": "@mcptoolshop/colab-compute",
+              "typeOnly": false
+            }
+          ],
           "importsFiles": [
             "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/colab-compute"
+            }
           ],
           "path": "src/providers/colab.ts"
         },
@@ -3917,7 +3933,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "b42e68f8efecbc824dd0d42811b93614037bde2555ab62c45b7d10f86ab2e260",
+          "hash": "00ce15c9deb623199b9f0412e83c57c7b9dffa6ec7ae798dfb6599f1c7a00a91",
           "importNames": [
             {
               "form": "import",
@@ -6155,7 +6171,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "980310d8cde778aaf4bfcbcc31ae5e8488ca5485",
+    "commit": "b01ae43553303b0566dd655a40ac7865ed894009",
     "tracked": 171
   },
   "landings": [
@@ -6336,7 +6352,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "name": "site",
@@ -6349,6 +6365,16 @@
   ],
   "overlaps": [],
   "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@mcptoolshop/colab-compute",
+      "purl": "pkg:npm/%40mcptoolshop/colab-compute",
+      "range": "^0.1.0",
+      "version": "0.1.0",
+      "versionFrom": "package-lock.json"
+    },
     {
       "field": "dependencies",
       "kind": "registry",
@@ -6531,7 +6557,7 @@
       "name": "@mcptoolshop/sensor-humor",
       "purl": "pkg:npm/%40mcptoolshop/sensor-humor",
       "repository": "https://github.com/mcp-tool-shop-org/sensor-humor",
-      "version": "1.4.0"
+      "version": "1.5.0"
     }
   ],
   "submodules": [],

@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-11
+
+### Changed
+- **Shared `@mcptoolshop/colab-compute@^0.1.0` transport:** Slimmed `src/providers/colab.ts` (~240 lines smaller) onto the studio-wide `@mcptoolshop/colab-compute` library (`ColabSessionManager` + `ColabOllamaClient`), inheriting randomized 64-bit nonce sentinel framing, 3-stop-reason `SENSOR_HUMOR_COLAB_CAP_CU` / `SENSOR_HUMOR_COLAB_WALL_MS` budget guards, verified GPU/TPU card catalog, and shared secret redaction while preserving 100% env-var and tool compatibility.
+
 ## [1.4.1] - 2026-12-11
 
 ### Fixed

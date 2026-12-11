@@ -1,6 +1,6 @@
 {
   "name": "@mcptoolshop/sensor-humor",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "MCP comedy sidekick — gives LLMs a sense of humor via Ollama-powered comedic personality",
   "type": "module",
   "main": "dist/index.js",
@@ -50,6 +50,7 @@
     "SECURITY.md"
   ],
   "dependencies": {
+    "@mcptoolshop/colab-compute": "^0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "ollama": "^0.5.18",
     "zod": "^4.6.7"
