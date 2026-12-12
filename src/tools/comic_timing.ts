@@ -14,7 +14,8 @@ import { hasSimileLeak, SIMILE_RETRY_SUFFIX, hasHarshLeak, hasLanguageLeak, LANG
 import { ROAST_LABEL_PATTERN } from './roast.js';
 import { buildTechniqueGuidance, isVerbatimCallback } from './techniques.js';
 import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
-import { directVoice } from '../character/voice-director.js';
+import { buildVoiceDirective } from '../character/voice-director.js';
+import { maybeSynthesizeViaSidecar } from '../voice/sidecar-bridge.js';
 
 const ComicTimingSchema = z.object({
   rewrite: z.string().max(300),
@@ -69,6 +70,7 @@ export async function comicTiming(
   text: string,
   technique: ComicTechnique = 'auto',
   voiceOverrides?: VoiceOverrides,
+  autoSpeak?: boolean,
 ): Promise<ComicTimingResultWithHonor> {
   const session = getSession();
   session.tick();
@@ -322,14 +324,18 @@ Respond with JSON only.`;
       : {}),
   });
 
-  const voice = directVoice({
+  const { voice, voice_directive } = buildVoiceDirective({
     mood,
     text: result.data.rewrite,
+    technique: result.data.technique_used,
     overrides: voiceOverrides ?? session.voice_overrides,
   });
+  const audio = await maybeSynthesizeViaSidecar(voice_directive, autoSpeak);
 
   return {
     ...result.data,
     voice,
+    voice_directive,
+    ...(audio ? { audio } : {}),
   };
 }

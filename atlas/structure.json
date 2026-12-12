@@ -75,7 +75,7 @@
           "path": ".dockerignore"
         },
         {
-          "hash": "5216789587fefb5b37e5118dd3c8373ebe7f4102d56a2112a9b0ccfd209e51e8",
+          "hash": "c06b56755351b88562dfb4afec96178877c29a7827c13a42f12168291b7b7788",
           "path": ".env.example"
         },
         {
@@ -91,7 +91,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "a265d8edeccfeaa367e1bf085d0cd63784cd0b3c9de855628cbae3c1565d4d11",
+          "hash": "728ab0177526096703964f04e53f24a2ebc6d41eadb5f75c5d422048e98f13d6",
           "path": "CHANGELOG.md"
         },
         {
@@ -127,7 +127,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "722d41277742da3f2f9bd4970ac629b5a764267d153bbbed7b85e33e25ffcc72",
+          "hash": "7fe7b0e7e94a868cc6042315f5263ea667f6e863b02408a425e20871968bcab7",
           "path": "README.md"
         },
         {
@@ -203,11 +203,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "eba9b00fee4692f85ce2e2fdf76aac3613e01d2c3aba5d624e01edc4c798dfb3",
+          "hash": "1bb62cdffae8627f1526c2fedc1430512fd41b00f29bfaa02b09ceff9f1d6753",
           "path": "package-lock.json"
         },
         {
-          "hash": "8f147ce49b5f6d85f57d077e06190d78273f5eef6c5e3d63ae5e45cd280a13c0",
+          "hash": "29410853779a0aca1a5f125b82afa648c6240da982c09a2206b8c0028bb76e25",
           "path": "package.json"
         },
         {
@@ -738,7 +738,7 @@
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "1d948b2f17fcc0136a05ebc0da208aa3c464228baa231f8fa53451853076b2b9",
+          "hash": "ffb5f67af3f14ba73c0048346ec8f95be827c53ece691454d5ebf778e88792b0",
           "path": "site/src/content/docs/handbook/voice.md"
         },
         {
@@ -847,7 +847,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "9e161bf04a6a1fb16f3f7b9215a66939601acacb5cf8e06c0812f981ad119309",
+          "hash": "0d681c261e8f13831efadff59f9995a2694dd0e325bee7fa8792b4de47f57c73",
           "importNames": [
             {
               "form": "import",
@@ -1010,19 +1010,120 @@
         },
         {
           "exports": [
+            "compileComedicSsmlLite",
+            "splitDirectiveTwoChunks"
+          ],
+          "failurePaths": [
+            {
+              "in": "compileComedicSsmlLite",
+              "kind": "catch",
+              "line": 233
+            }
+          ],
+          "hash": "2eb6c04f21b9970cdf17ee585f8c56b177a66e4984ecadacb8262192ab6626cc",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 14,
+              "names": [
+                {
+                  "name": "MOOD_ACOUSTIC_PROFILES"
+                },
+                {
+                  "name": "escapeVoiceMarkup"
+                },
+                {
+                  "name": "parseSsmlLite"
+                },
+                {
+                  "name": "ComedicVoiceDirective",
+                  "type": true
+                },
+                {
+                  "name": "PublicEmotionSpan",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            }
+          ],
+          "path": "src/character/ssml-compiler.ts"
+        },
+        {
+          "exports": [
+            "buildVoiceDirective",
             "directVoice",
             "inferDeliveryBeat",
             "normalizeDeliveryBeat",
             "shapeSpokenText"
           ],
-          "hash": "6dc8473e226281fa88192f60ec3a2ca0d89a24700b6509af365dc91dd2322f30",
+          "hash": "93cde1142153ea7ada72a16a680d70c116427ea9483dafdbaeba72a7df8d79e8",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 25,
+              "names": [
+                {
+                  "name": "COMEDIC_VOICE_DIRECTIVE_SCHEMA"
+                },
+                {
+                  "name": "MOOD_ACOUSTIC_PROFILES"
+                },
+                {
+                  "name": "PIPER_SCALE_LIMITS"
+                },
+                {
+                  "name": "adaptProsodyForLanguage"
+                },
+                {
+                  "name": "clampPiperScales"
+                },
+                {
+                  "name": "kokoroSpeedFromLengthScale"
+                },
+                {
+                  "name": "validateComedicVoiceDirective"
+                },
+                {
+                  "name": "ComedicVoiceDirective",
+                  "type": true
+                },
+                {
+                  "name": "ProsodyEnvelope",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "src/types.ts",
-            "src/character/registry.ts"
+            "src/character/registry.ts",
+            "src/character/ssml-compiler.ts"
           ],
           "importsFiles": [
             "src/character/registry.ts",
+            "src/character/ssml-compiler.ts",
             "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            }
           ],
           "path": "src/character/voice-director.ts"
         },
@@ -1445,70 +1546,70 @@
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 158
+              "line": 173
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 184
+              "line": 199
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 222
+              "line": 240
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 263
+              "line": 284
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 300
+              "line": 324
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 329
+              "line": 358
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 361
+              "line": 390
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 396
+              "line": 425
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 430
+              "line": 461
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 535
+              "line": 574
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 576
+              "line": 615
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 604
+              "line": 644
             },
             {
               "in": "shutdown",
               "kind": "catch",
-              "line": 691
+              "line": 732
             }
           ],
-          "hash": "c99c84dc6015a9a0242939e958505549de7a722e59879a0740f972535a49efa3",
+          "hash": "aa749c885b364ce2971143ae4ac8c45ae92cd17c972e3787554941bec2158d23",
           "importNames": [
             {
               "form": "import",
@@ -1556,6 +1657,7 @@
             "src/prompts/base.ts",
             "src/prompts/loader.ts",
             "src/providers/colab.ts",
+            "src/rate-limit.ts",
             "src/session.ts",
             "src/tools/catchphrase.ts",
             "src/tools/comic_timing.ts",
@@ -1565,7 +1667,8 @@
             "src/tools/running_gag.ts",
             "src/tools/sidekick_react.ts",
             "src/tools/techniques.ts",
-            "src/types.ts"
+            "src/types.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "packages": [
             {
@@ -1582,7 +1685,7 @@
             {
               "calls": [
                 {
-                  "line": 121,
+                  "line": 136,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1590,7 +1693,7 @@
                   }
                 },
                 {
-                  "line": 132,
+                  "line": 147,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1598,7 +1701,7 @@
                   }
                 },
                 {
-                  "line": 197,
+                  "line": 212,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1606,7 +1709,7 @@
                   }
                 },
                 {
-                  "line": 235,
+                  "line": 253,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1614,7 +1717,7 @@
                   }
                 },
                 {
-                  "line": 239,
+                  "line": 257,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1630,14 +1733,14 @@
             {
               "calls": [
                 {
-                  "line": 615,
+                  "line": 655,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
                   }
                 },
                 {
-                  "line": 616,
+                  "line": 656,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1645,7 +1748,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 637,
+                  "line": 677,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1653,7 +1756,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 643,
+                  "line": 683,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1668,7 +1771,7 @@
             {
               "calls": [
                 {
-                  "line": 121,
+                  "line": 136,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1677,7 +1780,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 132,
+                  "line": 147,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1686,7 +1789,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 197,
+                  "line": 212,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1695,7 +1798,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 235,
+                  "line": 253,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1704,7 +1807,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 239,
+                  "line": 257,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1713,7 +1816,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 615,
+                  "line": 655,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1753,7 +1856,7 @@
                       }
                     }
                   ],
-                  "line": 616,
+                  "line": 656,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1762,7 +1865,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 637,
+                  "line": 677,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1771,7 +1874,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 643,
+                  "line": 683,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2445,6 +2548,23 @@
         },
         {
           "exports": [
+            "enforceToolRateLimit",
+            "getMaxCallsPerMin",
+            "getRateLimitSnapshot",
+            "resetToolRateLimiter"
+          ],
+          "failurePaths": [
+            {
+              "in": "enforceToolRateLimit",
+              "kind": "throw",
+              "line": 66
+            }
+          ],
+          "hash": "286fa6dcb09fe3286b1c20abf12571a1cdf6c2a06385c8fcf7ca0e932dc14932",
+          "path": "src/rate-limit.ts"
+        },
+        {
+          "exports": [
             "resolveScorecardModel"
           ],
           "hash": "3ca9737a81696fd355bd9e8b11bb07b9944bbb9daa860243d1bf00b5f469c278",
@@ -2525,20 +2645,34 @@
             {
               "in": "fromSnapshot",
               "kind": "catch",
-              "line": 651
+              "line": 665
             },
             {
               "in": "save",
               "kind": "catch",
-              "line": 673
+              "line": 687
             },
             {
               "in": "loadPersisted",
               "kind": "catch",
-              "line": 703
+              "line": 717
             }
           ],
-          "hash": "55e0d48cda09f3fa625671224ef082d026bad33c24b3d36ca30453381e639a71",
+          "hash": "330012333e5b0a8d0f58dfb1435fcfdeea26f1eade9983a444fe911776d1d17d",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "redactSensitive"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "src/types.ts",
             "src/validators.ts",
@@ -2551,6 +2685,12 @@
             "src/types.ts",
             "src/validators.ts"
           ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            }
+          ],
           "path": "src/session.ts"
         },
         {
@@ -2558,7 +2698,7 @@
             "catchphraseCallback",
             "catchphraseGenerate"
           ],
-          "hash": "815de7c6ad0791fe048fd6c275efdaacb67a1e50063cb794223a406be32ff27c",
+          "hash": "289920b09f9e67c4bd245138bacd7e1663487e4dffcb14413c9de8f847cbb050",
           "importNames": [
             {
               "form": "import",
@@ -2582,7 +2722,8 @@
             "src/types.ts",
             "src/validators.ts",
             "src/character/director.ts",
-            "src/character/voice-director.ts"
+            "src/character/voice-director.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "importsFiles": [
             "src/character/director.ts",
@@ -2593,7 +2734,8 @@
             "src/providers/config.ts",
             "src/session.ts",
             "src/types.ts",
-            "src/validators.ts"
+            "src/validators.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "packages": [
             {
@@ -2607,7 +2749,7 @@
           "exports": [
             "comicTiming"
           ],
-          "hash": "7f82ec7197352939e6e1acfecce9bab6f476929f274226b1c01ef6d9037dc94f",
+          "hash": "0e7087d2430ad0d36fbd4aac306dd308c2c2c1080a8aa2205884399d0be878d5",
           "importNames": [
             {
               "form": "import",
@@ -2633,7 +2775,8 @@
             "src/tools/roast.ts",
             "src/tools/techniques.ts",
             "src/character/director.ts",
-            "src/character/voice-director.ts"
+            "src/character/voice-director.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "importsFiles": [
             "src/character/director.ts",
@@ -2646,7 +2789,8 @@
             "src/tools/roast.ts",
             "src/tools/techniques.ts",
             "src/types.ts",
-            "src/validators.ts"
+            "src/validators.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "packages": [
             {
@@ -2660,7 +2804,7 @@
           "exports": [
             "heckle"
           ],
-          "hash": "03676c9c0234d045cf9759f7141c2263bf98c602e9e7af0834a6e7aaf33539fe",
+          "hash": "7ce9fbf8b3978a90d4e3b6ddd189bdc6830463772b33dd8b808e62daf9cacb50",
           "importNames": [
             {
               "form": "import",
@@ -2686,7 +2830,8 @@
             "src/validators.ts",
             "src/tools/techniques.ts",
             "src/character/director.ts",
-            "src/character/voice-director.ts"
+            "src/character/voice-director.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "importsFiles": [
             "src/character/director.ts",
@@ -2699,7 +2844,8 @@
             "src/session.ts",
             "src/tools/techniques.ts",
             "src/types.ts",
-            "src/validators.ts"
+            "src/validators.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "packages": [
             {
@@ -2731,7 +2877,7 @@
               "line": 55
             }
           ],
-          "hash": "3157e155aac7fd2492076d2ef04096c7020ac754ac01221a2869edca1f95e3de",
+          "hash": "95f39beecd3065b80f0bc043dafba939ecf435104862bd31efdf749e8db26c37",
           "importOrder": [
             "src/session.ts",
             "src/types.ts",
@@ -2758,7 +2904,7 @@
           "exports": [
             "roast"
           ],
-          "hash": "7d0e562702a019e01f7f596b9f30d6bd4e8a130b3deeb00b7c89fa0a41c9c19b",
+          "hash": "c31f5a0dae440d99811bef0bdf9f308a7027c58cb4dc688009063b58b4bab90f",
           "importNames": [
             {
               "form": "import",
@@ -2784,7 +2930,8 @@
             "src/validators.ts",
             "src/tools/techniques.ts",
             "src/character/director.ts",
-            "src/character/voice-director.ts"
+            "src/character/voice-director.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "importsFiles": [
             "src/character/director.ts",
@@ -2797,7 +2944,8 @@
             "src/session.ts",
             "src/tools/techniques.ts",
             "src/types.ts",
-            "src/validators.ts"
+            "src/validators.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "packages": [
             {
@@ -2844,10 +2992,10 @@
             {
               "in": "sidekickReact",
               "kind": "throw",
-              "line": 104
+              "line": 107
             }
           ],
-          "hash": "16f5cc47fae7f34d6752d9056b5074a9f318b5b2023dc1e1f3ae358a2af6ec76",
+          "hash": "82e81710b3cad12732a62ec25acc13b89185a568027fc73e83146f76d190d7f0",
           "importNames": [
             {
               "form": "import",
@@ -2872,7 +3020,8 @@
             "src/validators.ts",
             "src/tools/techniques.ts",
             "src/character/director.ts",
-            "src/character/voice-director.ts"
+            "src/character/voice-director.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "importsFiles": [
             "src/character/director.ts",
@@ -2884,7 +3033,8 @@
             "src/session.ts",
             "src/tools/techniques.ts",
             "src/types.ts",
-            "src/validators.ts"
+            "src/validators.ts",
+            "src/voice/sidecar-bridge.ts"
           ],
           "packages": [
             {
@@ -2924,7 +3074,28 @@
           "path": "src/tools/techniques.ts"
         },
         {
-          "hash": "59d54724a623d80fbd71f50a3b5e637df5970dbd1cad12074d1816a3ace968c6",
+          "hash": "480991c9b1df98dab600be50391cac34a928b7ef6c949dbab92a206cb268ea95",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "ComedicVoiceDirective",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            }
+          ],
           "path": "src/types.ts"
         },
         {
@@ -2944,6 +3115,116 @@
             "src/types.ts"
           ],
           "path": "src/validators.ts"
+        },
+        {
+          "exports": [
+            "getSidecarStatusSnapshot",
+            "getSidecarTimeoutMs",
+            "getSidecarToken",
+            "getSidecarUrl",
+            "isSidecarAmbientEnabled",
+            "isSidecarTwoChunkEnabled",
+            "maybeSynthesizeViaSidecar",
+            "setSidecarInvokerForTests",
+            "shutdownSidecarBridge",
+            "validateSidecarEndpointSecurity"
+          ],
+          "failurePaths": [
+            {
+              "in": "validateSidecarEndpointSecurity",
+              "kind": "throw",
+              "line": 68
+            },
+            {
+              "in": "validateSidecarEndpointSecurity",
+              "kind": "throw",
+              "line": 76
+            },
+            {
+              "in": "callTool",
+              "kind": "catch",
+              "line": 115
+            },
+            {
+              "in": "maybeSynthesizeViaSidecar",
+              "kind": "throw",
+              "line": 266
+            },
+            {
+              "in": "maybeSynthesizeViaSidecar",
+              "kind": "throw",
+              "line": 279
+            },
+            {
+              "in": "maybeSynthesizeViaSidecar",
+              "kind": "throw",
+              "line": 312
+            },
+            {
+              "in": "maybeSynthesizeViaSidecar",
+              "kind": "catch",
+              "line": 325
+            }
+          ],
+          "hash": "a918b46e5cd81cfc881d48fdd7dfe94f6f8ca8defa8ae5aa2022eb19df72d012",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 18,
+              "names": [
+                {
+                  "name": "Client"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/index.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 19,
+              "names": [
+                {
+                  "name": "StreamableHTTPClientTransport"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/streamableHttp.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 20,
+              "names": [
+                {
+                  "name": "ComedicVoiceDirective",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": true
+            }
+          ],
+          "importOrder": [
+            "src/types.ts",
+            "src/character/ssml-compiler.ts"
+          ],
+          "importsFiles": [
+            "src/character/ssml-compiler.ts",
+            "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
+            }
+          ],
+          "path": "src/voice/sidecar-bridge.ts"
         }
       ],
       "frameworks": [
@@ -2978,7 +3259,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 30,
+      "testedBy": 31,
       "unresolvedSites": 0
     },
     {
@@ -3129,7 +3410,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "7d177222f0c2e644d4a1dd65e33aabd5bb035b0b1ad4f66aeb0f228e95fc3ed4",
+          "hash": "be2fc4e021da72780702e79d5334669f2f075eeef1046af827d3fe721b9fa96d",
           "importNames": [
             {
               "form": "import",
@@ -4588,6 +4869,130 @@
           ],
           "path": "tests/version-alignment.test.ts",
           "testFramework": "vitest"
+        },
+        {
+          "hash": "647c050f31101ed2fd3f6f00035e7461db8c2b07dcacf12913cad978c301564a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "beforeAll"
+                },
+                {
+                  "name": "afterAll"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "Client"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/index.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "InMemoryTransport"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/inMemory.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "validateComedicVoiceDirective"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": false
+            },
+            {
+              "form": "dynamic",
+              "line": 25,
+              "names": [
+                {
+                  "name": "InMemoryTransport"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/inMemory.js",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/types.ts",
+            "src/character/voice-director.ts",
+            "src/character/ssml-compiler.ts",
+            "src/voice/sidecar-bridge.ts",
+            "src/rate-limit.ts",
+            "src/session.ts",
+            "tests/setup.ts",
+            "src/ollama.ts",
+            "src/index.ts"
+          ],
+          "importsFiles": [
+            "src/character/ssml-compiler.ts",
+            "src/character/voice-director.ts",
+            "src/index.ts",
+            "src/ollama.ts",
+            "src/rate-limit.ts",
+            "src/session.ts",
+            "src/types.ts",
+            "src/voice/sidecar-bridge.ts",
+            "tests/setup.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/voice-prosody-sidecar.test.ts",
+          "testFramework": "vitest"
         }
       ],
       "globs": [
@@ -4793,12 +5198,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 56
+          "files": 59
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 32
+          "files": 33
         }
       ],
       "readers": [],
@@ -5033,9 +5438,16 @@
           "path": "tests/version-alignment.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "tests/voice-prosody-sidecar.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 33,
+      "runsCount": 34,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5052,7 +5464,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 31,
+          "files": 32,
           "job": "build-and-test",
           "junit": true,
           "runner": "vitest",
@@ -5605,12 +6017,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 56
+          "files": 59
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 32
+          "files": 33
         }
       ],
       "readers": [],
@@ -5923,6 +6335,13 @@
           "via": "vitest vitest.config.ts"
         },
         {
+          "job": "verify",
+          "matched": true,
+          "path": "tests/voice-prosody-sidecar.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
           "job": "docker",
           "packed": true,
           "path": "tsconfig.build.json",
@@ -5947,7 +6366,7 @@
           }
         }
       ],
-      "runsCount": 38,
+      "runsCount": 39,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -5969,7 +6388,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 31,
+          "files": 32,
           "job": "verify",
           "runner": "vitest",
           "step": "Test",
@@ -6085,7 +6504,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 38
+          "files": 41
         }
       ],
       "readers": [],
@@ -6128,7 +6547,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 38
+          "files": 41
         }
       ],
       "readers": [],
@@ -6171,8 +6590,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b01ae43553303b0566dd655a40ac7865ed894009",
-    "tracked": 171
+    "commit": "a6cabaf0af86d1da9e378a33e296c030075f4898",
+    "tracked": 175
   },
   "landings": [
     {
@@ -6352,7 +6771,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.5.0"
+      "version": "1.6.0"
     },
     {
       "name": "site",
@@ -6373,6 +6792,16 @@
       "purl": "pkg:npm/%40mcptoolshop/colab-compute",
       "range": "^0.1.0",
       "version": "0.1.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@mcptoolshop/voice-soundboard-core",
+      "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+      "range": "^1.2.0",
+      "version": "1.2.0",
       "versionFrom": "package-lock.json"
     },
     {
@@ -6557,11 +6986,11 @@
       "name": "@mcptoolshop/sensor-humor",
       "purl": "pkg:npm/%40mcptoolshop/sensor-humor",
       "repository": "https://github.com/mcp-tool-shop-org/sensor-humor",
-      "version": "1.5.0"
+      "version": "1.6.0"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 32,
+  "testFiles": 33,
   "unassigned": []
 }

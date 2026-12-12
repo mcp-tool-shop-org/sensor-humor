@@ -13,7 +13,7 @@ export const config: SiteConfig = {
     badge: 'MCP Tool',
     headline: 'sensor-humor',
     headlineAccent: 'comedy sidekick for LLMs.',
-    description: 'Inhabited 5-layer comedic characters, scale-aware autonomy, session rapport, running gags, and utterance-adaptive Piper TTS voice direction — on local Ollama, Gemini 4 Neon, or Colab Compute Units.',
+    description: 'Inhabited 5-layer comedic characters, scale-aware autonomy, session rapport, running gags, and cross-engine ComedicVoiceDirective v2 prosody (Piper ONNX + Kokoro v1.0/v1.1 + direct localhost soundboard sidecar) — on local Ollama, Gemini 4 Neon, or Colab Compute Units.',
     primaryCta: { href: '#usage', label: 'Get started' },
     secondaryCta: { href: 'handbook/', label: 'Read the Handbook' },
     previews: [
@@ -33,7 +33,7 @@ export const config: SiteConfig = {
         { title: '6 Inhabited Characters', desc: 'Dry, roast, chaotic, cheeky, cynic, zoomer — each backed by a 5-layer Character Voice Profile (Psyche, Theme, Rhetoric, Delivery, Stance) with rhetorical device rotation.' },
         { title: 'Local, Neon, or Colab CUs', desc: 'Run local Ollama (qwen2.5:7b) by default, drop in GEMINI_API_KEY for Gemini 4 Neon (gemini-4-neon, stateless store:false), or burn bundled Google Colab Compute Units on a T4/L4/A100 GPU with capacity fallback.' },
         { title: 'Scale-Aware Autonomy', desc: 'SENSOR_HUMOR_AUTONOMY keeps 7B models structurally guided while unlocking autonomous character improv and showrunner stage direction on Neon and 14B+ Colab GPUs.' },
-        { title: 'Utterance-Adaptive Voice', desc: 'Every output returns dynamic Piper ONNX VITS prosody, acting cues, pre-turn comic pause scripts (spoken_text), and tunable energy/sarcasm/chaos sliders.' },
+        { title: 'Cross-Engine Voice Prosody v2', desc: 'Every output emits backward-compatible Piper VITS prosody plus ComedicVoiceDirective v2: 6 zero-collision Piper & Kokoro v1.0/v1.1 character voices, technique-aware SSML-lite micro-timing, and optional direct localhost sidecar streaming.' },
         { title: '12 Tools + 4-Hint Annotations', desc: 'mood_set/mood_get, sidekick_react, comic_timing, roast, heckle, catchphrase_generate/catchphrase_callback, running_gag, debug_status, debug_chain, session_reset.' },
         { title: 'Deterministic + Honest Safety', desc: 'JSON schema enforcement, 6-stage homoglyph/leetspeak safety floor, HTTPS remote-credential enforcement, and a typed degraded_reason signal.' },
       ],
@@ -61,8 +61,8 @@ export const config: SiteConfig = {
           code: 'roast(target: "global mutable state", context: "code", technique: "misdirection", voice_overrides: { sarcasm: 1.4 })',
         },
         {
-          title: 'Voice it (mcp-voice-soundboard)',
-          code: '// Pass utterance-shaped spoken_text + dynamic Piper prosody\nvoice_speak({ text: result.voice.spoken_text, mood: "dry" })',
+          title: 'Voice it (Direct Sidecar or MCP Relay)',
+          code: '// Option A: Direct sidecar (SENSOR_HUMOR_SOUNDBOARD_URL=http://127.0.0.1:11435/mcp)\n// Option B: Pass validated ComedicVoiceDirective v2 straight to voice_speak\nvoice_speak({ directive: result.voice_directive })',
         },
       ],
     },

@@ -41,7 +41,8 @@ import {
   resolveAutonomyMode,
   selectFreshDevices,
 } from '../character/director.js';
-import { directVoice, normalizeDeliveryBeat } from '../character/voice-director.js';
+import { buildVoiceDirective, normalizeDeliveryBeat } from '../character/voice-director.js';
+import { maybeSynthesizeViaSidecar } from '../voice/sidecar-bridge.js';
 
 const META_LEAK_PATTERN =
   /\b(?:base instructions|system prompt|mood prompt|forbidden (?:item|word)s?|no emoji|no exclamation marks?|zoomer mood|the rules?\s+(?:say|state|forbid|require|are)|per the (?:rules|instructions)|cannot say|not allowed to say)\b/i;
@@ -89,6 +90,8 @@ export interface SidekickReactOptions {
   direction?: string;
   /** Per-call semantic voice sliders (energy / sarcasm / chaos). */
   voice_overrides?: VoiceOverrides;
+  /** Trigger direct localhost voice-soundboard-mcp sidecar synthesis on this reaction. */
+  auto_speak?: boolean;
 }
 
 export async function sidekickReact(
@@ -302,12 +305,15 @@ Respond with JSON only.`;
   });
 
   const effectiveOverrides = options.voice_overrides ?? session.voice_overrides;
-  const voice = directVoice({
+  const { voice, voice_directive } = buildVoiceDirective({
     mood,
     text: result.data.line,
+    technique: deviceUsed,
     beat: deliveryBeat,
     overrides: effectiveOverrides,
+    subtext: result.data.subtext,
   });
+  const audio = await maybeSynthesizeViaSidecar(voice_directive, options.auto_speak);
 
   return {
     line: result.data.line,
@@ -316,6 +322,8 @@ Respond with JSON only.`;
     device_used: deviceUsed,
     delivery_beat: deliveryBeat,
     voice,
+    voice_directive,
+    ...(audio ? { audio } : {}),
     ...(callback_source ? { callback_source } : {}),
     ...(callback_honored !== undefined ? { callback_honored } : {}),
     ...(degradedReason ? { degraded: true, degraded_reason: degradedReason } : {}),

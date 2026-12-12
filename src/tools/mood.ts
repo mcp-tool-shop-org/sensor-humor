@@ -18,7 +18,7 @@ import { getMoodVoiceNotes } from '../prompts/loader.js';
 import { allowedTechniquesForMood } from './techniques.js';
 import { hasHarshLeak, hasLanguageLeak } from '../validators.js';
 import { rapportStageForTurn, resolveAutonomyMode } from '../character/director.js';
-import { directVoice } from '../character/voice-director.js';
+import { buildVoiceDirective } from '../character/voice-director.js';
 import { getModel, getProvider } from '../providers/config.js';
 
 export interface MoodSetOptions {
@@ -71,6 +71,12 @@ export function moodSet(style: string, options?: MoodSetOptions): MoodSetResultW
     session.setVoiceOverrides(options.voice_overrides);
   }
 
+  const { voice, voice_directive } = buildVoiceDirective({
+    mood,
+    text: '',
+    overrides: session.voice_overrides,
+  });
+
   return {
     mood,
     description: MOOD_DESCRIPTIONS[mood],
@@ -79,7 +85,8 @@ export function moodSet(style: string, options?: MoodSetOptions): MoodSetResultW
     changed: previous_mood !== mood,
     ...(session.character_direction ? { character_direction: session.character_direction } : {}),
     autonomy_mode: session.autonomy_mode,
-    voice: directVoice({ mood, text: '', overrides: session.voice_overrides }),
+    voice,
+    voice_directive,
   };
 }
 
@@ -90,6 +97,11 @@ export function moodGet(): MoodGetResult {
     provider: getProvider(),
     model: getModel(),
   });
+  const { voice, voice_directive } = buildVoiceDirective({
+    mood: session.mood,
+    text: '',
+    overrides: session.voice_overrides,
+  });
   return {
     mood: session.mood,
     description: MOOD_DESCRIPTIONS[session.mood],
@@ -99,6 +111,7 @@ export function moodGet(): MoodGetResult {
     autonomy_mode: session.autonomy_mode,
     resolved_autonomy,
     rapport_stage: rapportStageForTurn(session.turn_counter).label,
-    voice: directVoice({ mood: session.mood, text: '', overrides: session.voice_overrides }),
+    voice,
+    voice_directive,
   };
 }

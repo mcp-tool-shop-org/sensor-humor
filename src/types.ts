@@ -2,6 +2,8 @@
  * sensor-humor shared types
  */
 
+import type { ComedicVoiceDirective } from '@mcptoolshop/voice-soundboard-core';
+
 export const MOOD_STYLES = [
   'dry',
   'roast',
@@ -86,12 +88,28 @@ export interface PiperProsody {
  */
 export interface VoiceDirection {
   piper_voice: string;
+  kokoro_voice?: string;
+  kokoro_speed?: number;
   character: string;
   delivery_beat: DeliveryBeat;
   prosody: PiperProsody;
   acting_cue: string;
   /** TTS-ready delivery script (adds subtle pre-turn pause beats without altering display text). */
   spoken_text: string;
+}
+
+/** Receipt attached when direct localhost voice-soundboard-mcp sidecar synthesis executes. */
+export interface SidecarAudioReceipt {
+  audio_path?: string;
+  audio_paths?: string[];
+  duration_ms: number;
+  ttfa_ms: number;
+  chunks: number;
+  voice_used: string;
+  trace_id?: string;
+  subtext_emitted?: boolean;
+  degraded_audio?: boolean;
+  degraded_audio_reason?: string;
 }
 
 /** Recurring developer/session motif tracked for longitudinal character rapport (DualMem / ZifaMem). */
@@ -150,6 +168,7 @@ export interface MoodSetResult {
   character_direction?: string;
   autonomy_mode?: AutonomyMode;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
 }
 
 export interface MoodGetResult {
@@ -163,6 +182,7 @@ export interface MoodGetResult {
   resolved_autonomy?: ResolvedAutonomyMode;
   rapport_stage?: string;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
 }
 
 /**
@@ -211,6 +231,8 @@ export interface ComicTimingResult extends Degradable {
   callback_source?: string;
   device_used?: string;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
+  audio?: SidecarAudioReceipt;
 }
 
 export interface RoastResult extends Degradable {
@@ -223,6 +245,8 @@ export interface RoastResult extends Degradable {
   callback_honored?: boolean;
   device_used?: string;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
+  audio?: SidecarAudioReceipt;
 }
 
 export interface HeckleResult extends Degradable {
@@ -234,18 +258,23 @@ export interface HeckleResult extends Degradable {
   callback_honored?: boolean;
   device_used?: string;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
+  audio?: SidecarAudioReceipt;
 }
 
 export interface CatchphraseGenerateResult extends Degradable {
   phrase: string;
   is_fresh: boolean;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
+  audio?: SidecarAudioReceipt;
 }
 
 export interface CatchphraseCallbackResult extends Degradable {
   phrase: string;
   use_count: number;
   voice?: VoiceDirection;
+  voice_directive?: ComedicVoiceDirective;
 }
 
 export interface SidekickReactResult extends Degradable {
@@ -257,6 +286,8 @@ export interface SidekickReactResult extends Degradable {
   callback_source?: string;
   callback_honored?: boolean;
   voice: VoiceDirection;
+  voice_directive: ComedicVoiceDirective;
+  audio?: SidecarAudioReceipt;
 }
 
 export interface GenerationMetadata {

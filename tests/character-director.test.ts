@@ -129,10 +129,10 @@ describe('Character Voice Registry, Acting Director, Voice Prosody & sidekick_re
     });
     expect(extreme.prosody.length_scale).toBeGreaterThanOrEqual(0.7);
     expect(extreme.prosody.length_scale).toBeLessThanOrEqual(1.55);
-    expect(extreme.prosody.noise_scale).toBeGreaterThanOrEqual(0.15);
-    expect(extreme.prosody.noise_scale).toBeLessThanOrEqual(0.95);
-    expect(extreme.prosody.noise_w_scale).toBeGreaterThanOrEqual(0.15);
-    expect(extreme.prosody.noise_w_scale).toBeLessThanOrEqual(0.98);
+    expect(extreme.prosody.noise_scale).toBeGreaterThanOrEqual(0.35);
+    expect(extreme.prosody.noise_scale).toBeLessThanOrEqual(0.78);
+    expect(extreme.prosody.noise_w_scale).toBeGreaterThanOrEqual(0.4);
+    expect(extreme.prosody.noise_w_scale).toBeLessThanOrEqual(0.9);
     expect(extreme.prosody.volume).toBeGreaterThanOrEqual(0.5);
     expect(extreme.prosody.volume).toBeLessThanOrEqual(1.35);
 
@@ -150,7 +150,8 @@ describe('Character Voice Registry, Acting Director, Voice Prosody & sidekick_re
     });
     expect(setRes.character_direction).toContain('tired DBA');
     expect(setRes.autonomy_mode).toBe('autonomous');
-    expect(setRes.voice?.piper_voice).toBe('en_GB-alan-medium');
+    expect(setRes.voice?.piper_voice).toBe('en_US-norman-medium');
+    expect(setRes.voice_directive?.schemaVersion).toBe('comedic-voice-directive/v2');
 
     const getRes = moodGet();
     expect(getRes.character_direction).toContain('tired DBA');

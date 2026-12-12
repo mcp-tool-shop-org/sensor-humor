@@ -38,8 +38,15 @@ import {
 import { getColabStatusSnapshot, shutdownColabIfOwned } from './providers/colab.js';
 import { getCharacterProfile } from './character/registry.js';
 import { rapportStageForTurn, resolveAutonomyMode } from './character/director.js';
-import { directVoice } from './character/voice-director.js';
+import { buildVoiceDirective } from './character/voice-director.js';
 import { captureStatus } from './capture.js';
+import {
+  ToolRateLimitError,
+  enforceToolRateLimit,
+  getRateLimitSnapshot,
+  resetToolRateLimiter,
+} from './rate-limit.js';
+import { getSidecarStatusSnapshot, shutdownSidecarBridge } from './voice/sidecar-bridge.js';
 
 const VoiceOverridesSchema = z
   .object({
@@ -48,7 +55,14 @@ const VoiceOverridesSchema = z
     chaos: z.number().min(0.25).max(2.0).optional().describe('Rhythm and pitch variance multiplier (1.0 = baseline, >1 looser timing)'),
   })
   .optional()
-  .describe('Optional semantic voice personality sliders for Piper TTS prosody.');
+  .describe('Optional semantic voice personality sliders for Piper & Kokoro TTS prosody.');
+
+const AutoSpeakSchema = z
+  .boolean()
+  .optional()
+  .describe(
+    'Optional per-call toggle for direct localhost voice-soundboard-mcp sidecar synthesis (overrides SENSOR_HUMOR_SOUNDBOARD_URL auto-speak).',
+  );
 
 /** Hints keyed by error code, so a tool error tells the caller how to fix it. */
 const ERROR_HINTS: Record<string, string> = {
@@ -64,6 +78,7 @@ const ERROR_HINTS: Record<string, string> = {
 function classifyToolError(e: Error): string {
   // DirtyGagError: running_gag refused an unsafe/empty gag — a caller-input problem, not a backend
   // fault, so it classifies as 'validation' (the hint points the caller at the arguments).
+  if (e instanceof ToolRateLimitError || e.name === 'ToolRateLimitError') return 'rate-limit';
   if (e.name === 'DirtyGagError') return 'validation';
   if (e instanceof InvalidTechniqueError || e.name === 'InvalidTechniqueError') return 'validation';
   if (e.name === 'ZodError' || /ZodError|Invalid mood|Valid moods/i.test(e.message)) return 'validation';
@@ -85,7 +100,7 @@ function toolError(err: unknown) {
     code,
     message: e.message,
     hint: ERROR_HINTS[code] ?? ERROR_HINTS.unknown,
-    retryable: code === 'connection' || code === 'timeout',
+    retryable: code === 'connection' || code === 'timeout' || code === 'rate-limit',
   };
   if (process.env.SENSOR_HUMOR_DEBUG === 'true') body.cause = e.name;
   return {
@@ -110,7 +125,7 @@ function toolError(err: unknown) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: 'sensor-humor',
-    version: '1.5.0',
+    version: '1.6.0',
   });
 
   // --- mood_set ---
@@ -200,6 +215,7 @@ export function createServer(): McpServer {
           'Comedy technique to use. rule-of-three, misdirection, escalation, callback (references earlier session bits), understatement, or auto (let the sidekick choose)',
         ),
       voice_overrides: VoiceOverridesSchema,
+      auto_speak: AutoSpeakSchema,
     },
     {
       // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, and an
@@ -211,11 +227,13 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ text, technique, voice_overrides }) => {
+    async ({ text, technique, voice_overrides, auto_speak }) => {
       try {
-        const result = voice_overrides
-          ? await comicTiming(text, technique ?? 'auto', voice_overrides)
-          : await comicTiming(text, technique ?? 'auto');
+        enforceToolRateLimit('comic_timing');
+        const result =
+          voice_overrides !== undefined || auto_speak !== undefined
+            ? await comicTiming(text, technique ?? 'auto', voice_overrides, auto_speak)
+            : await comicTiming(text, technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -242,6 +260,7 @@ export function createServer(): McpServer {
           'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
         ),
       voice_overrides: VoiceOverridesSchema,
+      auto_speak: AutoSpeakSchema,
     },
     {
       // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
@@ -252,11 +271,13 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ target, context, technique, voice_overrides }) => {
+    async ({ target, context, technique, voice_overrides, auto_speak }) => {
       try {
-        const result = voice_overrides
-          ? await roast(target, context ?? 'code', technique ?? 'auto', voice_overrides)
-          : await roast(target, context ?? 'code', technique ?? 'auto');
+        enforceToolRateLimit('roast');
+        const result =
+          voice_overrides !== undefined || auto_speak !== undefined
+            ? await roast(target, context ?? 'code', technique ?? 'auto', voice_overrides, auto_speak)
+            : await roast(target, context ?? 'code', technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -279,6 +300,7 @@ export function createServer(): McpServer {
           'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
         ),
       voice_overrides: VoiceOverridesSchema,
+      auto_speak: AutoSpeakSchema,
     },
     {
       // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
@@ -289,11 +311,13 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ target, technique, voice_overrides }) => {
+    async ({ target, technique, voice_overrides, auto_speak }) => {
       try {
-        const result = voice_overrides
-          ? await heckle(target, technique ?? 'auto', voice_overrides)
-          : await heckle(target, technique ?? 'auto');
+        enforceToolRateLimit('heckle');
+        const result =
+          voice_overrides !== undefined || auto_speak !== undefined
+            ? await heckle(target, technique ?? 'auto', voice_overrides, auto_speak)
+            : await heckle(target, technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -309,6 +333,7 @@ export function createServer(): McpServer {
     'Generate a short, reusable catchphrase or recurring bit for this session. Stored for callbacks.',
     {
       context: z.string().optional().describe('Optional context to inspire the catchphrase'),
+      auto_speak: AutoSpeakSchema,
     },
     {
       // Mutates session state (tick, useCatchphrase, pushBit, persisted save, capture-row append) —
@@ -320,9 +345,13 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ context }) => {
+    async ({ context, auto_speak }) => {
       try {
-        const result = await catchphraseGenerate(context);
+        enforceToolRateLimit('catchphrase_generate');
+        const result =
+          auto_speak !== undefined
+            ? await catchphraseGenerate(context, auto_speak)
+            : await catchphraseGenerate(context);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -411,6 +440,7 @@ export function createServer(): McpServer {
         .optional()
         .describe('Optional one-off director note for how to play this beat (e.g. "suspicious rather than celebratory").'),
       voice_overrides: VoiceOverridesSchema,
+      auto_speak: AutoSpeakSchema,
     },
     {
       // Mutates session state (tick, pushBit, recordDevice, observeInputMotifs, persisted save,
@@ -421,9 +451,10 @@ export function createServer(): McpServer {
       idempotentHint: false,
       openWorldHint: true,
     },
-    async ({ moment, direction, voice_overrides }) => {
+    async ({ moment, direction, voice_overrides, auto_speak }) => {
       try {
-        const result = await sidekickReact(moment, { direction, voice_overrides });
+        enforceToolRateLimit('sidekick_react');
+        const result = await sidekickReact(moment, { direction, voice_overrides, auto_speak });
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
@@ -472,6 +503,11 @@ export function createServer(): McpServer {
           .update(`${activePromptKey}|${model}|${getTemperature()}|${activePromptText}`)
           .digest('hex')
           .slice(0, 12);
+        const statusVoice = buildVoiceDirective({
+          mood: session.mood,
+          text: '',
+          overrides: session.voice_overrides,
+        });
         const status = {
           provider,
           mood: session.mood,
@@ -488,7 +524,10 @@ export function createServer(): McpServer {
           rapport_stage: rapportStageForTurn(session.turn_counter).label,
           recent_devices: session.recent_devices,
           session_motifs: session.session_motifs,
-          voice: directVoice({ mood: session.mood, text: '', overrides: session.voice_overrides }),
+          voice: statusVoice.voice,
+          voice_directive: statusVoice.voice_directive,
+          soundboard_sidecar: getSidecarStatusSnapshot(),
+          rate_limit: getRateLimitSnapshot(),
           allowed_techniques: allowedTechniquesForMood(session.mood),
           voice_notes: getMoodVoiceNotes(session.mood),
           turn_counter: session.turn_counter,
@@ -597,6 +636,7 @@ export function createServer(): McpServer {
     },
     async () => {
       try {
+        resetToolRateLimiter();
         const session = resetSession();
         return {
           content: [{ type: 'text', text: JSON.stringify({ reset: true, mood: session.mood, turn_counter: session.turn_counter }, null, 2) }],
@@ -671,7 +711,7 @@ async function main() {
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[sensor-humor] MCP server v1.5.0 running on stdio');
+  console.error('[sensor-humor] MCP server v1.6.0 running on stdio');
 
   // Fire-and-forget health check
   checkOllamaHealth();
@@ -685,6 +725,7 @@ async function main() {
     console.error('[sensor-humor] Shutting down...');
     const hardExit = setTimeout(() => process.exit(0), 4000);
     hardExit.unref?.();
+    await shutdownSidecarBridge().catch(() => undefined);
     await shutdownColabIfOwned(3000).catch(() => false);
     try {
       await server.close();
