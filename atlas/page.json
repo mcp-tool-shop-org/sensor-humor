@@ -37,9 +37,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 4,
       "assigned": 0,
-      "changed": 9,
+      "changed": 18,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -47,16 +47,32 @@
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI now also runs tests/voice-prosody-sidecar.test.ts.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/voice-prosody-sidecar.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also runs tests/voice-prosody-sidecar.test.ts.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "tests/voice-prosody-sidecar.test.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-11; 9 files changed content.",
+        "sentence": "4 files added and 18 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "980310d8cde778aaf4bfcbcc31ae5e8488ca5485",
-      "generatedAt": "2026-12-11T12:04:13.153Z"
+      "commit": "b01ae43553303b0566dd655a40ac7865ed894009",
+      "generatedAt": "2026-12-11T13:42:47.120Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -141,9 +157,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "b01ae43553303b0566dd655a40ac7865ed894009",
+  "commit": "a6cabaf0af86d1da9e378a33e296c030075f4898",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (98 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
+  "derived": "8 parts, mostly TypeScript (102 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
   "doors": [
     {
       "builds": [
@@ -189,12 +205,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 56
+          "files": 59
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 32
+          "files": 33
         }
       ],
       "runs": [
@@ -229,10 +245,11 @@
         "tests/tool-annotations.test.ts",
         "tests/tools.test.ts",
         "tests/validators.test.ts",
-        "tests/version-alignment.test.ts"
+        "tests/version-alignment.test.ts",
+        "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 32,
-      "runsMore": 29,
+      "runsCount": 33,
+      "runsMore": 30,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
         "publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false)"
@@ -264,12 +281,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 56
+          "files": 59
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 32
+          "files": 33
         }
       ],
       "runs": [
@@ -304,10 +321,11 @@
         "tests/tool-annotations.test.ts",
         "tests/tools.test.ts",
         "tests/validators.test.ts",
-        "tests/version-alignment.test.ts"
+        "tests/version-alignment.test.ts",
+        "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 32,
-      "runsMore": 29,
+      "runsCount": 33,
+      "runsMore": 30,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -387,7 +405,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 38
+          "files": 41
         }
       ],
       "runs": [
@@ -414,7 +432,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 38
+          "files": 41
         }
       ],
       "runs": [
@@ -457,7 +475,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-11T13:42:47.120Z",
+  "generatedAt": "2026-12-12T23:23:47.260Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
@@ -502,10 +520,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 32,
+  "testFiles": 33,
   "testedBy": {
     "scripts": 1,
-    "src": 30
+    "src": 31
   },
   "testedCodeParts": 2,
   "unnamedWrites": 2,

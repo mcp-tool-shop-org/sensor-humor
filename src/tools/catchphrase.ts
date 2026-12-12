@@ -12,7 +12,8 @@ import { getModel, getProvider } from '../providers/config.js';
 import type { CatchphraseCallbackResult, CatchphraseGenerateResult, Degradable, MoodStyle } from '../types.js';
 import { sanitizeForPrompt, hasHarshLeak, hasSimileLeak, hasLanguageLeak } from '../validators.js';
 import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
-import { directVoice } from '../character/voice-director.js';
+import { buildVoiceDirective } from '../character/voice-director.js';
+import { maybeSynthesizeViaSidecar } from '../voice/sidecar-bridge.js';
 
 /** Escape regex special characters in a string. */
 function escapeRegex(str: string): string {
@@ -76,6 +77,7 @@ const CATCHPHRASE_NUM_PREDICT = 30;
  */
 export async function catchphraseGenerate(
   context?: string,
+  autoSpeak?: boolean,
 ): Promise<CatchphraseGenerateResult> {
   const session = getSession();
   session.tick();
@@ -113,10 +115,18 @@ export async function catchphraseGenerate(
           validators_triggered: ['reuse'],
           ...(fullTraceEnabled() ? { parsed_output: { phrase, is_fresh: false } } : {}),
         });
+        const { voice, voice_directive } = buildVoiceDirective({
+          mood,
+          text: phrase,
+          overrides: session.voice_overrides,
+        });
+        const audio = await maybeSynthesizeViaSidecar(voice_directive, autoSpeak);
         return {
           phrase,
           is_fresh: false,
-          voice: directVoice({ mood, text: phrase, overrides: session.voice_overrides }),
+          voice,
+          voice_directive,
+          ...(audio ? { audio } : {}),
         };
       }
     }
@@ -209,18 +219,24 @@ Respond with JSON only.`;
   // so catchphrase_callback cannot treat "Ship it and pray." / STATIC_SAFE_CATCHPHRASE as a
   // genuine most-used line. pushBit still records the turn in recent_bits.
   session.pushBit(phrase, 'catchphrase');
-  const voice = directVoice({ mood, text: phrase, overrides: session.voice_overrides });
+  const { voice, voice_directive } = buildVoiceDirective({
+    mood,
+    text: phrase,
+    overrides: session.voice_overrides,
+  });
+  const audio = await maybeSynthesizeViaSidecar(voice_directive, autoSpeak);
+  const audioProp = audio ? { audio } : {};
   const recallable = !result.fallback_reason && !gate.gated;
   if (!recallable) {
-    return { phrase, is_fresh: true, voice, ...degraded };
+    return { phrase, is_fresh: true, voice, voice_directive, ...audioProp, ...degraded };
   }
   if (session.catchphrases.has(phrase)) {
     session.useCatchphrase(phrase);
-    return { phrase, is_fresh: false, voice, ...degraded };
+    return { phrase, is_fresh: false, voice, voice_directive, ...audioProp, ...degraded };
   }
   session.useCatchphrase(phrase);
 
-  return { phrase, is_fresh: true, voice, ...degraded };
+  return { phrase, is_fresh: true, voice, voice_directive, ...audioProp, ...degraded };
 }
 
 /**
@@ -263,10 +279,16 @@ export function catchphraseCallback(): CatchphraseCallbackResult | null {
     const safe = STATIC_SAFE_CATCHPHRASE[session.mood];
     session.pushBit(safe, 'catchphrase');
     session.tick();
+    const { voice, voice_directive } = buildVoiceDirective({
+      mood: session.mood,
+      text: safe,
+      overrides: session.voice_overrides,
+    });
     return {
       phrase: safe,
       use_count: 0,
-      voice: directVoice({ mood: session.mood, text: safe, overrides: session.voice_overrides }),
+      voice,
+      voice_directive,
       degraded: true,
       degraded_reason: reason,
     };
@@ -283,10 +305,16 @@ export function catchphraseCallback(): CatchphraseCallbackResult | null {
   session.pushBit(gate.phrase, 'catchphrase');
   session.tick();
 
+  const { voice, voice_directive } = buildVoiceDirective({
+    mood: session.mood,
+    text: gate.phrase,
+    overrides: session.voice_overrides,
+  });
   return {
     phrase: gate.phrase,
     use_count: newCount,
-    voice: directVoice({ mood: session.mood, text: gate.phrase, overrides: session.voice_overrides }),
+    voice,
+    voice_directive,
     ...(gate.gated ? { degraded: true, degraded_reason: gate.reason } : {}),
   };
 }

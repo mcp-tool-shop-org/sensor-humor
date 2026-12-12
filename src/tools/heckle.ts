@@ -20,7 +20,8 @@ import {
   resolveOverlayTechnique,
 } from './techniques.js';
 import { buildCharacterActingBrief, resolveAutonomyMode } from '../character/director.js';
-import { directVoice } from '../character/voice-director.js';
+import { buildVoiceDirective } from '../character/voice-director.js';
+import { maybeSynthesizeViaSidecar } from '../voice/sidecar-bridge.js';
 
 const HeckleSchema = z.object({
   heckle: z.string().max(120),
@@ -121,6 +122,7 @@ export async function heckle(
   target: string,
   technique: ComicTechnique = 'auto',
   voiceOverrides?: VoiceOverrides,
+  autoSpeak?: boolean,
 ): Promise<HeckleResult> {
   const session = getSession();
   const mood = session.mood;
@@ -351,17 +353,21 @@ export async function heckle(
       : {}),
   });
 
-  const voice = directVoice({
+  const { voice, voice_directive } = buildVoiceDirective({
     mood,
     text: result.data.heckle,
+    technique: effective,
     overrides: voiceOverrides ?? session.voice_overrides,
   });
+  const audio = await maybeSynthesizeViaSidecar(voice_directive, autoSpeak);
 
   return {
     heckle: result.data.heckle,
     mood,
     technique_used: effective,
     voice,
+    voice_directive,
+    ...(audio ? { audio } : {}),
     ...(callback_source ? { callback_source } : {}),
     ...(callback_honored !== undefined ? { callback_honored } : {}),
     ...(degradedReason ? { degraded: true, degraded_reason: degradedReason } : {}),

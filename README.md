@@ -29,7 +29,7 @@ Built for developers: gentle burns on code smells, dry deadpan error messages, c
   - **Local Ollama (`ollama`, default):** `qwen2.5:7b` on loopback (`http://127.0.0.1:11434`)
   - **Google Gemini 4 Neon (`neon`):** drop in `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) to run `gemini-4-neon` via Google's Interactions API (`store: false` stateless privacy, `thinking_level: "low"` fast comic timing)
   - **Google Colab Compute Units (`colab`):** burn bundled Google AI / Colab Pro CUs on a warm GPU VM (`T4` default, `auto` / comma fallback like `L4,T4`, plus `A100`, `G4`) via `google-colab-cli`, with CU balance/rate guards and automatic orphan-VM teardown on exit
-- **Utterance-adaptive voice & prosody (`voice`):** every comedy output returns Piper ONNX VITS prosody (`length_scale`, `noise_scale`, `noise_w_scale`, `volume`), an `acting_cue`, pre-turn pause-shaped `spoken_text`, and optional `voice_overrides` (`energy`, `sarcasm`, `chaos`)
+- **Cross-engine voice & prosody (`voice` + `voice_directive`):** every comedy output returns backward-compatible Piper ONNX VITS prosody (`voice`) **plus** a validated `ComedicVoiceDirective` v2 (`voice_directive`: 6 zero-collision Piper & Kokoro v1.0/v1.1 character voices, reciprocal setup→punchline rate envelopes, technique-aware SSML-lite micro-timing with `escapeVoiceMarkup` sanitization, and `voice_overrides` sliders) — plus optional direct localhost sidecar streaming (`SENSOR_HUMOR_SOUNDBOARD_URL` / `auto_speak`)
 - **12 tools with 4-hint MCP `ToolAnnotations`:** `mood_set`/`mood_get`, `sidekick_react`, `comic_timing`, `roast`, `heckle`, `catchphrase_generate`/`catchphrase_callback`, `running_gag`, `debug_status`, `debug_chain`, `session_reset`
 - **Deterministic safety & reliability floor:** JSON schema enforcement, 6-stage homoglyph/leetspeak harsh filter, simile & language-conformance gates, circuit breaker, and a closed `degraded_reason` union
 
@@ -190,18 +190,18 @@ All tools inherit current mood from session.
 
 Call `debug_status` for a one-call health answer: live reachability (plus `unreachable_reason` when down — `connection` vs `auth` vs `timeout`), the resolved model/host/timeout, generation stats including both `fallback_calls` (backend) **and** `safety_filter_fires` (how often the safety floor substituted a line), and a `prompt_fingerprint` + `active_prompt_key` that bind the *active* prompt text + model so output drift is attributable to a prompt-vs-model change — and a silent prompt-version downgrade (a requested v2 that fell back to v1) is visible.
 
-## Mood Prosody (Piper Voice)
+## Mood Prosody (Zero-Collision Piper & Kokoro Voices)
 
-Each mood maps to a distinct Piper voice + prosody configuration:
+Each mood maps to a dedicated Piper ONNX voice **and** a dedicated Kokoro v1.0/v1.1 voice (zero speaker collisions across all 6 characters, with reciprocal VITS `length_scale` ↔ Kokoro `speed` tempo polarity):
 
-| Mood | Voice | length_scale | noise_scale | noise_w_scale | volume | Character |
-|------|-------|-------------|-------------|---------------|--------|-----------|
-| dry | en_GB-alan-medium | 1.15 | 0.3 | 0.3 | 0.9 | Flat, weary, metronomic |
-| roast | en_US-ryan-high | 0.95 | 0.667 | 0.8 | 1.0 | Confident sarcasm |
-| chaotic | en_US-lessac-high | 0.88 | 0.8 | 0.9 | 1.1 | News anchor delivering nonsense |
-| cheeky | en_GB-cori-high | 1.05 | 0.5 | 0.6 | 0.95 | Warm, teasing, playful wink |
-| cynic | en_GB-alan-medium | 1.25 | 0.2 | 0.2 | 0.8 | Cold, flat, zero surprise |
-| zoomer | en_US-lessac-high | 0.90 | 0.85 | 0.9 | 1.15 | Fast, loud, streamer energy |
+| Mood | Piper Voice | Kokoro Voice | length_scale | Kokoro speed (setup → punch) | noise_scale | noise_w_scale | volume | Character |
+|------|-------------|--------------|--------------|------------------------------|-------------|---------------|--------|-----------|
+| cynic | `en_US-norman-medium` | `am_michael` | 1.16 | 0.862x (`0.90x → 0.84x`) | 0.48 | 0.55 | 0.85 | Cold, unhurried, zero-surprise foreknowledge |
+| dry | `en_GB-alan-medium` | `bm_george` | 1.10 | 0.909x (`0.94x → 0.88x`) | 0.45 | 0.50 | 0.90 | Flat, weary, metronomic deadpan |
+| roast | `en_US-ryan-high` | `am_fenrir` | 0.98 | 1.020x (`1.02x → 0.92x`) | 0.70 | 0.82 | 1.00 | Confident affectionate authority |
+| cheeky | `en_GB-cori-high` | `bf_emma` | 0.95 | 1.053x (`1.05x → 0.96x`) | 0.72 | 0.84 | 0.95 | Warm, conspiratorial, playful wink |
+| zoomer | `en_US-kristin-medium` | `af_heart` | 0.84 | 1.190x (`1.22x → 1.08x`) | 0.75 | 0.88 | 1.15 | Fast, self-aware streamer velocity |
+| chaotic | `en_US-lessac-high` | `af_bella` | 0.82 | 1.220x (`1.18x → 1.28x`) | 0.78 | 0.90 | 1.10 | News anchor reporting derailment as fact |
 
 ## Environment Variables
 
@@ -239,8 +239,13 @@ SENSOR_HUMOR_FULL_TRACE=false           # debug_chain also captures full prompt/
 OLLAMA_HOST=http://127.0.0.1:11434     # Ollama API host (default: http://127.0.0.1:11434)
 OLLAMA_API_KEY=                         # Bearer token for remote Ollama over https:// (refuses plain http:// off-loopback)
 
-# voice integration (in voice-soundboard)
-VOICE_SOUNDBOARD_ENGINE=piper           # or kokoro (default)
+# voice & direct localhost soundboard sidecar (optional, zero host-LLM relay hop)
+SENSOR_HUMOR_MAX_CALLS_PER_MIN=60       # sliding-window cap on LLM generation calls (0 disables)
+SENSOR_HUMOR_SOUNDBOARD_URL=            # e.g. http://127.0.0.1:11435/mcp for direct voice-soundboard-mcp streaming
+SENSOR_HUMOR_SOUNDBOARD_TOKEN=          # Bearer token for sidecar (enforces https:// off-loopback)
+SENSOR_HUMOR_SOUNDBOARD_TWO_CHUNK=true  # 2-chunk setup -> punchline cue streaming for sub-second TTFA
+SENSOR_HUMOR_SOUNDBOARD_AMBIENT=false   # route sidekick_react.subtext to voice_inner_monologue
+VOICE_SOUNDBOARD_ENGINE=piper           # or kokoro (default in voice-soundboard)
 VOICE_SOUNDBOARD_PIPER_MODEL_DIR=/path/to/piper/models
 ```
 

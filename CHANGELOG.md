@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
+### Added
+- **Cross-Engine `ComedicVoiceDirective` v2 (`@mcptoolshop/voice-soundboard-core@^1.2.0`):** Every comedy response (`mood_set`, `mood_get`, `comic_timing`, `roast`, `heckle`, `sidekick_react`, `catchphrase_generate`, `catchphrase_callback`, `debug_status`) now emits a validated `voice_directive` (`schemaVersion: "comedic-voice-directive/v2"`) alongside backward-compatible `voice`, pairing zero-collision Piper ONNX checkpoints with top-grade Kokoro v1.0/v1.1 voices (`dry -> en_GB-alan-medium / bm_george`, `roast -> en_US-ryan-high / am_fenrir`, `chaotic -> en_US-lessac-high / af_bella`, `cheeky -> en_GB-cori-high / bf_emma`, `cynic -> en_US-norman-medium / am_michael`, `zoomer -> en_US-kristin-medium / af_heart`) and reciprocal VITS <-> Kokoro setup->punchline speed envelopes.
+- **Technique-Aware SSML-Lite Micro-Timing Compiler (`src/character/ssml-compiler.ts`):** Neutralizes untrusted caller/LLM `<>{}[]` markup via `escapeVoiceMarkup` before compiling technique- and beat-specific SSML-lite (`rule-of-three` `220ms`/`520ms` breaks + Item 3 `<prosody rate="90%"><emphasis level="strong">`, `misdirection` `450ms` pivot + deadpan/sarcastic drop, `understatement` `>=550ms` dry pause with `sfx: false`, `escalation` clause acceleration + `180ms` snap breaks, `callback` `320ms` recognition beat, and `the-tell` turn pauses) pre-validated against `SHIP_LIMITS`.
+- **Opt-In Direct Localhost Soundboard Sidecar Bridge (`src/voice/sidecar-bridge.ts`):** Configure `SENSOR_HUMOR_SOUNDBOARD_URL` (e.g. `http://127.0.0.1:11435/mcp`, optional `SENSOR_HUMOR_SOUNDBOARD_TOKEN`) or pass `auto_speak: true` to dispatch directives straight to `voice-soundboard-mcp` without a ~850 ms host-LLM relay turn, supporting 2-chunk setup->punchline cue streaming (`ttfa_ms` receipt) and routing `sidekick_react.subtext` to `voice_inner_monologue` when `SENSOR_HUMOR_SOUNDBOARD_AMBIENT=true`.
+
+### Security & Prosody Hardening
+- **Empirical VITS Clarity Clamps & Sarcasm Compression:** Tightened Piper VITS clamps to `noise_scale in [0.35, 0.78]` and `noise_w_scale in [0.40, 0.90]` to prevent liquid-consonant smearing at extreme slider settings, and updated `sarcasm > 1.0` on deadpan/suppressed profiles (`dry`, `cynic`) to compress both pitch and duration variance while lengthening syllable duration.
+- **Persisted Session PII Scrubbing & Sliding-Window Tool Rate Guard:** Applied `redactSensitive` before serializing gags, bits, catchphrases, stage direction, and motifs to `~/.sensor-humor/session.json`, enforced `https://` for non-loopback `SENSOR_HUMOR_SOUNDBOARD_TOKEN`, and added a sliding-window MCP generation rate limiter (`SENSOR_HUMOR_MAX_CALLS_PER_MIN`, default `60`, `0` disables).
+
 ## [1.5.0] - 2026-12-11
 
 ### Changed

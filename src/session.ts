@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { redactSensitive } from '@mcptoolshop/voice-soundboard-core';
 import {
   AUTONOMY_MODES,
   DEFAULT_MOOD,
@@ -520,20 +521,33 @@ export class Session implements SensorHumorSession {
     ].join('\n\n');
   }
 
-  /** Snapshot session state as a JSON-safe object (Map serialized as entries). */
+  /** Snapshot session state as a JSON-safe object (Map serialized as entries), scrubbing secrets/PII before disk persistence. */
   serialize(): SessionSnapshot {
+    const scrub = (s: string): string =>
+      redactSensitive(s)
+        .text.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [REDACTED]')
+        .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}\.[A-Za-z0-9_-]{2,}\b/g, '[REDACTED]');
     return {
       version: 1,
       saved_at: Date.now(),
       mood: this.mood,
-      running_gags: this.running_gags,
-      recent_bits: this.recent_bits,
-      catchphrases: Array.from(this.catchphrases.entries()),
+      running_gags: this.running_gags.map((g) => ({
+        ...g,
+        setup: scrub(g.setup),
+        tag: scrub(g.tag),
+      })),
+      recent_bits: this.recent_bits.map((b) => ({
+        ...b,
+        text: scrub(b.text),
+      })),
+      catchphrases: Array.from(this.catchphrases.entries()).map(([phrase, count]) => [scrub(phrase), count]),
       turn_counter: this.turn_counter,
-      ...(this.character_direction ? { character_direction: this.character_direction } : {}),
+      ...(this.character_direction ? { character_direction: scrub(this.character_direction) } : {}),
       ...(this.autonomy_mode !== 'auto' ? { autonomy_mode: this.autonomy_mode } : {}),
       ...(this.recent_devices.length > 0 ? { recent_devices: [...this.recent_devices] } : {}),
-      ...(this.session_motifs.length > 0 ? { session_motifs: this.session_motifs.map((m) => ({ ...m })) } : {}),
+      ...(this.session_motifs.length > 0
+        ? { session_motifs: this.session_motifs.map((m) => ({ ...m, motif: scrub(m.motif) })) }
+        : {}),
     };
   }
 
