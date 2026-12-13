@@ -36,5 +36,14 @@ describe('version alignment', () => {
     const logMatch = indexSrc.match(/MCP server v([\d.]+) running on stdio/);
     expect(logMatch, 'startup log version string not found in src/index.ts').not.toBeNull();
     expect(logMatch![1]).toBe(pkg.version);
+
+    const constMatch = indexSrc.match(/SERVER_VERSION\s*=\s*'([\d.]+)'/);
+    expect(constMatch, 'SERVER_VERSION constant not found in src/index.ts').not.toBeNull();
+    expect(constMatch![1]).toBe(pkg.version);
+
+    const sidecarSrc = readFileSync(join(__dirname, '..', 'src', 'voice', 'sidecar-bridge.ts'), 'utf-8');
+    const sidecarMatch = sidecarSrc.match(/name:\s*'sensor-humor-sidecar',\s*version:\s*'([\d.]+)'/);
+    expect(sidecarMatch, 'sidecar client version literal not found in src/voice/sidecar-bridge.ts').not.toBeNull();
+    expect(sidecarMatch![1]).toBe(pkg.version);
   });
 });

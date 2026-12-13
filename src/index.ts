@@ -47,6 +47,36 @@ import {
   resetToolRateLimiter,
 } from './rate-limit.js';
 import { getSidecarStatusSnapshot, shutdownSidecarBridge } from './voice/sidecar-bridge.js';
+import { runCompassCliArgs } from './compass.js';
+export {
+  buildCompassClientConfig,
+  buildCompassConfig,
+  buildHumorCompassClientConfig,
+  buildHumorCompassConfig,
+  COMPASS_CLIENTS,
+  COMPASS_EMBEDDERS,
+  COMPASS_HELP_TEXT,
+  COMPASS_MODES,
+  COMPASS_RUNNERS,
+  CompassOptionError,
+  HUMOR_COMPASS_BACKEND,
+  HUMOR_COMPASS_KEYWORDS,
+  HUMOR_COMPASS_PROVIDERS,
+  runCompassCliArgs,
+  STUDIO_SERVER_IDS,
+} from './compass.js';
+export type {
+  BuildHumorCompassClientOptions,
+  BuildHumorCompassConfigOptions,
+  CompassClient,
+  CompassEmbedder,
+  CompassGatewayConfig,
+  CompassMode,
+  CompassRunner,
+  CompassStdioBackend,
+  HumorCompassProvider,
+  StudioServerId,
+} from './compass.js';
 
 const VoiceOverridesSchema = z
   .object({
@@ -125,7 +155,7 @@ function toolError(err: unknown) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: 'sensor-humor',
-    version: '1.6.0',
+    version: '1.7.0',
   });
 
   // --- mood_set ---
@@ -706,12 +736,48 @@ async function checkOllamaHealth(): Promise<void> {
   console.error(`[sensor-humor] Backend verified (${provider}: ${probe.model})`);
 }
 
+export const SERVER_VERSION = '1.7.0';
+
+export const CLI_HELP_TEXT = `Usage:
+  sensor-humor                       Start the MCP comedy sidekick server over stdio
+  sensor-humor compass [options]     Emit Tool Compass (v2.6+) gateway or client JSON
+  sensor-humor --version | -v        Print package version and exit 0
+  sensor-humor --help | -h           Print this help text and exit 0
+
+Run "sensor-humor compass --help" for Tool Compass options.`;
+
+export function runCliSubcommand(
+  argv: readonly string[],
+): { handled: true; exitCode: number; stdout?: string; stderr?: string } | { handled: false } {
+  const first = argv[0];
+  if (first === '--version' || first === '-v') {
+    return { handled: true, exitCode: 0, stdout: SERVER_VERSION };
+  }
+  if (first === '--help' || first === '-h') {
+    return { handled: true, exitCode: 0, stdout: CLI_HELP_TEXT };
+  }
+  if (first === 'compass') {
+    const res = runCompassCliArgs(argv.slice(1));
+    return res.exitCode === 0
+      ? { handled: true, exitCode: 0, stdout: res.message }
+      : { handled: true, exitCode: res.exitCode, stderr: res.message };
+  }
+  return { handled: false };
+}
+
 // --- Start server ---
 async function main() {
+  const cli = runCliSubcommand(process.argv.slice(2));
+  if (cli.handled) {
+    if (cli.stdout !== undefined) console.log(cli.stdout);
+    if (cli.stderr !== undefined) console.error(cli.stderr);
+    process.exit(cli.exitCode);
+  }
+
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[sensor-humor] MCP server v1.6.0 running on stdio');
+  console.error('[sensor-humor] MCP server v1.7.0 running on stdio');
 
   // Fire-and-forget health check
   checkOllamaHealth();

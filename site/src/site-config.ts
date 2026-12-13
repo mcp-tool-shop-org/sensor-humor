@@ -64,6 +64,10 @@ export const config: SiteConfig = {
           title: 'Voice it (Direct Sidecar or MCP Relay)',
           code: '// Option A: Direct sidecar (SENSOR_HUMOR_SOUNDBOARD_URL=http://127.0.0.1:11435/mcp)\n// Option B: Pass validated ComedicVoiceDirective v2 straight to voice_speak\nvoice_speak({ directive: result.voice_directive })',
         },
+        {
+          title: 'Tool Compass v2.6+ Progressive Gateway',
+          code: '# Bundle humor + voice + storyboard + world + intern (NPU embeddings leave GPU free):\nnpx -y @mcptoolshop/sensor-humor compass --mode creative-worlds --embedder npu > compass_config.json\nnpx -y @mcptoolshop/sensor-humor compass --client claude --config-path ./compass_config.json',
+        },
       ],
     },
   ],

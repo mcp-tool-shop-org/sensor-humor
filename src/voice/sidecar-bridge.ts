@@ -97,7 +97,7 @@ async function createStreamableHttpInvoker(endpoint: URL, token?: string): Promi
   const transport = new StreamableHTTPClientTransport(endpoint, {
     requestInit: Object.keys(headers).length > 0 ? { headers } : undefined,
   });
-  const client = new Client({ name: 'sensor-humor-sidecar', version: '1.6.0' });
+  const client = new Client({ name: 'sensor-humor-sidecar', version: '1.7.0' });
   await client.connect(transport);
 
   return {

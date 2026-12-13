@@ -1,29 +1,33 @@
 # sensor-humor: how it works
 
-Mapped at 2026-12-12 from commit a6cabaf by Atlas 1.28.0.
+Mapped at 2026-12-13 from commit 7a573b8 by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly TypeScript (102 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.
+8 parts, mostly TypeScript (104 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.
 
-## What changed since 2026-12-11 (b01ae43)
+## What changed since 2026-12-12 (a6cabaf)
 
-- CI now also runs tests/voice-prosody-sidecar.test.ts.
-- Release now also runs tests/voice-prosody-sidecar.test.ts.
-- 4 files added and 18 changed content, across 4 parts.
+- CI now also runs tests/compass.test.ts.
+- Release now also runs tests/compass.test.ts.
+- @mcptoolshop/sensor-humor now also runs src/compass.ts.
+- src/compass.ts is now read by tests/compass.test.ts.
+- src/voice/sidecar-bridge.ts is now read by tests/version-alignment.test.ts.
+- In src/index.ts, `main` gained a step, `runCompassCliArgs`, before `getProvider`.
+- 2 files added and 10 changed content, across 4 parts.
 
 ## What comes in
 
-1. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 30 more; builds src/. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
-2. **CI.** On a pull request; on a push touching 14 paths; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 30 more; builds src/.
+1. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 31 more; builds src/. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
+2. **CI.** On a pull request; on a push touching 14 paths; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 31 more; builds src/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`29 7 * * 4`), Thursday at 07:29 UTC; or by hand. Runs no file this map can see.
-5. **@mcptoolshop/sensor-humor** (the package's entry, which runs the command sensor-humor; it is not a library). Loads src/index.ts.
+5. **@mcptoolshop/sensor-humor** (the package people import). Loads src/index.ts and src/compass.ts.
 6. **sensor-humor** (a command people run). Runs src/index.ts.
 
 ## What happens through Release
 
-1. The workflow runs scripts/check-pack.mjs in scripts and 32 files in tests; it builds src/ in src.
+1. The workflow runs scripts/check-pack.mjs in scripts and 33 files in tests; it builds src/ in src.
 2. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
 3. It uploads dist-tarballs/* and files named at run time to the release.
 4. It publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false).
@@ -34,13 +38,13 @@ Release writes nothing this map can see.
 
 ## The other doors
 
-**CI** runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 30 more, builds src/, uploads coverage to Codecov, and scans for secrets with TruffleHog.
+**CI** runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 31 more, builds src/, uploads coverage to Codecov, and scans for secrets with TruffleHog.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
 **OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
-**@mcptoolshop/sensor-humor** (the package's entry, which runs the command sensor-humor; it is not a library) loads src/index.ts.
+**@mcptoolshop/sensor-humor** (the package people import) loads src/index.ts and src/compass.ts.
 
 **sensor-humor** (a command people run) runs src/index.ts.
 
@@ -52,13 +56,13 @@ Release writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/tools/heckle.ts** and **src/tools/roast.ts** changed together in 9 of 11 commits, inside the src part.
-- **src/ollama.ts** and **src/tools/catchphrase.ts** changed together in 8 of 10 commits, inside the src part.
-- **src/tools/catchphrase.ts** and **src/tools/roast.ts** changed together in 8 of 10 commits, inside the src part.
-- **src/ollama.ts** and **src/tools/comic_timing.ts** changed together in 9 of 12 commits, inside the src part.
-- **src/tools/comic_timing.ts** and **src/tools/roast.ts** changed together in 9 of 12 commits, inside the src part.
+- **src/tools/heckle.ts** and **src/tools/roast.ts** changed together in 10 of 12 commits, inside the src part.
+- **src/tools/catchphrase.ts** and **src/tools/roast.ts** changed together in 9 of 11 commits, inside the src part.
+- **src/tools/comic_timing.ts** and **src/tools/roast.ts** changed together in 10 of 13 commits, inside the src part.
+- **src/tools/catchphrase.ts** and **src/tools/comic_timing.ts** changed together in 9 of 12 commits, inside the src part.
+- **src/ollama.ts** and **src/tools/catchphrase.ts** changed together in 8 of 11 commits, inside the src part.
 
-2 files changed together with their own tests, as expected.
+1 file changed together with its own test, as expected.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
@@ -96,7 +100,7 @@ People write .github/, docs/, the repository root and site/; 2 writes with paths
 
 Read those in order to follow one pull request end to end.
 
-Beside the path, src/ollama.ts also calls src/providers/colab.ts.
+Beside the path, src/index.ts also calls src/compass.ts. Beside the path, src/ollama.ts also calls src/providers/colab.ts.
 
 ## What this map cannot see
 

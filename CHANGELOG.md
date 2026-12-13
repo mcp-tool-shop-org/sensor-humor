@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+### Added
+- **Tool Compass (`v2.6.0+`) Progressive MCP Gateway & Client Generator (`src/compass.ts`, `sensor-humor compass`):** Added pure in-memory `buildHumorCompassConfig` / `buildHumorCompassClientConfig` library exports (`@mcptoolshop/sensor-humor` and `@mcptoolshop/sensor-humor/compass`) plus `sensor-humor compass`, `--version`, and `--help` CLI subcommands without changing the 12-tool MCP comedy surface. Supports `--mode <creative-worlds|jam-studio|solo|full-studio>` (default `creative-worlds`) and `--servers <csv>` across all 8 studio MCP servers (`humor`, `voice`, `jam`, `storyboard`, `world`, `intern`, `knowledge`, `polyglot`), `--provider <ollama|neon|colab>` forwarding (`SENSOR_HUMOR_PROVIDER`), `--embedder <ollama|npu|openai-compatible|hash>` (including Intel AI Boost NPU on `127.0.0.1:11491`), and MCP client snippets (`--client <claude|antigravity|cursor|vscode>` x `--runner <npx|uvx|python|docker>`).
+
 ## [1.6.0] - 2026-12-12
 
 ### Added
