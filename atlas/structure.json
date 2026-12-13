@@ -3457,8 +3457,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 0,
-      "dynamicSpawnsInTests": 0,
+      "dynamicSpawns": 3,
+      "dynamicSpawnsInTests": 3,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -3612,7 +3612,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "fa751418555502f416ee00d92e4bca14b8c0158e114b4acb57d52ba67a8920b5",
+          "hash": "8904a7ffbc9d113be5e4578ef00b296023259949c12a6d17e537bab4eb1e3bba",
           "importNames": [
             {
               "form": "import",
@@ -3678,9 +3678,6 @@
             }
           ],
           "path": "tests/compass.test.ts",
-          "spawns": [
-            "src/index.ts"
-          ],
           "testFramework": "vitest"
         },
         {
@@ -6783,7 +6780,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "7a573b8482f49ccacd099049daf6a200475089f2",
+    "commit": "733143cdb9bf06b9228adb57035e2e36a1ae86ee",
     "tracked": 177
   },
   "landings": [
@@ -6897,6 +6894,12 @@
     },
     {
       "readers": [
+        {
+          "by": "tests/compass.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "tests/index.test.ts",
           "call": "readFileSync",

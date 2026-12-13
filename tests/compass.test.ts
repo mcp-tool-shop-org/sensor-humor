@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeAll, afterAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolatePersistEnv, restorePersistEnv, snapshotPersistEnv } from './setup.js';
@@ -53,6 +53,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..');
 const BIN_PATH = resolve(REPO_ROOT, 'dist', 'index.js');
 const COMPASS_SRC_PATH = resolve(REPO_ROOT, 'src', 'compass.ts');
+const SRC_INDEX_PATH = resolve(REPO_ROOT, 'src', 'index.ts');
+const TSX_CLI_PATH = resolve(REPO_ROOT, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+
+function cliEntryArgs(args: string[]): string[] {
+  return existsSync(BIN_PATH) ? [BIN_PATH, ...args] : [TSX_CLI_PATH, SRC_INDEX_PATH, ...args];
+}
 
 describe('sensor-humor Tool Compass (v2.6+) integration', () => {
   it('keeps src/compass.ts pure in-memory with zero disk/network/subprocess side effects', () => {
@@ -385,10 +391,10 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
       expect(subCompassErr.stderr).toContain('sensor-humor:');
     }
 
-    // Real compiled CLI binary checks
+    // Real CLI subprocess checks (compiled dist/index.js when built, tsx src/index.ts pre-build)
     const binCompassStdout = execFileSync(
       process.execPath,
-      [BIN_PATH, 'compass', '--mode', 'creative-worlds', '--embedder', 'npu'],
+      cliEntryArgs(['compass', '--mode', 'creative-worlds', '--embedder', 'npu']),
       { cwd: REPO_ROOT, encoding: 'utf8', timeout: 15_000 },
     );
     const binConfig = JSON.parse(binCompassStdout) as {
@@ -404,14 +410,14 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
       'intern',
     ]);
 
-    const binVersion = execFileSync(process.execPath, [BIN_PATH, '--version'], {
+    const binVersion = execFileSync(process.execPath, cliEntryArgs(['--version']), {
       cwd: REPO_ROOT,
       encoding: 'utf8',
       timeout: 15_000,
     }).trim();
     expect(binVersion).toBe(SERVER_VERSION);
 
-    const binHelp = execFileSync(process.execPath, [BIN_PATH, '--help'], {
+    const binHelp = execFileSync(process.execPath, cliEntryArgs(['--help']), {
       cwd: REPO_ROOT,
       encoding: 'utf8',
       timeout: 15_000,

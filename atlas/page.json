@@ -37,71 +37,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 0,
       "assigned": 0,
-      "changed": 10,
+      "changed": 1,
       "moved": 0,
-      "parts": 4,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs tests/compass.test.ts.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "tests/compass.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs tests/compass.test.ts.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "tests/compass.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "@mcptoolshop/sensor-humor now also runs src/compass.ts.",
-        "subjects": [
-          "package.json",
-          "src/compass.ts"
-        ]
-      },
-      {
         "kind": "landing",
-        "sentence": "src/compass.ts is now read by tests/compass.test.ts.",
+        "sentence": "src/index.ts is now also read by tests/compass.test.ts.",
         "subjects": [
-          "src/compass.ts",
+          "src/index.ts",
           "tests/compass.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "src/voice/sidecar-bridge.ts is now read by tests/version-alignment.test.ts.",
-        "subjects": [
-          "src/voice/sidecar-bridge.ts",
-          "tests/version-alignment.test.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/index.ts, `main` gained a step, `runCompassCliArgs`, before `getProvider`.",
-        "subjects": [
-          "src/index.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "2 files added and 10 changed content, across 4 parts.",
+        "sentence": "1 file changed content, across 1 part.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a6cabaf0af86d1da9e378a33e296c030075f4898",
-      "generatedAt": "2026-12-12T23:23:47.260Z"
+      "commit": "7a573b8482f49ccacd099049daf6a200475089f2",
+      "generatedAt": "2026-12-13T21:34:06.871Z"
     },
     "unchanged": false
   },
@@ -188,7 +149,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "7a573b8482f49ccacd099049daf6a200475089f2",
+  "commit": "733143cdb9bf06b9228adb57035e2e36a1ae86ee",
   "defaultBranch": "main",
   "derived": "8 parts, mostly TypeScript (104 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
   "doors": [
@@ -508,12 +469,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-13T21:34:06.871Z",
+  "generatedAt": "2026-12-13T21:38:39.553Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
     "5 writes and 19 reads go to a path their caller passes, not to this repository.",
     "3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.",
+    "3 commands are built at run time and not followed, all of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/release.yml",
