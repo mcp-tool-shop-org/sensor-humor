@@ -1,6 +1,6 @@
 {
   "name": "@mcptoolshop/sensor-humor",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "MCP comedy sidekick — gives LLMs a sense of humor via Ollama-powered comedic personality",
   "type": "module",
   "main": "dist/index.js",
@@ -8,6 +8,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./compass": {
+      "import": "./dist/compass.js",
+      "types": "./dist/compass.d.ts"
     }
   },
   "bin": {

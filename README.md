@@ -31,6 +31,7 @@ Built for developers: gentle burns on code smells, dry deadpan error messages, c
   - **Google Colab Compute Units (`colab`):** burn bundled Google AI / Colab Pro CUs on a warm GPU VM (`T4` default, `auto` / comma fallback like `L4,T4`, plus `A100`, `G4`) via `google-colab-cli`, with CU balance/rate guards and automatic orphan-VM teardown on exit
 - **Cross-engine voice & prosody (`voice` + `voice_directive`):** every comedy output returns backward-compatible Piper ONNX VITS prosody (`voice`) **plus** a validated `ComedicVoiceDirective` v2 (`voice_directive`: 6 zero-collision Piper & Kokoro v1.0/v1.1 character voices, reciprocal setup→punchline rate envelopes, technique-aware SSML-lite micro-timing with `escapeVoiceMarkup` sanitization, and `voice_overrides` sliders) — plus optional direct localhost sidecar streaming (`SENSOR_HUMOR_SOUNDBOARD_URL` / `auto_speak`)
 - **12 tools with 4-hint MCP `ToolAnnotations`:** `mood_set`/`mood_get`, `sidekick_react`, `comic_timing`, `roast`, `heckle`, `catchphrase_generate`/`catchphrase_callback`, `running_gag`, `debug_status`, `debug_chain`, `session_reset`
+- **Tool Compass (`v2.6.0+`) progressive MCP gateway (`sensor-humor compass`):** pure in-memory manifest & IDE snippet builder (`creative-worlds`, `jam-studio`, `solo`, `full-studio`) collapsing `sensor-humor` alongside `voice-soundboard-mcp`, `storyboard-os`, `world-forge`, `ai-jam-sessions`, `ollama-intern-mcp`, `repo-knowledge`, and `polyglot-mcp` behind 13 progressive gateway tools (with `--embedder npu` on `127.0.0.1:11491` so GPU VRAM stays free for `qwen2.5:7b`)
 - **Deterministic safety & reliability floor:** JSON schema enforcement, 6-stage homoglyph/leetspeak harsh filter, simile & language-conformance gates, circuit breaker, and a closed `degraded_reason` union
 
 ## Moods
@@ -133,6 +134,20 @@ Register sensor-humor as a stdio server in your client's MCP config (`claude_des
 ```
 
 The server reads its configuration from this `env` block (or the shell that launches it) — it does **not** auto-load a `.env` file. See [`.env.example`](.env.example) for every supported variable. If you installed the package globally, use `"command": "sensor-humor"` with no `args`.
+
+#### Option D: Multi-Server Progressive Gateway (`@mcptoolshop/tool-compass` v2.6+)
+
+When combining `sensor-humor` with companion studio MCP servers (`voice-soundboard-mcp`, `storyboard-os`, `world-forge`, `ai-jam-sessions`, `ollama-intern-mcp`), use the built-in pure in-memory `sensor-humor compass` generator to collapse every backend behind Tool Compass progressive disclosure:
+
+```bash
+# 1. Emit gateway config (presets: creative-worlds [default], jam-studio, solo, full-studio)
+npx -y @mcptoolshop/sensor-humor compass --mode creative-worlds --embedder npu > compass_config.json
+
+# 2. Emit MCP client snippet (--client claude|antigravity|cursor|vscode, --runner npx|uvx|python|docker)
+npx -y @mcptoolshop/sensor-humor compass --client claude --config-path ./compass_config.json
+```
+
+Pass `--provider <ollama|neon|colab>` to preconfigure `SENSOR_HUMOR_PROVIDER` on the `humor` backend, or `--servers humor,voice,jam` for a custom subset. Programmatic builders (`buildHumorCompassConfig`, `buildHumorCompassClientConfig`) are also exported from `@mcptoolshop/sensor-humor` and `@mcptoolshop/sensor-humor/compass`.
 
 ## Quick Start
 

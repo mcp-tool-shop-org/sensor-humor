@@ -263,3 +263,20 @@ All tools share a single in-memory session per server instance:
 - **turn_counter** — incremented on every tool call
 
 The session is in-memory by default and resets when the server stops. Set `SENSOR_HUMOR_PERSIST=true` to persist it to `~/.sensor-humor/session.json` (24h expiry) so callbacks survive a restart.
+
+## CLI Subcommands & Tool Compass (`v2.6.0+`)
+
+Running `sensor-humor` with no arguments starts the 12-tool MCP stdio server. The binary also exposes pure in-memory CLI helpers before MCP startup:
+
+- `sensor-humor --version` (`-v`) — print package version (`1.7.0`) and exit `0`
+- `sensor-humor --help` (`-h`) — print top-level CLI usage and exit `0`
+- `sensor-humor compass [options]` — emit a Tool Compass (`v2.6.0+`) gateway JSON manifest (or MCP client snippet when `--client` is passed) to stdout:
+  - `--mode <creative-worlds|jam-studio|solo|full-studio>` — preset bundle (`creative-worlds` default: `humor,voice,storyboard,world,intern`; `jam-studio`: `humor,voice,jam`; `solo`: `humor`; `full-studio`: all 8 studio servers)
+  - `--servers <csv>` — explicit subset of `humor,voice,jam,storyboard,world,intern,knowledge,polyglot`
+  - `--provider <ollama|neon|colab>` — sets `backends.humor.env.SENSOR_HUMOR_PROVIDER`
+  - `--embedder <ollama|npu|openai-compatible|hash>` — embedding backend (`npu` targets `http://127.0.0.1:11491` with `bge-base-en-v1.5` and empty query/document prefixes)
+  - `--embed-url <url>` / `--embed-model <model>` / `--inline-schemas <0..10>` (default `2`)
+  - `--local` / `--local-server-path <path>` — point `humor` at local `dist/index.js`
+  - `--client <claude|antigravity|cursor|vscode>` / `--runner <npx|uvx|python|docker>` / `--config-path <path>` / `--server-name <name>`
+
+Programmatic builders `buildHumorCompassConfig` and `buildHumorCompassClientConfig` (aliased as `buildCompassConfig` / `buildCompassClientConfig`) are exported from both `@mcptoolshop/sensor-humor` and `@mcptoolshop/sensor-humor/compass`.

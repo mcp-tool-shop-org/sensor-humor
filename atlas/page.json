@@ -37,9 +37,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 2,
       "assigned": 0,
-      "changed": 18,
+      "changed": 10,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -48,35 +48,81 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "CI now also runs tests/voice-prosody-sidecar.test.ts.",
+        "sentence": "CI now also runs tests/compass.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "tests/voice-prosody-sidecar.test.ts"
+          "tests/compass.test.ts"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs tests/voice-prosody-sidecar.test.ts.",
+        "sentence": "Release now also runs tests/compass.test.ts.",
         "subjects": [
           ".github/workflows/release.yml",
-          "tests/voice-prosody-sidecar.test.ts"
+          "tests/compass.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "@mcptoolshop/sensor-humor now also runs src/compass.ts.",
+        "subjects": [
+          "package.json",
+          "src/compass.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "src/compass.ts is now read by tests/compass.test.ts.",
+        "subjects": [
+          "src/compass.ts",
+          "tests/compass.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "src/voice/sidecar-bridge.ts is now read by tests/version-alignment.test.ts.",
+        "subjects": [
+          "src/voice/sidecar-bridge.ts",
+          "tests/version-alignment.test.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/index.ts, `main` gained a step, `runCompassCliArgs`, before `getProvider`.",
+        "subjects": [
+          "src/index.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "4 files added and 18 changed content, across 4 parts.",
+        "sentence": "2 files added and 10 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b01ae43553303b0566dd655a40ac7865ed894009",
-      "generatedAt": "2026-12-11T13:42:47.120Z"
+      "commit": "a6cabaf0af86d1da9e378a33e296c030075f4898",
+      "generatedAt": "2026-12-12T23:23:47.260Z"
     },
     "unchanged": false
   },
   "changesTogether": [
     {
       "a": "src/tools/heckle.ts",
+      "b": "src/tools/roast.ts",
+      "either": 12,
+      "partLabels": [
+        "src",
+        "src"
+      ],
+      "parts": [
+        "src",
+        "src"
+      ],
+      "relation": "inside",
+      "shared": 10
+    },
+    {
+      "a": "src/tools/catchphrase.ts",
       "b": "src/tools/roast.ts",
       "either": 11,
       "partLabels": [
@@ -91,9 +137,9 @@
       "shared": 9
     },
     {
-      "a": "src/ollama.ts",
-      "b": "src/tools/catchphrase.ts",
-      "either": 10,
+      "a": "src/tools/comic_timing.ts",
+      "b": "src/tools/roast.ts",
+      "either": 13,
       "partLabels": [
         "src",
         "src"
@@ -103,25 +149,10 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 8
+      "shared": 10
     },
     {
       "a": "src/tools/catchphrase.ts",
-      "b": "src/tools/roast.ts",
-      "either": 10,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 8
-    },
-    {
-      "a": "src/ollama.ts",
       "b": "src/tools/comic_timing.ts",
       "either": 12,
       "partLabels": [
@@ -136,9 +167,9 @@
       "shared": 9
     },
     {
-      "a": "src/tools/comic_timing.ts",
-      "b": "src/tools/roast.ts",
-      "either": 12,
+      "a": "src/ollama.ts",
+      "b": "src/tools/catchphrase.ts",
+      "either": 11,
       "partLabels": [
         "src",
         "src"
@@ -148,18 +179,18 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 9
+      "shared": 8
     }
   ],
   "changesTogetherNote": [
-    "2 files changed together with their own tests, as expected.",
+    "1 file changed together with its own test, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 2,
-  "commit": "a6cabaf0af86d1da9e378a33e296c030075f4898",
+  "changesTogetherWithTests": 1,
+  "commit": "7a573b8482f49ccacd099049daf6a200475089f2",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (102 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor.",
+  "derived": "8 parts, mostly TypeScript (104 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
   "doors": [
     {
       "builds": [
@@ -205,12 +236,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 59
+          "files": 60
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 33
+          "files": 34
         }
       ],
       "runs": [
@@ -218,6 +249,7 @@
         "tests/capture.test.ts",
         "tests/character-director.test.ts",
         "tests/character-voice-schema.test.ts",
+        "tests/compass.test.ts",
         "tests/dataset-enrich.test.ts",
         "tests/dataset-eval-caricature.test.ts",
         "tests/dataset-eval-core.test.ts",
@@ -248,8 +280,8 @@
         "tests/version-alignment.test.ts",
         "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 33,
-      "runsMore": 30,
+      "runsCount": 34,
+      "runsMore": 31,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
         "publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false)"
@@ -281,12 +313,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 59
+          "files": 60
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 33
+          "files": 34
         }
       ],
       "runs": [
@@ -294,6 +326,7 @@
         "tests/capture.test.ts",
         "tests/character-director.test.ts",
         "tests/character-voice-schema.test.ts",
+        "tests/compass.test.ts",
         "tests/dataset-enrich.test.ts",
         "tests/dataset-eval-caricature.test.ts",
         "tests/dataset-eval-core.test.ts",
@@ -324,8 +357,8 @@
         "tests/version-alignment.test.ts",
         "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 33,
-      "runsMore": 30,
+      "runsCount": 34,
+      "runsMore": 31,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -405,14 +438,14 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 41
+          "files": 42
         }
       ],
       "runs": [
-        "src/index.ts"
+        "src/index.ts",
+        "src/compass.ts"
       ],
-      "runsCommand": "sensor-humor",
-      "runsCount": 1,
+      "runsCount": 2,
       "runsMore": 0,
       "sends": [],
       "stages": [],
@@ -432,7 +465,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 41
+          "files": 42
         }
       ],
       "runs": [
@@ -475,7 +508,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-12T23:23:47.260Z",
+  "generatedAt": "2026-12-13T21:34:06.871Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
@@ -504,6 +537,12 @@
   "startBeside": [
     {
       "files": [
+        "src/compass.ts"
+      ],
+      "from": "src/index.ts"
+    },
+    {
+      "files": [
         "src/providers/colab.ts"
       ],
       "from": "src/ollama.ts"
@@ -520,10 +559,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 33,
+  "testFiles": 34,
   "testedBy": {
     "scripts": 1,
-    "src": 31
+    "src": 32
   },
   "testedCodeParts": 2,
   "unnamedWrites": 2,

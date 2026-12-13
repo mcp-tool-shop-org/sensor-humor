@@ -91,3 +91,17 @@ voice_speak({ text: result.roast, mood: "roast" })
 ```
 
 The mood parameter maps to a Piper voice + prosody preset automatically.
+
+## Multi-server progressive gateway (Tool Compass v2.6+)
+
+When running `sensor-humor` alongside companion studio servers (`voice-soundboard-mcp`, `storyboard-os`, `world-forge`, `ai-jam-sessions`, `ollama-intern-mcp`), emit a Tool Compass (`@mcptoolshop/tool-compass` `v2.6.0+`) gateway manifest so your host LLM only loads schemas on demand:
+
+```bash
+# Presets: creative-worlds (default), jam-studio, solo, full-studio
+npx -y @mcptoolshop/sensor-humor compass --mode creative-worlds --embedder npu > compass_config.json
+
+# Generate client snippet for claude, antigravity, cursor, or vscode
+npx -y @mcptoolshop/sensor-humor compass --client claude --config-path ./compass_config.json
+```
+
+Use `--embedder npu` (`http://127.0.0.1:11491`, `bge-base-en-v1.5`) when running Intel AI Boost `npu-serve` so local GPU VRAM remains dedicated to `qwen2.5:7b`, and pass `--provider <ollama|neon|colab>` to forward `SENSOR_HUMOR_PROVIDER` into `backends.humor.env`.
