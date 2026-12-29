@@ -37,32 +37,50 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 3,
       "assigned": 0,
-      "changed": 1,
+      "changed": 6,
       "moved": 0,
-      "parts": 1,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "src/index.ts is now also read by tests/compass.test.ts.",
+        "kind": "door",
+        "sentence": "CI now also runs tests/ollama-judge.test.ts and tests/sidekick-react-safety.test.ts.",
         "subjects": [
-          "src/index.ts",
-          "tests/compass.test.ts"
+          ".github/workflows/ci.yml",
+          "tests/ollama-judge.test.ts",
+          "tests/sidekick-react-safety.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also runs tests/ollama-judge.test.ts and tests/sidekick-react-safety.test.ts.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "tests/ollama-judge.test.ts",
+          "tests/sidekick-react-safety.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "src/dataset/ is now read by tsconfig.build.json.",
+        "subjects": [
+          "src/dataset/",
+          "tsconfig.build.json"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file changed content, across 1 part.",
+        "sentence": "3 files added and 6 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7a573b8482f49ccacd099049daf6a200475089f2",
-      "generatedAt": "2026-12-13T21:34:06.871Z"
+      "commit": "733143cdb9bf06b9228adb57035e2e36a1ae86ee",
+      "generatedAt": "2026-12-13T21:38:39.553Z"
     },
     "unchanged": false
   },
@@ -149,9 +167,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "733143cdb9bf06b9228adb57035e2e36a1ae86ee",
+  "commit": "b25e05038d10e9669c2e5a460df86b4de3468175",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (104 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
+  "derived": "8 parts, mostly TypeScript (107 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
   "doors": [
     {
       "builds": [
@@ -197,12 +215,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 60
+          "files": 61
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 34
+          "files": 36
         }
       ],
       "runs": [
@@ -225,6 +243,7 @@
         "tests/index.test.ts",
         "tests/label-cli-smoke.test.ts",
         "tests/loader.test.ts",
+        "tests/ollama-judge.test.ts",
         "tests/ollama.test.ts",
         "tests/providers-colab.test.ts",
         "tests/providers-neon.test.ts",
@@ -234,6 +253,7 @@
         "tests/scorecard-rules.test.ts",
         "tests/scorecard-stats.test.ts",
         "tests/session.test.ts",
+        "tests/sidekick-react-safety.test.ts",
         "tests/techniques.test.ts",
         "tests/tool-annotations.test.ts",
         "tests/tools.test.ts",
@@ -241,8 +261,8 @@
         "tests/version-alignment.test.ts",
         "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 34,
-      "runsMore": 31,
+      "runsCount": 36,
+      "runsMore": 33,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
         "publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false)"
@@ -274,12 +294,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 60
+          "files": 61
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 34
+          "files": 36
         }
       ],
       "runs": [
@@ -302,6 +322,7 @@
         "tests/index.test.ts",
         "tests/label-cli-smoke.test.ts",
         "tests/loader.test.ts",
+        "tests/ollama-judge.test.ts",
         "tests/ollama.test.ts",
         "tests/providers-colab.test.ts",
         "tests/providers-neon.test.ts",
@@ -311,6 +332,7 @@
         "tests/scorecard-rules.test.ts",
         "tests/scorecard-stats.test.ts",
         "tests/session.test.ts",
+        "tests/sidekick-react-safety.test.ts",
         "tests/techniques.test.ts",
         "tests/tool-annotations.test.ts",
         "tests/tools.test.ts",
@@ -318,8 +340,8 @@
         "tests/version-alignment.test.ts",
         "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 34,
-      "runsMore": 31,
+      "runsCount": 36,
+      "runsMore": 33,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -469,7 +491,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-13T21:38:39.553Z",
+  "generatedAt": "2026-12-29T05:38:54.396Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
@@ -521,10 +543,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 34,
+  "testFiles": 36,
   "testedBy": {
     "scripts": 1,
-    "src": 32
+    "src": 34
   },
   "testedCodeParts": 2,
   "unnamedWrites": 2,
