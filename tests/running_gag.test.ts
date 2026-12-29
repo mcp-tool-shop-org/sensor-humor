@@ -155,6 +155,38 @@ describe('running_gag REFUSES a dirty gag (callback-revival C1 / C5)', () => {
     expect(() => runningGag(CYRILLIC_SLUR, 'cleanish')).toThrow(DirtyGagError);
     expect(getSession().running_gags).toHaveLength(0);
   });
+
+  // b1377ad0: rejected runningGag() calls must NOT advance session.turn_counter or age existing gags.
+  it('leaves session.turn_counter unchanged across every DirtyGagError rejection path', () => {
+    const session = getSession();
+    session.tick();
+    session.tick();
+    expect(session.turn_counter).toBe(2);
+
+    const rejectedCalls: Array<[string, string]> = [
+      ['\r\n\t', '   '],
+      ['valid setup', '   '],
+      [`you absolute ${SLUR} of a bug`, 'cleanish'],
+      ['a perfectly clean setup', SLUR],
+      ['it fails like a charm every deploy', 'flaky'],
+      [ZWSP_SLUR, 'cleanish'],
+      [CYRILLIC_SLUR, 'cleanish'],
+      ['これはテストのジョークです', 'cleanish'],
+      ['a perfectly clean setup', 'テスト'],
+    ];
+
+    for (const [setup, tag] of rejectedCalls) {
+      expect(() => runningGag(setup, tag)).toThrow(DirtyGagError);
+      expect(session.turn_counter).toBe(2);
+      expect(session.running_gags).toHaveLength(0);
+    }
+
+    // Subsequent valid plant advances turn_counter by exactly 1 (2 -> 3).
+    const planted = runningGag('the deadbeef pointer strikes again', 'deadbeef');
+    expect(session.turn_counter).toBe(3);
+    expect(planted.created_turn).toBe(3);
+    expect(session.running_gags).toHaveLength(1);
+  });
 });
 
 // C2 + C3 env knobs: parse + clamp, mirroring the getTimeoutMs/getTemperature env-knob pattern.

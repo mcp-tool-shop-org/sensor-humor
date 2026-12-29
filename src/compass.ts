@@ -44,6 +44,7 @@ export type HumorCompassProvider = (typeof HUMOR_COMPASS_PROVIDERS)[number];
 
 export const STUDIO_SERVER_IDS = [
   'humor',
+  'dramaturg',
   'voice',
   'jam',
   'storyboard',
@@ -114,9 +115,9 @@ export interface CompassGatewayConfig {
 }
 
 export interface BuildHumorCompassConfigOptions {
-  /** `creative-worlds` (default: humor + voice + storyboard + world + intern), `jam-studio` (humor + voice + jam), `solo` (humor only), or `full-studio` (all 8). */
+  /** `creative-worlds` (default: humor + dramaturg + voice + storyboard + world + intern), `jam-studio` (humor + voice + jam), `solo` (humor only), or `full-studio` (all 9). */
   readonly mode?: CompassMode;
-  /** Optional explicit server subset (`humor`, `voice`, `jam`, `storyboard`, `world`, `intern`, `knowledge`, `polyglot`). Overrides `mode` when provided. */
+  /** Optional explicit server subset (`humor`, `dramaturg`, `voice`, `jam`, `storyboard`, `world`, `intern`, `knowledge`, `polyglot`). Overrides `mode` when provided. */
   readonly servers?: readonly string[];
   /** Embedding backend (`ollama`, `npu` on `127.0.0.1:11491`, `openai-compatible`, or `hash`). Default: `ollama`. */
   readonly embedder?: CompassEmbedder;
@@ -189,6 +190,41 @@ function buildBackendCatalog(opts: {
       env: humorEnv,
       keywords: [...HUMOR_COMPASS_KEYWORDS],
     },
+    dramaturg: {
+      type: 'stdio',
+      command: 'npx',
+      args: ['-y', '@mcptoolshop/sensor-dramaturg'],
+      env: {},
+      default_timeout: 60.0,
+      category: 'creative',
+      description:
+        'Sensor Dramaturg (11 C3-safe tools across 12 vertical personas for RPG, Marketing, Cinematic, and Screenplay): multi-persona subgraph critique, Active BWS variant pitching with Taste Engine canon veto, C2 inspector punch-ups, motif tracking, Cross-Domain SQLite+RRF Nexus, and Voice Soundboard + OpenTimelineIO table reads.',
+      keywords: [
+        'dramaturg',
+        'dramaturgy',
+        'writers-room',
+        'critique',
+        'pitch',
+        'variants',
+        'bws',
+        'best-worst-scaling',
+        'punch-up',
+        'motif',
+        'canon',
+        'taste-engine',
+        'table-read',
+        'otio',
+        'pacing',
+        'nexus',
+        'rrf',
+        'storyboard',
+        'quest',
+        'screenplay',
+        'cinematic',
+        'marketing',
+        'persona',
+      ],
+    },
     voice: {
       type: 'stdio',
       command: 'npx',
@@ -238,7 +274,7 @@ function buildBackendCatalog(opts: {
       default_timeout: 30.0,
       category: 'creative',
       description:
-        'Storyboard OS (9 C3-safe tools across RPG, Marketing, Cinematic, and Screenplay verticals): inspect, validate, signals, structural diff, 12 Gold templates, C4 Handoff export, Post-C4 compilers, and contrastive patch proposals.',
+        'Storyboard OS (10 C3-safe tools + 4 guided prompts across RPG, Marketing, Cinematic, and Screenplay verticals): bounded subgraph inspection, validation, signals, structural diff, 12 Gold templates, C4 Handoff export, Post-C4 compilers, and contrastive patch proposals.',
       keywords: [
         'storyboard',
         'narrative',
@@ -248,6 +284,7 @@ function buildBackendCatalog(opts: {
         'marketing',
         'fountain',
         'fdx',
+        'otio',
         'handoff',
         'patch',
       ],
@@ -406,7 +443,7 @@ export function buildHumorCompassConfig(
   } else if (mode === 'jam-studio') {
     selectedIds = ['humor', 'voice', 'jam'];
   } else if (mode === 'creative-worlds') {
-    selectedIds = ['humor', 'voice', 'storyboard', 'world', 'intern'];
+    selectedIds = ['humor', 'dramaturg', 'voice', 'storyboard', 'world', 'intern'];
   } else {
     selectedIds = [...STUDIO_SERVER_IDS];
   }
