@@ -16,7 +16,7 @@
  * (model, resolved prompt version, sampling settings, retry count, validator verdict). That
  * provenance is the PIN_PER_STEP standard expressed as data — a captured row can be replayed.
  *
- * The row contract (CAPTURE_SCHEMA + CaptureRow) is defined once in dataset/schema.ts (zod + inferred
+ * The row contract (CAPTURE_SCHEMA + CaptureRow) is defined once in capture-schema.ts (zod + inferred
  * type); imported + re-exported here so existing importers of './capture.js' are unaffected and the
  * writer can never drift from the validator.
  */
@@ -26,10 +26,10 @@ import { dirname } from 'node:path';
 import { getInferenceSettings, getModel } from './ollama.js';
 import { getActivePromptKey } from './prompts/loader.js';
 import type { TraceEntry } from './types.js';
-import { CAPTURE_SCHEMA, type CaptureRow } from './dataset/schema.js';
+import { CAPTURE_SCHEMA, type CaptureRow } from './capture-schema.js';
 
 // Re-export the row contract so './capture.js' stays the stable import site for CAPTURE_SCHEMA /
-// CaptureRow even though the single source of truth now lives in dataset/schema.ts.
+// CaptureRow even though the single source of truth lives in capture-schema.ts.
 export { CAPTURE_SCHEMA };
 export type { CaptureRow };
 

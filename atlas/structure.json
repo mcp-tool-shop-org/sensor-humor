@@ -155,7 +155,7 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "59ca3f6a5be96b80fee73bebf2b778211208d17cd3fb82e2134608dff0729c76",
+          "hash": "89476817bc67eb50a8916d212cdf43a315a332fb22bf8a3eedfcaacb46eb58d6",
           "path": "codecov.yml"
         },
         {
@@ -211,7 +211,7 @@
           "path": "package.json"
         },
         {
-          "hash": "a6833efc4533fcc52b008b9a4e77a84668d0620bae0220ec518340916f3d8d18",
+          "hash": "796baf87237b25a852b6b546bbcc0864117361dd89f62673c8f9d34195e6342c",
           "path": "tsconfig.build.json"
         },
         {
@@ -223,7 +223,7 @@
           "path": "verify.sh"
         },
         {
-          "hash": "c41119831b18896926db3c77bfe3af36d5cedbfdf16cfd08ea59690ea106cfaa",
+          "hash": "669c3c61edc33c27eab0be8c6a53eea9b45aa5e76e5814c92552bd5e84d5b22f",
           "importNames": [
             {
               "form": "import",
@@ -327,7 +327,7 @@
         {
           "entry": "parsePackJson",
           "entryRule": 1,
-          "hash": "7ac51492bc83b4a58e8b420e916a4107722484b755d2e32afae482091b1d4d00",
+          "hash": "ea13ae5179d54e3479617e6342df2f587f810f92a0f77fc2eece13718014694d",
           "path": "scripts/check-pack.mjs",
           "sequences": []
         },
@@ -906,6 +906,36 @@
       "files": [
         {
           "exports": [
+            "validMatchesDegraded"
+          ],
+          "hash": "4716e7168098c521ff2f3f4d7dbb8458d9299fbd86f32950c4f7114177b6804b",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 13,
+              "names": [
+                {
+                  "name": "z"
+                }
+              ],
+              "purl": "pkg:npm/zod",
+              "specifier": "zod",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/zod"
+            }
+          ],
+          "path": "src/capture-schema.ts"
+        },
+        {
+          "exports": [
             "buildCaptureRow",
             "captureEnabled",
             "captureRow",
@@ -920,15 +950,15 @@
               "line": 160
             }
           ],
-          "hash": "496f3c9bfcfb9d0ad25b1753113b8b427844de7a1d1a7cc808b35119431542c0",
+          "hash": "75de469e89dc9fd6cbacf7b3e77c28b734329530e44c02288b471030758cd101",
           "importOrder": [
             "src/ollama.ts",
             "src/prompts/loader.ts",
             "src/types.ts",
-            "src/dataset/schema.ts"
+            "src/capture-schema.ts"
           ],
           "importsFiles": [
-            "src/dataset/schema.ts",
+            "src/capture-schema.ts",
             "src/ollama.ts",
             "src/prompts/loader.ts",
             "src/types.ts"
@@ -1566,34 +1596,15 @@
           "path": "src/dataset/provenance.ts"
         },
         {
-          "exports": [
-            "validMatchesDegraded"
-          ],
-          "hash": "02b58b85ad7599d18b50f11e527bd26f7c9260ffd616e814d58d69081dd76df7",
-          "importNames": [
-            {
-              "form": "import",
-              "line": 12,
-              "names": [
-                {
-                  "name": "z"
-                }
-              ],
-              "purl": "pkg:npm/zod",
-              "specifier": "zod",
-              "typeOnly": false
-            }
-          ],
+          "hash": "975cec813e4a667ebb136e9403a58abe2c01266cff56ba82f14b892a769331c1",
           "importsFiles": [
-            "src/types.ts"
+            "src/capture-schema.ts"
           ],
-          "packages": [
-            {
-              "manifest": "package.json",
-              "purl": "pkg:npm/zod"
-            }
+          "path": "src/dataset/schema.ts",
+          "reexportsAll": [
+            "src/capture-schema.ts"
           ],
-          "path": "src/dataset/schema.ts"
+          "reexportsOnly": true
         },
         {
           "exports": [
@@ -3362,7 +3373,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 32,
+      "testedBy": 34,
       "unresolvedSites": 0
     },
     {
@@ -4327,6 +4338,50 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "034b77137e30a0e9439b76b96dbad91200059c04e7914b1181fe10465e3b7808",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "vi"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterEach"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/dataset/eval/judge.ts",
+            "src/dataset/eval/ollama-judge.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/ollama-judge.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "489521b78ddf2212c7eda797247ac30de7e38a9581353fc750f8014151d846f6",
           "importNames": [
             {
@@ -4774,6 +4829,70 @@
           ],
           "hash": "e981d9af0fd6131f1887fc12512028955f42293e8f3f235aa2220b2fcb385531",
           "path": "tests/setup.ts"
+        },
+        {
+          "hash": "d292835334785d5fab84be9e937086bc025195d7efa9700c0bb702e4f43bbb64",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "vi"
+                },
+                {
+                  "name": "beforeAll"
+                },
+                {
+                  "name": "afterAll"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterEach"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/validators.ts",
+            "src/character/director.ts",
+            "tests/setup.ts",
+            "src/ollama.ts",
+            "src/session.ts",
+            "src/tools/mood.ts",
+            "src/tools/sidekick_react.ts"
+          ],
+          "importsFiles": [
+            "src/character/director.ts",
+            "src/ollama.ts",
+            "src/session.ts",
+            "src/tools/mood.ts",
+            "src/tools/sidekick_react.ts",
+            "src/validators.ts",
+            "tests/setup.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/sidekick-react-safety.test.ts",
+          "testFramework": "vitest"
         },
         {
           "hash": "0c627f6b4d01c646f262fda5c8e961655e5be578255ca5da31b936396e25ec15",
@@ -5371,12 +5490,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 60
+          "files": 61
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 34
+          "files": 36
         }
       ],
       "readers": [],
@@ -5524,6 +5643,13 @@
         {
           "job": "build-and-test",
           "matched": true,
+          "path": "tests/ollama-judge.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
           "path": "tests/ollama.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
@@ -5587,6 +5713,13 @@
         {
           "job": "build-and-test",
           "matched": true,
+          "path": "tests/sidekick-react-safety.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
           "path": "tests/techniques.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
@@ -5627,7 +5760,7 @@
           "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 35,
+      "runsCount": 37,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5644,7 +5777,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 33,
+          "files": 35,
           "job": "build-and-test",
           "junit": true,
           "runner": "vitest",
@@ -6197,12 +6330,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 60
+          "files": 61
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 34
+          "files": 36
         }
       ],
       "readers": [],
@@ -6426,6 +6559,13 @@
         {
           "job": "verify",
           "matched": true,
+          "path": "tests/ollama-judge.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "tests/ollama.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
@@ -6483,6 +6623,13 @@
           "job": "verify",
           "matched": true,
           "path": "tests/session.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "tests/sidekick-react-safety.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
         },
@@ -6553,7 +6700,7 @@
           }
         }
       ],
-      "runsCount": 40,
+      "runsCount": 42,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -6575,7 +6722,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 33,
+          "files": 35,
           "job": "verify",
           "runner": "vitest",
           "step": "Test",
@@ -6780,8 +6927,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "733143cdb9bf06b9228adb57035e2e36a1ae86ee",
-    "tracked": 177
+    "commit": "b25e05038d10e9669c2e5a460df86b4de3468175",
+    "tracked": 180
   },
   "landings": [
     {
@@ -6890,6 +7037,17 @@
         }
       ],
       "target": "src/compass.ts",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tsconfig.build.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "src/dataset",
       "writers": []
     },
     {
@@ -7211,6 +7369,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 34,
+  "testFiles": 36,
   "unassigned": []
 }
