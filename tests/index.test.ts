@@ -25,17 +25,19 @@ describe('index module', () => {
 
   it('roast and heckle register an optional technique overlay', () => {
     const src = readFileSync('src/index.ts', 'utf-8');
-    expect(src).toMatch(/server\.tool\(\s*'roast'/);
-    expect(src).toMatch(/server\.tool\(\s*'heckle'/);
+    expect(src).toMatch(/server\.registerTool\(\s*'roast'/);
+    expect(src).toMatch(/server\.registerTool\(\s*'heckle'/);
     // Both handlers pass technique through; invalid combos are a validation error.
     expect(src).toContain('InvalidTechniqueError');
     expect(src).toContain('roast(target, context ?? \'code\', technique ?? \'auto\')');
     expect(src).toContain('heckle(target, technique ?? \'auto\')');
   });
 
-  it('registers all 12 tools (including sidekick_react)', () => {
+  it('registers all 12 tools via server.registerTool() with zero deprecated server.tool() calls', () => {
     const src = readFileSync('src/index.ts', 'utf-8');
-    const toolRegistrations = src.match(/server\.tool\(/g);
+    const deprecatedRegistrations = src.match(/server\.tool\(/g);
+    expect(deprecatedRegistrations).toBeNull();
+    const toolRegistrations = src.match(/server\.registerTool\(/g);
     expect(toolRegistrations).not.toBeNull();
     // 10 original + debug_chain + sidekick_react.
     expect(toolRegistrations!.length).toBe(12);
@@ -59,10 +61,13 @@ describe('index module', () => {
     expect(src).toContain('checkOllamaHealth');
   });
 
-  it('registers shutdown signal handlers', () => {
+  it('registers shutdown signal and stdio EOF lifecycle handlers', () => {
     const src = readFileSync('src/index.ts', 'utf-8');
-    expect(src).toContain("process.on('SIGINT'");
-    expect(src).toContain("process.on('SIGTERM'");
+    expect(src).toContain("proc.on('SIGINT'");
+    expect(src).toContain("proc.on('SIGTERM'");
+    expect(src).toContain("stdin.on('end'");
+    expect(src).toContain("stdin.on('close'");
+    expect(src).toContain('transport.onclose = handleTransportClose');
   });
 
   // b-server-004: the startup health check hid the AUTH case behind the generic "not reachable"
@@ -89,32 +94,18 @@ describe('index module', () => {
     // Structured Error Shape. Force each underlying call to throw and assert each handler
     // returns { isError, content:[ JSON {code,message,hint,retryable} ] } via toolError().
 
-    // Capture every handler registered by index.ts without standing up real stdio.
+    // Capture every handler registered by createServer() without standing up real stdio.
     const handlers = new Map<string, (...args: unknown[]) => unknown>();
 
     vi.resetModules();
 
-    vi.doMock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-      // Regular `function` (not arrow) so the mock is constructable: index.ts's main() calls
-      // `new StdioServerTransport()`, and under vitest 4 an arrow mock implementation has no
-      // [[Construct]] slot — a throw here would reject main() and surface as process.exit(1).
-      StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
-        return {};
-      }),
-    }));
-
     const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
     const toolSpy = vi
-      .spyOn(McpServer.prototype, 'tool')
-      .mockImplementation(function (this: unknown, name: string, ...rest: unknown[]) {
-        // The handler is always the last argument across every tool() overload.
-        handlers.set(name, rest[rest.length - 1] as (...args: unknown[]) => unknown);
+      .spyOn(McpServer.prototype, 'registerTool')
+      .mockImplementation(function (this: unknown, name: string, _config: unknown, cb: unknown) {
+        handlers.set(name, cb as (...args: unknown[]) => unknown);
         return {} as never;
       });
-    // Don't actually connect a transport (would hang the test process).
-    const connectSpy = vi
-      .spyOn(McpServer.prototype, 'connect')
-      .mockResolvedValue(undefined as never);
 
     // Force the dependencies each handler calls to throw, exercising the new catch arms.
     vi.doMock('../src/session.js', () => ({
@@ -138,7 +129,8 @@ describe('index module', () => {
       },
     }));
 
-    await import('../src/index.js');
+    const { createServer } = await import('../src/index.js');
+    createServer();
 
     const checkStructuredError = async (name: string) => {
       const handler = handlers.get(name);
@@ -164,11 +156,9 @@ describe('index module', () => {
     await checkStructuredError('session_reset');
 
     toolSpy.mockRestore();
-    connectSpy.mockRestore();
     vi.doUnmock('../src/session.js');
     vi.doUnmock('../src/tools/mood.js');
     vi.doUnmock('../src/tools/catchphrase.js');
-    vi.doUnmock('@modelcontextprotocol/sdk/server/stdio.js');
     vi.resetModules();
   });
 
@@ -179,15 +169,6 @@ describe('index module', () => {
   it('debug_status output includes gag contents, eviction counters, and generation rate stats', async () => {
     const handlers = new Map<string, (...args: unknown[]) => unknown>();
     vi.resetModules();
-
-    vi.doMock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-      // Regular `function` (not arrow) so the mock is constructable: index.ts's main() calls
-      // `new StdioServerTransport()`, and under vitest 4 an arrow mock implementation has no
-      // [[Construct]] slot — a throw here would reject main() and surface as process.exit(1).
-      StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
-        return {};
-      }),
-    }));
 
     // A real session seeded with a gag so recentGags() has content to surface.
     // Push in memory (not addGag) so a missed isolate cannot save() to session.json.
@@ -217,16 +198,14 @@ describe('index module', () => {
 
     const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
     const toolSpy = vi
-      .spyOn(McpServer.prototype, 'tool')
-      .mockImplementation(function (this: unknown, name: string, ...rest: unknown[]) {
-        handlers.set(name, rest[rest.length - 1] as (...args: unknown[]) => unknown);
+      .spyOn(McpServer.prototype, 'registerTool')
+      .mockImplementation(function (this: unknown, name: string, _config: unknown, cb: unknown) {
+        handlers.set(name, cb as (...args: unknown[]) => unknown);
         return {} as never;
       });
-    const connectSpy = vi
-      .spyOn(McpServer.prototype, 'connect')
-      .mockResolvedValue(undefined as never);
 
-    await import('../src/index.js');
+    const { createServer } = await import('../src/index.js');
+    createServer();
 
     const handler = handlers.get('debug_status');
     expect(handler).toBeDefined();
@@ -252,10 +231,8 @@ describe('index module', () => {
     expect(body.allowed_techniques[0]).toBe('auto');
 
     toolSpy.mockRestore();
-    connectSpy.mockRestore();
     vi.doUnmock('../src/session.js');
     vi.doUnmock('../src/ollama.js');
-    vi.doUnmock('@modelcontextprotocol/sdk/server/stdio.js');
     vi.resetModules();
   });
 
@@ -266,15 +243,6 @@ describe('index module', () => {
   it('debug_chain returns the trace ring newest-first as JSON and honors limit', async () => {
     const handlers = new Map<string, (...args: unknown[]) => unknown>();
     vi.resetModules();
-
-    vi.doMock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-      // Regular `function` (not arrow) so the mock is constructable: index.ts's main() calls
-      // `new StdioServerTransport()`, and under vitest 4 an arrow mock implementation has no
-      // [[Construct]] slot — a throw here would reject main() and surface as process.exit(1).
-      StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
-        return {};
-      }),
-    }));
 
     // A real session seeded with three trace entries so getTraces() has content to surface.
     const { Session } = await import('../src/session.js');
@@ -299,16 +267,14 @@ describe('index module', () => {
 
     const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
     const toolSpy = vi
-      .spyOn(McpServer.prototype, 'tool')
-      .mockImplementation(function (this: unknown, name: string, ...rest: unknown[]) {
-        handlers.set(name, rest[rest.length - 1] as (...args: unknown[]) => unknown);
+      .spyOn(McpServer.prototype, 'registerTool')
+      .mockImplementation(function (this: unknown, name: string, _config: unknown, cb: unknown) {
+        handlers.set(name, cb as (...args: unknown[]) => unknown);
         return {} as never;
       });
-    const connectSpy = vi
-      .spyOn(McpServer.prototype, 'connect')
-      .mockResolvedValue(undefined as never);
 
-    await import('../src/index.js');
+    const { createServer } = await import('../src/index.js');
+    createServer();
 
     const handler = handlers.get('debug_chain');
     expect(handler).toBeDefined();
@@ -336,9 +302,7 @@ describe('index module', () => {
     expect(oneTrace[0].turn).toBe(3);
 
     toolSpy.mockRestore();
-    connectSpy.mockRestore();
     vi.doUnmock('../src/session.js');
-    vi.doUnmock('@modelcontextprotocol/sdk/server/stdio.js');
     vi.resetModules();
   });
 });

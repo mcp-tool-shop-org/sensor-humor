@@ -47,7 +47,6 @@ export class DirtyGagError extends Error {
  */
 export function runningGag(setup: string, tag: string): RunningGagResult {
   const session = getSession();
-  session.tick();
 
   // Sanitize first (strip newlines/control/zero-width/confusables, cap length) so a planted gag
   // can never carry a prompt-injection payload or obfuscated token into later prompts on replay.
@@ -80,6 +79,7 @@ export function runningGag(setup: string, tag: string): RunningGagResult {
     );
   }
 
+  session.tick();
   session.addGag(cleanSetup, cleanTag);
   // created_turn was just stamped by addGag on the fresh gag (or, on a tag collision, the existing
   // gag's original plant turn is preserved — either way this is the gag's setup turn).

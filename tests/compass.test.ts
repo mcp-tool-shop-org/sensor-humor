@@ -1,28 +1,9 @@
-import { describe, expect, it, vi, beforeAll, afterAll } from 'vitest';
+import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolatePersistEnv, restorePersistEnv, snapshotPersistEnv } from './setup.js';
-
-vi.mock('@modelcontextprotocol/sdk/server/stdio.js', async () => {
-  const { InMemoryTransport: MemTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
-  return {
-    StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
-      const [serverEnd] = MemTransport.createLinkedPair();
-      return serverEnd;
-    }),
-  };
-});
-
-vi.mock('../src/ollama.js', async () => {
-  const actual = await vi.importActual<typeof import('../src/ollama.js')>('../src/ollama.js');
-  return {
-    ...actual,
-    probeOllama: async () => ({ reachable: true, model_available: true, model: 'qwen2.5:7b' }),
-  };
-});
-
 import {
   buildCompassClientConfig,
   buildCompassConfig,
@@ -74,6 +55,7 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
     expect(HUMOR_COMPASS_PROVIDERS).toEqual(['ollama', 'neon', 'colab']);
     expect(STUDIO_SERVER_IDS).toEqual([
       'humor',
+      'dramaturg',
       'voice',
       'jam',
       'storyboard',
@@ -124,6 +106,7 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
     expect(creativeDefault.auto_sync).toBe(true);
     expect(Object.keys(creativeDefault.backends)).toEqual([
       'humor',
+      'dramaturg',
       'voice',
       'storyboard',
       'world',
@@ -132,8 +115,14 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
     expect(creativeDefault.backends.humor.args).toEqual(['-y', '@mcptoolshop/sensor-humor']);
     expect(creativeDefault.backends.humor.env).toEqual({});
     expect(creativeDefault.backends.humor.keywords).toEqual([...HUMOR_COMPASS_KEYWORDS]);
+    expect(creativeDefault.backends.dramaturg.args).toEqual(['-y', '@mcptoolshop/sensor-dramaturg']);
+    expect(creativeDefault.backends.dramaturg.default_timeout).toBe(60.0);
+    expect(creativeDefault.backends.dramaturg.category).toBe('creative');
+    expect(creativeDefault.backends.dramaturg.description).toContain('11 C3-safe tools');
+    expect(creativeDefault.backends.dramaturg.keywords).toContain('dramaturg');
     expect(creativeDefault.backends.voice.args).toEqual(['-y', '@mcptoolshop/voice-soundboard-mcp']);
     expect(creativeDefault.backends.storyboard.args).toEqual(['-y', '@storyboard-os/mcp']);
+    expect(creativeDefault.backends.storyboard.description).toContain('10 C3-safe tools');
     expect(creativeDefault.backends.world.args).toEqual(['-y', '@world-forge/mcp']);
     expect(creativeDefault.backends.intern.args).toEqual(['-y', 'ollama-intern-mcp']);
 
@@ -166,10 +155,13 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
     expect(defaultLocal.backends.humor.command).toBe('node');
     expect(defaultLocal.backends.humor.args[0]).toMatch(/dist[\\/]index\.js$/);
 
-    // full-studio preset verifies all 8 exact verified backend commands & args
+    // full-studio preset verifies all 9 exact verified backend commands & args
     const full = buildHumorCompassConfig({ mode: 'full-studio', provider: 'ollama' });
     expect(Object.keys(full.backends)).toEqual([...STUDIO_SERVER_IDS]);
     expect(full.backends.humor.env).toEqual({ SENSOR_HUMOR_PROVIDER: 'ollama' });
+    expect(full.backends.dramaturg.args).toEqual(['-y', '@mcptoolshop/sensor-dramaturg']);
+    expect(full.backends.dramaturg.default_timeout).toBe(60.0);
+    expect(full.backends.storyboard.description).toContain('10 C3-safe tools');
     expect(full.backends.knowledge.args).toEqual([
       '-y',
       '-p',
@@ -368,6 +360,11 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
       exitCode: 0,
       stdout: SERVER_VERSION,
     });
+    expect(runCliSubcommand(['-V'])).toEqual({
+      handled: true,
+      exitCode: 0,
+      stdout: SERVER_VERSION,
+    });
     expect(runCliSubcommand(['--help'])).toEqual({
       handled: true,
       exitCode: 0,
@@ -404,6 +401,7 @@ describe('sensor-humor Tool Compass (v2.6+) integration', () => {
     expect(binConfig.ollama_url).toBe('http://127.0.0.1:11491');
     expect(Object.keys(binConfig.backends)).toEqual([
       'humor',
+      'dramaturg',
       'voice',
       'storyboard',
       'world',

@@ -1,32 +1,9 @@
-import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { isolatePersistEnv, restorePersistEnv, snapshotPersistEnv } from './setup.js';
-
-// createServer() builds a fresh server; importing index.ts also auto-runs main() (the CLI entry
-// path). Neutralise main()'s side effects so the import is inert in-process:
-//   - stdio transport → a real (dangling) InMemoryTransport, so main()'s server.connect() resolves
-//     cleanly instead of touching the process's real stdio;
-//   - probeOllama → a stub, so the fire-and-forget health check never touches the network.
-// These mocks are file-scoped and do not affect the fresh createServer() instance's own transport,
-// which the test wires to a real in-memory client below.
-vi.mock('@modelcontextprotocol/sdk/server/stdio.js', async () => {
-  const { InMemoryTransport: MemTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
-  return {
-    StdioServerTransport: vi.fn().mockImplementation(function (this: unknown) {
-      const [serverEnd] = MemTransport.createLinkedPair();
-      return serverEnd;
-    }),
-  };
-});
-vi.mock('../src/ollama.js', async () => {
-  const actual = await vi.importActual<typeof import('../src/ollama.js')>('../src/ollama.js');
-  return {
-    ...actual,
-    probeOllama: async () => ({ reachable: true, model_available: true, model: 'qwen2.5:7b' }),
-  };
-});
-
+// Importing index.ts is side-effect-free (main() is guarded by isDirectExecution()), so no
+// stdio transport or Ollama probe mocks are needed to import createServer().
 import { createServer } from '../src/index.js';
 
 const ORIG_PERSIST_ENV = snapshotPersistEnv();

@@ -19,6 +19,9 @@ import { catchphraseGenerate, catchphraseCallback } from './tools/catchphrase.js
 import { runningGag } from './tools/running_gag.js';
 import { getSession, resetSession, persistEnabled, sessionFilePath, getGagMinDistance, getGagMaxFires, fullTraceEnabled } from './session.js';
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { baseSystemPrefix } from './prompts/base.js';
 import { getMoodVoiceNotes, getMoodSystemPrompt, getPromptVersion, getActivePromptKey } from './prompts/loader.js';
 import {
@@ -159,37 +162,40 @@ export function createServer(): McpServer {
   });
 
   // --- mood_set ---
-  server.tool(
+  server.registerTool(
     'mood_set',
-    'Set the comedic character persona for this session, plus optional showrunner stage direction, autonomy tier, and voice prosody sliders.',
     {
-      style: z.enum(MOOD_STYLES).describe(
-        'The mood/character to set. Options: dry (deadpan), roast (affectionate burns), chaotic (normal-to-absurd), cheeky (playful teasing), cynic (bitter realism), zoomer (self-aware Gen-Z snark)',
-      ),
-      direction: z
-        .string()
-        .max(240)
-        .optional()
-        .describe(
-          'Optional showrunner stage direction steering the character across turns (e.g. "personally offended by YAML configs"; pass "" to clear).',
+      description:
+        'Set the comedic character persona for this session, plus optional showrunner stage direction, autonomy tier, and voice prosody sliders.',
+      inputSchema: {
+        style: z.enum(MOOD_STYLES).describe(
+          'The mood/character to set. Options: dry (deadpan), roast (affectionate burns), chaotic (normal-to-absurd), cheeky (playful teasing), cynic (bitter realism), zoomer (self-aware Gen-Z snark)',
         ),
-      autonomy: z
-        .enum(AUTONOMY_MODES)
-        .optional()
-        .describe(
-          'Optional character autonomy tier: auto (scales with backend/model — autonomous on Gemini 4 Neon & >=14B Colab, guided on 7B), skeleton, guided, or autonomous.',
-        ),
-      voice_overrides: VoiceOverridesSchema,
-    },
-    {
-      // Mutates session state: Session.setMood writes this.mood and calls save() (disk write when
-      // SENSOR_HUMOR_PERSIST=true) — not read-only. Overwrites fields (additive update,
-      // not a destructive delete). Re-setting the same mood/options yields the same state (idempotent).
-      // Touches only local session state — no network/LLM — so the interaction world is closed.
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+        direction: z
+          .string()
+          .max(240)
+          .optional()
+          .describe(
+            'Optional showrunner stage direction steering the character across turns (e.g. "personally offended by YAML configs"; pass "" to clear).',
+          ),
+        autonomy: z
+          .enum(AUTONOMY_MODES)
+          .optional()
+          .describe(
+            'Optional character autonomy tier: auto (scales with backend/model — autonomous on Gemini 4 Neon & >=14B Colab, guided on 7B), skeleton, guided, or autonomous.',
+          ),
+        voice_overrides: VoiceOverridesSchema,
+      },
+      annotations: {
+        // Mutates session state: Session.setMood writes this.mood and calls save() (disk write when
+        // SENSOR_HUMOR_PERSIST=true) — not read-only. Overwrites fields (additive update,
+        // not a destructive delete). Re-setting the same mood/options yields the same state (idempotent).
+        // Touches only local session state — no network/LLM — so the interaction world is closed.
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ style, direction, autonomy, voice_overrides }) => {
       try {
@@ -207,18 +213,20 @@ export function createServer(): McpServer {
   );
 
   // --- mood_get ---
-  server.tool(
+  server.registerTool(
     'mood_get',
-    'Get the current comedic mood and session stats.',
-    {},
     {
-      // Pure read: moodGet only reads session fields (mood, gag count, allowed techniques). No
-      // tick/pushBit/save, no subprocess, no network. Read-only ⇒ non-destructive, idempotent,
-      // and closed-world (local session only).
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+      description: 'Get the current comedic mood and session stats.',
+      inputSchema: {},
+      annotations: {
+        // Pure read: moodGet only reads session fields (mood, gag count, allowed techniques). No
+        // tick/pushBit/save, no subprocess, no network. Read-only ⇒ non-destructive, idempotent,
+        // and closed-world (local session only).
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async () => {
       try {
@@ -233,29 +241,32 @@ export function createServer(): McpServer {
   );
 
   // --- comic_timing ---
-  server.tool(
+  server.registerTool(
     'comic_timing',
-    'Rewrite dry text with comedic delivery. The money tool — takes boring text and makes it funny using the current mood voice. Supports specific comedy techniques or auto-selection.',
     {
-      text: z.string().describe('The dry text to rewrite with comedic delivery'),
-      technique: z
-        .enum(COMIC_TECHNIQUES)
-        .optional()
-        .describe(
-          'Comedy technique to use. rule-of-three, misdirection, escalation, callback (references earlier session bits), understatement, or auto (let the sidekick choose)',
-        ),
-      voice_overrides: VoiceOverridesSchema,
-      auto_speak: AutoSpeakSchema,
-    },
-    {
-      // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, and an
-      // opt-in capture-row append) — not read-only. Additive (appends bits/gags), not destructive.
-      // Non-idempotent: each call advances the turn counter and the LLM output varies. Calls the
-      // external Ollama/LLM backend, so the interaction world is open.
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: true,
+      description:
+        'Rewrite dry text with comedic delivery. The money tool — takes boring text and makes it funny using the current mood voice. Supports specific comedy techniques or auto-selection.',
+      inputSchema: {
+        text: z.string().describe('The dry text to rewrite with comedic delivery'),
+        technique: z
+          .enum(COMIC_TECHNIQUES)
+          .optional()
+          .describe(
+            'Comedy technique to use. rule-of-three, misdirection, escalation, callback (references earlier session bits), understatement, or auto (let the sidekick choose)',
+          ),
+        voice_overrides: VoiceOverridesSchema,
+        auto_speak: AutoSpeakSchema,
+      },
+      annotations: {
+        // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, and an
+        // opt-in capture-row append) — not read-only. Additive (appends bits/gags), not destructive.
+        // Non-idempotent: each call advances the turn counter and the LLM output varies. Calls the
+        // external Ollama/LLM backend, so the interaction world is open.
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     async ({ text, technique, voice_overrides, auto_speak }) => {
       try {
@@ -274,32 +285,35 @@ export function createServer(): McpServer {
   );
 
   // --- roast ---
-  server.tool(
+  server.registerTool(
     'roast',
-    'Deliver an affectionate burn on code, errors, ideas, or situations. Returns a severity rating 1-5. Uses verdict/diagnosis label pattern. Optional technique overlay must be valid for the current mood.',
     {
-      target: z.string().describe('The code, error, idea, or situation to roast'),
-      context: z
-        .enum(ROAST_CONTEXTS)
-        .optional()
-        .describe('What kind of thing is being roasted: code, error, idea, or situation'),
-      technique: z
-        .enum(COMIC_TECHNIQUES)
-        .optional()
-        .describe(
-          'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
-        ),
-      voice_overrides: VoiceOverridesSchema,
-      auto_speak: AutoSpeakSchema,
-    },
-    {
-      // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
-      // append) — not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter
-      // and the LLM output varies per call. Calls the external Ollama/LLM backend ⇒ open world.
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: true,
+      description:
+        'Deliver an affectionate burn on code, errors, ideas, or situations. Returns a severity rating 1-5. Uses verdict/diagnosis label pattern. Optional technique overlay must be valid for the current mood.',
+      inputSchema: {
+        target: z.string().describe('The code, error, idea, or situation to roast'),
+        context: z
+          .enum(ROAST_CONTEXTS)
+          .optional()
+          .describe('What kind of thing is being roasted: code, error, idea, or situation'),
+        technique: z
+          .enum(COMIC_TECHNIQUES)
+          .optional()
+          .describe(
+            'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
+          ),
+        voice_overrides: VoiceOverridesSchema,
+        auto_speak: AutoSpeakSchema,
+      },
+      annotations: {
+        // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
+        // append) — not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter
+        // and the LLM output varies per call. Calls the external Ollama/LLM backend ⇒ open world.
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     async ({ target, context, technique, voice_overrides, auto_speak }) => {
       try {
@@ -318,28 +332,31 @@ export function createServer(): McpServer {
   );
 
   // --- heckle ---
-  server.tool(
+  server.registerTool(
     'heckle',
-    'Quick, punchy reaction to bad code or bad ideas. Short jab — one line. Optional technique overlay must be valid for the current mood.',
     {
-      target: z.string().describe('The thing to heckle'),
-      technique: z
-        .enum(COMIC_TECHNIQUES)
-        .optional()
-        .describe(
-          'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
-        ),
-      voice_overrides: VoiceOverridesSchema,
-      auto_speak: AutoSpeakSchema,
-    },
-    {
-      // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
-      // append) — not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter
-      // and the LLM output varies per call. Calls the external Ollama/LLM backend ⇒ open world.
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: true,
+      description:
+        'Quick, punchy reaction to bad code or bad ideas. Short jab — one line. Optional technique overlay must be valid for the current mood.',
+      inputSchema: {
+        target: z.string().describe('The thing to heckle'),
+        technique: z
+          .enum(COMIC_TECHNIQUES)
+          .optional()
+          .describe(
+            'Optional comedy-technique overlay (rule-of-three, misdirection, escalation, callback, understatement, auto). Invalid mood×technique combos are refused.',
+          ),
+        voice_overrides: VoiceOverridesSchema,
+        auto_speak: AutoSpeakSchema,
+      },
+      annotations: {
+        // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
+        // append) — not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter
+        // and the LLM output varies per call. Calls the external Ollama/LLM backend ⇒ open world.
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     async ({ target, technique, voice_overrides, auto_speak }) => {
       try {
@@ -358,22 +375,25 @@ export function createServer(): McpServer {
   );
 
   // --- catchphrase_generate ---
-  server.tool(
+  server.registerTool(
     'catchphrase_generate',
-    'Generate a short, reusable catchphrase or recurring bit for this session. Stored for callbacks.',
     {
-      context: z.string().optional().describe('Optional context to inspire the catchphrase'),
-      auto_speak: AutoSpeakSchema,
-    },
-    {
-      // Mutates session state (tick, useCatchphrase, pushBit, persisted save, capture-row append) —
-      // not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter and stores
-      // a new phrase each call. May call the external Ollama/LLM backend (fresh generations) ⇒
-      // open world.
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: true,
+      description:
+        'Generate a short, reusable catchphrase or recurring bit for this session. Stored for callbacks.',
+      inputSchema: {
+        context: z.string().optional().describe('Optional context to inspire the catchphrase'),
+        auto_speak: AutoSpeakSchema,
+      },
+      annotations: {
+        // Mutates session state (tick, useCatchphrase, pushBit, persisted save, capture-row append) —
+        // not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter and stores
+        // a new phrase each call. May call the external Ollama/LLM backend (fresh generations) ⇒
+        // open world.
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     async ({ context, auto_speak }) => {
       try {
@@ -392,19 +412,22 @@ export function createServer(): McpServer {
   );
 
   // --- catchphrase_callback ---
-  server.tool(
+  server.registerTool(
     'catchphrase_callback',
-    'Recall the most-used catchphrase from this session. Returns null if no catchphrases exist yet.',
-    {},
     {
-      // NOT read-only despite the "recall" name: catchphraseCallback mutates the session — it bumps
-      // the returned phrase's use count (useCatchphrase), pushes a bit, ticks the turn counter, and
-      // persists (save()). Additive, not destructive. Non-idempotent: use_count climbs and the turn
-      // counter advances on every call. No network/LLM — closed world (local session only).
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: false,
+      description:
+        'Recall the most-used catchphrase from this session. Returns null if no catchphrases exist yet.',
+      inputSchema: {},
+      annotations: {
+        // NOT read-only despite the "recall" name: catchphraseCallback mutates the session — it bumps
+        // the returned phrase's use count (useCatchphrase), pushes a bit, ticks the turn counter, and
+        // persists (save()). Additive, not destructive. Non-idempotent: use_count climbs and the turn
+        // counter advances on every call. No network/LLM — closed world (local session only).
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     async () => {
       try {
@@ -429,22 +452,25 @@ export function createServer(): McpServer {
   // the distance gate opens and until the retirement cap closes it. Grounded in explicit-affordance
   // memory research (Xiong et al. 2025; Memory Sandbox 2023; Buçinca et al. 2021) — a chosen tool
   // call, never a silent auto-write.
-  server.tool(
+  server.registerTool(
     'running_gag',
-    'Plant a running gag for later callbacks. Provide a setup (the bit) and a short tag (the trigger word comic_timing watches for). Stored for the session; comic_timing can call it back once a couple of turns have passed, and it retires after a few fires so it never gets stale. A gag whose setup or tag trips the safety filter or is not English (non-Latin script) is refused, not stored.',
     {
-      setup: z.string().describe('The gag itself — the recurring bit to reference later (e.g. "the deadbeef pointer that keeps haunting this build")'),
-      tag: z.string().describe('A short trigger word/phrase comic_timing watches for to fire the callback (e.g. "deadbeef")'),
-    },
-    {
-      // Mutates session state: ticks the turn counter and addGag writes the gag + persists (save()).
-      // Not read-only. Additive (plants a gag), not destructive. Non-idempotent: a repeat plant of
-      // the same tag bumps its used count and the turn counter advances each call. No network/LLM —
-      // closed world (local session only).
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: false,
+      description:
+        'Plant a running gag for later callbacks. Provide a setup (the bit) and a short tag (the trigger word comic_timing watches for). Stored for the session; comic_timing can call it back once a couple of turns have passed, and it retires after a few fires so it never gets stale. A gag whose setup or tag trips the safety filter or is not English (non-Latin script) is refused, not stored.',
+      inputSchema: {
+        setup: z.string().describe('The gag itself — the recurring bit to reference later (e.g. "the deadbeef pointer that keeps haunting this build")'),
+        tag: z.string().describe('A short trigger word/phrase comic_timing watches for to fire the callback (e.g. "deadbeef")'),
+      },
+      annotations: {
+        // Mutates session state: ticks the turn counter and addGag writes the gag + persists (save()).
+        // Not read-only. Additive (plants a gag), not destructive. Non-idempotent: a repeat plant of
+        // the same tag bumps its used count and the turn counter advances each call. No network/LLM —
+        // closed world (local session only).
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     async ({ setup, tag }) => {
       try {
@@ -459,27 +485,30 @@ export function createServer(): McpServer {
   );
 
   // --- sidekick_react ---
-  server.tool(
+  server.registerTool(
     'sidekick_react',
-    'Let the comedic sidekick react autonomously in-character to a live session moment — character-driven observation, subtext, device rotation, and utterance-adaptive TTS voice direction rather than forced joke templates.',
     {
-      moment: z.string().describe('What just happened in the coding session (the event, diff, bug, win, or suspicious situation).'),
-      direction: z
-        .string()
-        .max(240)
-        .optional()
-        .describe('Optional one-off director note for how to play this beat (e.g. "suspicious rather than celebratory").'),
-      voice_overrides: VoiceOverridesSchema,
-      auto_speak: AutoSpeakSchema,
-    },
-    {
-      // Mutates session state (tick, pushBit, recordDevice, observeInputMotifs, persisted save,
-      // capture-row append) — not read-only. Additive, not destructive. Non-idempotent: ticks the
-      // turn counter and LLM output varies per call. Calls the active inference backend ⇒ open world.
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: false,
-      openWorldHint: true,
+      description:
+        'Let the comedic sidekick react autonomously in-character to a live session moment — character-driven observation, subtext, device rotation, and utterance-adaptive TTS voice direction rather than forced joke templates.',
+      inputSchema: {
+        moment: z.string().describe('What just happened in the coding session (the event, diff, bug, win, or suspicious situation).'),
+        direction: z
+          .string()
+          .max(240)
+          .optional()
+          .describe('Optional one-off director note for how to play this beat (e.g. "suspicious rather than celebratory").'),
+        voice_overrides: VoiceOverridesSchema,
+        auto_speak: AutoSpeakSchema,
+      },
+      annotations: {
+        // Mutates session state (tick, pushBit, recordDevice, observeInputMotifs, persisted save,
+        // capture-row append) — not read-only. Additive, not destructive. Non-idempotent: ticks the
+        // turn counter and LLM output varies per call. Calls the active inference backend ⇒ open world.
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     async ({ moment, direction, voice_overrides, auto_speak }) => {
       try {
@@ -495,19 +524,22 @@ export function createServer(): McpServer {
   );
 
   // --- debug_status ---
-  server.tool(
+  server.registerTool(
     'debug_status',
-    'Dump current session state, mood config, and voice backend. Useful for debugging without env vars.',
-    {},
     {
-      // Read-only: the handler only READS session state and derives a prompt fingerprint; it never
-      // ticks, pushes a bit, persists, or writes a capture row. Its sole external call is
-      // probeOllama — a non-mutating liveness probe (lists models, mutates nothing on the backend).
-      // So it is read-only (non-destructive, idempotent) but reaches an external daemon ⇒ open world.
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: true,
+      description:
+        'Dump current session state, mood config, and voice backend. Useful for debugging without env vars.',
+      inputSchema: {},
+      annotations: {
+        // Read-only: the handler only READS session state and derives a prompt fingerprint; it never
+        // ticks, pushes a bit, persists, or writes a capture row. Its sole external call is
+        // probeOllama — a non-mutating liveness probe (lists models, mutates nothing on the backend).
+        // So it is read-only (non-destructive, idempotent) but reaches an external daemon ⇒ open world.
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     async () => {
       try {
@@ -613,26 +645,29 @@ export function createServer(): McpServer {
   // of grepping logs. Each comedy tool records a trace via session.recordTrace; getTraces returns
   // them newest-first, bounded to the ring depth. SENSOR_HUMOR_FULL_TRACE=true adds prompt/raw/parsed
   // to each entry (default off, to bound size).
-  server.tool(
+  server.registerTool(
     'debug_chain',
-    'Dump the forensic trace ring: the last N comedy-tool calls with turn, tool, mood, input, prompt fingerprint, retries, validators triggered, degraded reason, and latency. Use to debug "why did this roast land weird?" in one call. Set SENSOR_HUMOR_FULL_TRACE=true to also capture full prompt text + raw model output + parsed output per entry.',
     {
-      limit: z
-        .number()
-        .int()
-        .positive()
-        .max(10)
-        .optional()
-        .describe('How many recent traces to return, newest first (1-10). Defaults to 10 (the full ring).'),
-    },
-    {
-      // Pure read: getTraces returns a reversed shallow COPY of the in-memory trace ring and mutates
-      // nothing (no tick/save/network). Read-only ⇒ non-destructive, idempotent, and closed-world
-      // (reads local in-memory traces only).
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+      description:
+        'Dump the forensic trace ring: the last N comedy-tool calls with turn, tool, mood, input, prompt fingerprint, retries, validators triggered, degraded reason, and latency. Use to debug "why did this roast land weird?" in one call. Set SENSOR_HUMOR_FULL_TRACE=true to also capture full prompt text + raw model output + parsed output per entry.',
+      inputSchema: {
+        limit: z
+          .number()
+          .int()
+          .positive()
+          .max(10)
+          .optional()
+          .describe('How many recent traces to return, newest first (1-10). Defaults to 10 (the full ring).'),
+      },
+      annotations: {
+        // Pure read: getTraces returns a reversed shallow COPY of the in-memory trace ring and mutates
+        // nothing (no tick/save/network). Read-only ⇒ non-destructive, idempotent, and closed-world
+        // (reads local in-memory traces only).
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ limit }) => {
       try {
@@ -649,20 +684,23 @@ export function createServer(): McpServer {
   );
 
   // --- session_reset ---
-  server.tool(
+  server.registerTool(
     'session_reset',
-    'Reset all session state: mood returns to dry, gags/bits/catchphrases cleared, turn counter reset. Use when starting a new topic or comedy session.',
-    {},
     {
-      // Mutates and DESTROYS session state: resetSession discards all running gags, bits, and
-      // catchphrases, resets mood + turn counter, and persists the empty state (save()). Not
-      // read-only, and destructive (it clears accumulated state, not an additive update).
-      // Idempotent: resetting an already-reset session lands the same fresh state. No network/LLM —
-      // closed world (local session only).
-      readOnlyHint: false,
-      destructiveHint: true,
-      idempotentHint: true,
-      openWorldHint: false,
+      description:
+        'Reset all session state: mood returns to dry, gags/bits/catchphrases cleared, turn counter reset. Use when starting a new topic or comedy session.',
+      inputSchema: {},
+      annotations: {
+        // Mutates and DESTROYS session state: resetSession discards all running gags, bits, and
+        // catchphrases, resets mood + turn counter, and persists the empty state (save()). Not
+        // read-only, and destructive (it clears accumulated state, not an additive update).
+        // Idempotent: resetting an already-reset session lands the same fresh state. No network/LLM —
+        // closed world (local session only).
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async () => {
       try {
@@ -741,28 +779,242 @@ export const SERVER_VERSION = '1.7.0';
 export const CLI_HELP_TEXT = `Usage:
   sensor-humor                       Start the MCP comedy sidekick server over stdio
   sensor-humor compass [options]     Emit Tool Compass (v2.6+) gateway or client JSON
-  sensor-humor --version | -v        Print package version and exit 0
+  sensor-humor --version | -v | -V   Print package version and exit 0
   sensor-humor --help | -h           Print this help text and exit 0
+
+Environment:
+  Provider & Model:
+    SENSOR_HUMOR_PROVIDER              ollama (default) | neon (gemini/google) | colab
+    SENSOR_HUMOR_MODEL                 Model ID (defaults: qwen2.5:7b, gemini-4-neon, qwen2.5:14b)
+    SENSOR_HUMOR_AUTONOMY              auto (default) | skeleton | guided | autonomous
+    SENSOR_HUMOR_TEMPERATURE           Sampling temperature 0.0-2.0 for Ollama/Colab (default: 0.55)
+    SENSOR_HUMOR_TIMEOUT_MS            Inference timeout in ms (default: 30000)
+    SENSOR_HUMOR_MAX_RETRIES           Retry budget 0-3 on bad output/transient error (default: 1)
+    SENSOR_HUMOR_PROMPT_VERSION        Mood prompt version integer (default: 1, falls back to v1)
+    SENSOR_HUMOR_MAX_CALLS_PER_MIN     Rate cap per 60s for LLM tools, 0-600 (default: 60; 0 disables)
+    SENSOR_HUMOR_ALLOW_INSECURE_HTTP   Set "true" to permit http:// with tokens off-loopback
+    OLLAMA_HOST / OLLAMA_API_KEY       Ollama endpoint (default: http://127.0.0.1:11434) & Bearer key
+    GEMINI_API_KEY / GOOGLE_API_KEY    Google Gemini API key when SENSOR_HUMOR_PROVIDER=neon
+    SENSOR_HUMOR_THINKING_LEVEL        Neon thinking level: low (default) | medium | high | xhigh
+    SENSOR_HUMOR_GEMINI_BASE_URL       Override Gemini API base URL
+    SENSOR_HUMOR_GEMINI_STORE          Set "true" to opt into Gemini interaction storage (default: false)
+    SENSOR_HUMOR_COLAB_GPU             Colab GPU card/chain (default: T4; e.g. auto, L4,T4)
+    SENSOR_HUMOR_COLAB_HIGH_MEM        Set "true" for --high-mem Colab VM shape (default: false)
+    SENSOR_HUMOR_COLAB_SESSION         Colab session name (default: sensor-humor)
+    SENSOR_HUMOR_COLAB_AUTO_START      Auto-provision Colab VM (default: true; false/0 disables)
+    SENSOR_HUMOR_COLAB_STOP_ON_EXIT    Auto-stop owned Colab VM on exit (default: true; false/0 disables)
+    SENSOR_HUMOR_COLAB_MIN_BALANCE     Minimum Colab Compute Units floor (default: 1.0)
+    SENSOR_HUMOR_COLAB_MAX_RATE        Optional max Colab CU/hr ceiling before provisioning
+    SENSOR_HUMOR_COLAB_CAP_CU          Optional max Colab CU spend cap per session
+    SENSOR_HUMOR_COLAB_WALL_MS         Optional Colab session wall-clock limit in ms (>=1000)
+    SENSOR_HUMOR_COLAB_BIN             Optional explicit path to the colab CLI binary
+
+  Session, Tracing & Capture:
+    SENSOR_HUMOR_PERSIST               Set "true" to persist session state across restarts (24h expiry)
+    SENSOR_HUMOR_SESSION_DIR           Session storage directory (default: ~/.sensor-humor)
+    SENSOR_HUMOR_GAG_MIN_DISTANCE      Min turns before a planted running_gag fires, 0-20 (default: 2)
+    SENSOR_HUMOR_GAG_MAX_FIRES         Max callback fires before gag retires, 1-10 (default: 3)
+    SENSOR_HUMOR_DEBUG                 Set "true" for verbose prompt/response logging on stderr
+    SENSOR_HUMOR_FULL_TRACE            Set "true" to include full prompts/raw text in debug_chain
+    SENSOR_HUMOR_CAPTURE               Opt-in JSONL path to record comedy dataset rows
+    SENSOR_HUMOR_CAPTURE_SOURCE        Dataset source tag: user_input (default) | synthetic
+
+  Voice Soundboard Sidecar:
+    SENSOR_HUMOR_SOUNDBOARD_URL        Localhost voice-soundboard-mcp HTTP URL (auto-speak)
+    SENSOR_HUMOR_SOUNDBOARD_TOKEN      Optional Bearer token (requires https:// off-loopback)
+    SENSOR_HUMOR_SOUNDBOARD_TWO_CHUNK  Two-chunk setup -> punchline cues (default: true; false disables)
+    SENSOR_HUMOR_SOUNDBOARD_AMBIENT    Set "true" to route sidekick subtext to voice_inner_monologue
+    SENSOR_HUMOR_SOUNDBOARD_TIMEOUT_MS Sidecar synthesis timeout in ms, 500-60000 (default: 12000)
+    VOICE_SOUNDBOARD_ENGINE            Voice engine label shown in debug_status (default: kokoro)
 
 Run "sensor-humor compass --help" for Tool Compass options.`;
 
 export function runCliSubcommand(
   argv: readonly string[],
 ): { handled: true; exitCode: number; stdout?: string; stderr?: string } | { handled: false } {
-  const first = argv[0];
-  if (first === '--version' || first === '-v') {
-    return { handled: true, exitCode: 0, stdout: SERVER_VERSION };
-  }
-  if (first === '--help' || first === '-h') {
-    return { handled: true, exitCode: 0, stdout: CLI_HELP_TEXT };
-  }
-  if (first === 'compass') {
+  if (argv[0] === 'compass') {
     const res = runCompassCliArgs(argv.slice(1));
     return res.exitCode === 0
       ? { handled: true, exitCode: 0, stdout: res.message }
       : { handled: true, exitCode: res.exitCode, stderr: res.message };
   }
+
+  const normalizedArgs: string[] = [];
+  let afterSeparator = false;
+  for (const arg of argv) {
+    if (!afterSeparator && arg === '--') {
+      afterSeparator = true;
+      normalizedArgs.push(arg);
+    } else if (!afterSeparator && arg === '-V') {
+      normalizedArgs.push('--version');
+    } else {
+      normalizedArgs.push(arg);
+    }
+  }
+
+  let values: { version?: boolean; help?: boolean };
+  try {
+    const parsed = parseArgs({
+      args: normalizedArgs,
+      options: {
+        version: { type: 'boolean', short: 'v' },
+        help: { type: 'boolean', short: 'h' },
+      },
+      strict: true,
+      allowPositionals: false,
+    });
+    values = parsed.values;
+  } catch (err) {
+    const detail = err instanceof Error ? err.message.replace(/\.+$/, '') : String(err);
+    return {
+      handled: true,
+      exitCode: 2,
+      stderr: `[sensor-humor] ${detail}. Run "sensor-humor --help" for usage.`,
+    };
+  }
+
+  if (values.help) {
+    return { handled: true, exitCode: 0, stdout: CLI_HELP_TEXT };
+  }
+  if (values.version) {
+    return { handled: true, exitCode: 0, stdout: SERVER_VERSION };
+  }
   return { handled: false };
+}
+
+export interface StdioLifecycleOptions {
+  server: Pick<McpServer, 'close'>;
+  transport: { onclose?: (() => void) | undefined };
+  stdin?: NodeJS.EventEmitter & { readableEnded?: boolean; destroyed?: boolean };
+  proc?: Pick<NodeJS.Process, 'on' | 'off' | 'exit'>;
+  onShutdownSidecar?: () => Promise<void>;
+  onShutdownColab?: (timeoutMs?: number) => Promise<boolean>;
+  hardExitMs?: number;
+  exitOnComplete?: boolean;
+  log?: (message: string) => void;
+}
+
+export interface StdioLifecycleHandle {
+  shutdown: () => Promise<void>;
+  detach: () => void;
+}
+
+/**
+ * Wire idempotent stdio EOF (`transport.onclose`, `stdin` `end`/`close`) and signal
+ * (`SIGINT`, `SIGTERM`) teardown so closing an MCP host cleanly shuts down the sidecar
+ * bridge, stops any self-owned Colab VM, and closes the MCP server exactly once within
+ * a bounded `.unref()` hard-exit timeout. Never writes diagnostics to `process.stdout`.
+ */
+export function attachStdioLifecycle(options: StdioLifecycleOptions): StdioLifecycleHandle {
+  const {
+    server,
+    transport,
+    stdin = process.stdin,
+    proc = process,
+    onShutdownSidecar = shutdownSidecarBridge,
+    onShutdownColab = shutdownColabIfOwned,
+    hardExitMs = 4000,
+    exitOnComplete = true,
+    log = (message: string) => console.error(message),
+  } = options;
+
+  let shutdownPromise: Promise<void> | null = null;
+  let detached = false;
+  const prevOnClose = transport.onclose;
+
+  const detach = (): void => {
+    if (detached) return;
+    detached = true;
+    stdin.off('end', onStdinEnd);
+    stdin.off('close', onStdinClose);
+    proc.off('SIGINT', onSignal);
+    proc.off('SIGTERM', onSignal);
+    if (transport.onclose === handleTransportClose) {
+      transport.onclose = prevOnClose;
+    }
+  };
+
+  const shutdown = (): Promise<void> => {
+    if (shutdownPromise) return shutdownPromise;
+    detach();
+    log('[sensor-humor] Shutting down...');
+
+    let hardExitTimer: ReturnType<typeof setTimeout> | undefined;
+    if (exitOnComplete) {
+      hardExitTimer = setTimeout(() => proc.exit(0), hardExitMs);
+      hardExitTimer.unref?.();
+    }
+
+    shutdownPromise = (async () => {
+      try {
+        await onShutdownSidecar().catch(() => undefined);
+        await onShutdownColab(3000).catch(() => false);
+        try {
+          await server.close();
+        } catch {
+          // Already closing / not connected — we're exiting regardless.
+        }
+      } finally {
+        if (hardExitTimer !== undefined) {
+          clearTimeout(hardExitTimer);
+        }
+        if (exitOnComplete) {
+          proc.exit(0);
+        }
+      }
+    })();
+
+    return shutdownPromise;
+  };
+
+  const onStdinEnd = (): void => {
+    void shutdown();
+  };
+  const onStdinClose = (): void => {
+    void shutdown();
+  };
+  const onSignal = (): void => {
+    void shutdown();
+  };
+  const handleTransportClose = (): void => {
+    prevOnClose?.();
+    void shutdown();
+  };
+
+  transport.onclose = handleTransportClose;
+  stdin.on('end', onStdinEnd);
+  stdin.on('close', onStdinClose);
+  proc.on('SIGINT', onSignal);
+  proc.on('SIGTERM', onSignal);
+
+  if (stdin.readableEnded || stdin.destroyed) {
+    void shutdown();
+  }
+
+  return { shutdown, detach };
+}
+
+/**
+ * Symlink-safe check for whether this module is the directly executed CLI entrypoint
+ * (rather than imported as a library or in tests). Case-insensitive on Windows and
+ * returns `false` safely when `process.argv[1]` is absent or unresolvable.
+ */
+export function isDirectExecution(
+  argv1: string | undefined = process.argv[1],
+  moduleUrl: string = import.meta.url,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
+  if (!argv1) return false;
+  try {
+    const entryPath = realpathSync(argv1);
+    const modulePath = realpathSync(fileURLToPath(moduleUrl));
+    if (platform === 'win32') {
+      return entryPath.toLowerCase() === modulePath.toLowerCase();
+    }
+    return entryPath === modulePath;
+  } catch {
+    return false;
+  }
 }
 
 // --- Start server ---
@@ -780,31 +1032,17 @@ async function main() {
   console.error('[sensor-humor] MCP server v1.7.0 running on stdio');
 
   // Fire-and-forget health check
-  checkOllamaHealth();
+  void checkOllamaHealth().catch(() => undefined);
 
-  // Graceful shutdown — close the transport (flushing buffered stdout) and stop any self-owned
-  // Colab runtime (orphan-VM compensator) before exit, guarded against a double signal. (BK-06)
-  let shuttingDown = false;
-  const shutdown = async () => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    console.error('[sensor-humor] Shutting down...');
-    const hardExit = setTimeout(() => process.exit(0), 4000);
-    hardExit.unref?.();
-    await shutdownSidecarBridge().catch(() => undefined);
-    await shutdownColabIfOwned(3000).catch(() => false);
-    try {
-      await server.close();
-    } catch {
-      // Already closing / not connected — we're exiting regardless.
-    }
-    process.exit(0);
-  };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+  // Graceful, idempotent shutdown on stdio EOF, transport close, SIGINT, and SIGTERM. (BK-06)
+  attachStdioLifecycle({ server, transport });
 }
 
-main().catch((err) => {
-  console.error('[sensor-humor] Fatal error:', err);
-  process.exit(1);
-});
+/* v8 ignore start */
+if (isDirectExecution()) {
+  main().catch((err) => {
+    console.error('[sensor-humor] Fatal error:', err);
+    process.exit(1);
+  });
+}
+/* v8 ignore stop */
