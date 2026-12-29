@@ -37,9 +37,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 2,
       "assigned": 0,
-      "changed": 6,
+      "changed": 14,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -48,39 +48,68 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "CI now also runs tests/ollama-judge.test.ts and tests/sidekick-react-safety.test.ts.",
+        "sentence": "CI now also runs tests/cli-and-lifecycle.test.ts and tests/sidecar-bridge-hardening.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "tests/ollama-judge.test.ts",
-          "tests/sidekick-react-safety.test.ts"
+          "tests/cli-and-lifecycle.test.ts",
+          "tests/sidecar-bridge-hardening.test.ts"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs tests/ollama-judge.test.ts and tests/sidekick-react-safety.test.ts.",
+        "sentence": "Release now also runs tests/cli-and-lifecycle.test.ts and tests/sidecar-bridge-hardening.test.ts.",
         "subjects": [
           ".github/workflows/release.yml",
-          "tests/ollama-judge.test.ts",
-          "tests/sidekick-react-safety.test.ts"
+          "tests/cli-and-lifecycle.test.ts",
+          "tests/sidecar-bridge-hardening.test.ts"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "src/dataset/ is now read by tsconfig.build.json.",
+        "sentence": "package.json is now also read by tests/cli-and-lifecycle.test.ts.",
         "subjects": [
-          "src/dataset/",
-          "tsconfig.build.json"
+          "package.json",
+          "tests/cli-and-lifecycle.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "src/index.ts is now also read by tests/cli-and-lifecycle.test.ts.",
+        "subjects": [
+          "src/index.ts",
+          "tests/cli-and-lifecycle.test.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/index.ts, `main` gained a step, `on`, before `off`.",
+        "subjects": [
+          "src/index.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/index.ts, `main` gained a step, `off`, before `exit`.",
+        "subjects": [
+          "src/index.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/index.ts, `main` gained a step, `exit`, after `off`.",
+        "subjects": [
+          "src/index.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "3 files added and 6 changed content, across 4 parts.",
+        "sentence": "2 files added and 14 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "733143cdb9bf06b9228adb57035e2e36a1ae86ee",
-      "generatedAt": "2026-12-13T21:38:39.553Z"
+      "commit": "b25e05038d10e9669c2e5a460df86b4de3468175",
+      "generatedAt": "2026-12-29T05:38:54.396Z"
     },
     "unchanged": false
   },
@@ -88,7 +117,7 @@
     {
       "a": "src/tools/heckle.ts",
       "b": "src/tools/roast.ts",
-      "either": 12,
+      "either": 7,
       "partLabels": [
         "src",
         "src"
@@ -98,12 +127,12 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 10
+      "shared": 6
     },
     {
-      "a": "src/tools/catchphrase.ts",
-      "b": "src/tools/roast.ts",
-      "either": 11,
+      "a": "src/tools/heckle.ts",
+      "b": "src/types.ts",
+      "either": 6,
       "partLabels": [
         "src",
         "src"
@@ -113,12 +142,12 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 9
+      "shared": 5
     },
     {
       "a": "src/tools/comic_timing.ts",
       "b": "src/tools/roast.ts",
-      "either": 13,
+      "either": 8,
       "partLabels": [
         "src",
         "src"
@@ -128,12 +157,27 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 10
+      "shared": 6
+    },
+    {
+      "a": "src/ollama.ts",
+      "b": "src/tools/comic_timing.ts",
+      "either": 7,
+      "partLabels": [
+        "src",
+        "src"
+      ],
+      "parts": [
+        "src",
+        "src"
+      ],
+      "relation": "inside",
+      "shared": 5
     },
     {
       "a": "src/tools/catchphrase.ts",
       "b": "src/tools/comic_timing.ts",
-      "either": 12,
+      "either": 7,
       "partLabels": [
         "src",
         "src"
@@ -143,33 +187,17 @@
         "src"
       ],
       "relation": "inside",
-      "shared": 9
-    },
-    {
-      "a": "src/ollama.ts",
-      "b": "src/tools/catchphrase.ts",
-      "either": 11,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 8
+      "shared": 5
     }
   ],
   "changesTogetherNote": [
-    "1 file changed together with its own test, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 9 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 1,
-  "commit": "b25e05038d10e9669c2e5a460df86b4de3468175",
+  "changesTogetherWithTests": 0,
+  "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (107 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
+  "derived": "8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
   "doors": [
     {
       "builds": [
@@ -220,7 +248,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 36
+          "files": 38
         }
       ],
       "runs": [
@@ -228,6 +256,7 @@
         "tests/capture.test.ts",
         "tests/character-director.test.ts",
         "tests/character-voice-schema.test.ts",
+        "tests/cli-and-lifecycle.test.ts",
         "tests/compass.test.ts",
         "tests/dataset-enrich.test.ts",
         "tests/dataset-eval-caricature.test.ts",
@@ -253,6 +282,7 @@
         "tests/scorecard-rules.test.ts",
         "tests/scorecard-stats.test.ts",
         "tests/session.test.ts",
+        "tests/sidecar-bridge-hardening.test.ts",
         "tests/sidekick-react-safety.test.ts",
         "tests/techniques.test.ts",
         "tests/tool-annotations.test.ts",
@@ -261,8 +291,8 @@
         "tests/version-alignment.test.ts",
         "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 36,
-      "runsMore": 33,
+      "runsCount": 38,
+      "runsMore": 35,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
         "publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false)"
@@ -299,7 +329,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 36
+          "files": 38
         }
       ],
       "runs": [
@@ -307,6 +337,7 @@
         "tests/capture.test.ts",
         "tests/character-director.test.ts",
         "tests/character-voice-schema.test.ts",
+        "tests/cli-and-lifecycle.test.ts",
         "tests/compass.test.ts",
         "tests/dataset-enrich.test.ts",
         "tests/dataset-eval-caricature.test.ts",
@@ -332,6 +363,7 @@
         "tests/scorecard-rules.test.ts",
         "tests/scorecard-stats.test.ts",
         "tests/session.test.ts",
+        "tests/sidecar-bridge-hardening.test.ts",
         "tests/sidekick-react-safety.test.ts",
         "tests/techniques.test.ts",
         "tests/tool-annotations.test.ts",
@@ -340,8 +372,8 @@
         "tests/version-alignment.test.ts",
         "tests/voice-prosody-sidecar.test.ts"
       ],
-      "runsCount": 36,
-      "runsMore": 33,
+      "runsCount": 38,
+      "runsMore": 35,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -491,13 +523,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T05:38:54.396Z",
+  "generatedAt": "2026-12-29T05:46:37.730Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
     "5 writes and 19 reads go to a path their caller passes, not to this repository.",
     "3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.",
-    "3 commands are built at run time and not followed, all of them in tests.",
+    "7 commands are built at run time and not followed, all of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/release.yml",
@@ -543,10 +575,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 36,
+  "testFiles": 38,
   "testedBy": {
     "scripts": 1,
-    "src": 34
+    "src": 36
   },
   "testedCodeParts": 2,
   "unnamedWrites": 2,

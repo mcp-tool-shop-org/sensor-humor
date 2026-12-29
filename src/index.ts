@@ -158,7 +158,7 @@ function toolError(err: unknown) {
 export function createServer(): McpServer {
   const server = new McpServer({
     name: 'sensor-humor',
-    version: '1.7.0',
+    version: '1.7.1',
   });
 
   // --- mood_set ---
@@ -774,7 +774,7 @@ async function checkOllamaHealth(): Promise<void> {
   console.error(`[sensor-humor] Backend verified (${provider}: ${probe.model})`);
 }
 
-export const SERVER_VERSION = '1.7.0';
+export const SERVER_VERSION = '1.7.1';
 
 export const CLI_HELP_TEXT = `Usage:
   sensor-humor                       Start the MCP comedy sidekick server over stdio
@@ -1029,7 +1029,7 @@ async function main() {
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[sensor-humor] MCP server v1.7.0 running on stdio');
+  console.error('[sensor-humor] MCP server v1.7.1 running on stdio');
 
   // Fire-and-forget health check
   void checkOllamaHealth().catch(() => undefined);
