@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-29
+
+### Security
+- **Strict IPv4 Loopback Check in Sidecar Bridge (`#43`):** Replaced the raw `127.` prefix check in `src/voice/sidecar-bridge.ts` (`isLoopbackHostname`) with `node:net` `isIPv4(h) && h.startsWith('127.')` alongside exact `localhost` / `::1` / `0:0:0:0:0:0:0:1`, refusing cleartext `SENSOR_HUMOR_SOUNDBOARD_TOKEN` transmission to non-loopback domains such as `127.example.com`.
+- **Site Dependency Security Overrides (`#44`):** Overrode transitive `css-what`, `domutils`, and `postcss-selector-parser` in `site/package.json` (`0` vulnerabilities under `npm audit --audit-level=high`).
+
+### Fixed & Changed
+- **Side-Effect-Free Imports, Stdio Lifecycle, Strict `parseArgs`, `registerTool` & `runningGag` Tick (`#45`):** Guarded `main()` behind a symlink-safe `isDirectExecution()` check, wired idempotent `attachStdioLifecycle()` teardown (`shutdownSidecarBridge`, `shutdownColabIfOwned(3000)`, `server.close()`) onto `transport.onclose`, `stdin` EOF, `SIGINT`, and `SIGTERM`, migrated CLI parsing to strict `node:util` `parseArgs` with documented `SENSOR_HUMOR_*` help, migrated all 12 MCP tools from deprecated `server.tool()` to `server.registerTool()`, deferred `session.tick()` in `runningGag()` until after `DirtyGagError` validation, and synced `src/compass.ts` with `sensor-dramaturg` (`11` tools, `60.0s` timeout) and `storyboard-os` (`10` tools).
+- **Sidecar Token Rotation Caching, Chunk-1 Metadata Preservation & Cast Removal (`#43`):** Keyed `cachedClientKey` by SHA-256 token digest so token rotation reconnects cleanly, preserved chunk-1 audio metadata on chunk-2 failure/timeout, removed all three `as unknown as` casts in `src/voice/sidecar-bridge.ts`, and added comprehensive offline sidecar tests (`100%` line coverage on `sidecar-bridge.ts`).
+- **Trimmed npm Tarball & Blocking Coverage Gates (`#44`):** Relocated runtime capture schema to `src/capture-schema.ts`, excluded offline `src/dataset/` and `src/scorecard/` from `tsconfig.build.json` and guarded both in `scripts/check-pack.mjs` (shrinking npm tarball from `191.3 KiB` / 122 files to `172.3 KiB` / 90 files), added offline safety (`sidekick-react-safety.test.ts`, `100%` lines) and Ollama judge (`ollama-judge.test.ts`, `100%` lines) test suites, configured blocking Vitest V8 coverage thresholds, and enabled blocking Codecov patch checks.
+
 ## [1.7.0] - 2026-12-13
 
 ### Added

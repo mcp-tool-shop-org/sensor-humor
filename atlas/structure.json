@@ -91,7 +91,7 @@
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "e4968c06fe862447e57fe5f6b8821f9a792e599884881766af2450810fc60883",
+          "hash": "e9b96affa76a1a8c83ea145134dea571e951095ed376ba5b790bc3235be84bec",
           "path": "CHANGELOG.md"
         },
         {
@@ -203,11 +203,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "ad05b1e49ee7264be36575a1767290d1abd741de9bf1c27f02801fde11ad030a",
+          "hash": "f80af1d416746e196739561c91c762fa7430d423d7b00e1ef656fc3a0beba57d",
           "path": "package-lock.json"
         },
         {
-          "hash": "fb42b1cfbea8d8f991a7d4737d9128ba70ed63a814254fe44cf0e1939821204a",
+          "hash": "5b2304f92efe25e58cf19be57c4884a9ff52d959145f97560ea377fa8203d67c",
           "path": "package.json"
         },
         {
@@ -669,11 +669,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
+          "hash": "1d0df3941ffd70c7b5483210153a5c18f64bc6bcd5f6a96439ffd57a226ac5fd",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "17ed487ab5049bb52f8c5e35f77f21be7da639f1fb6a3fa70e9b02ffabfe7be6",
+          "hash": "9a4b8f585c085bbf3a200e4e9c557b7bf182f68259f89ec1d8e28d7e5a6e34b9",
           "path": "site/package.json"
         },
         {
@@ -1194,70 +1194,70 @@
             {
               "in": "buildHumorCompassConfig",
               "kind": "throw",
-              "line": 352
+              "line": 389
             },
             {
               "in": "buildHumorCompassConfig",
               "kind": "throw",
-              "line": 359
+              "line": 396
             },
             {
               "in": "buildHumorCompassConfig",
               "kind": "throw",
-              "line": 368
+              "line": 405
             },
             {
               "in": "buildHumorCompassConfig",
               "kind": "throw",
-              "line": 379
+              "line": 416
             },
             {
               "in": "buildHumorCompassConfig",
               "kind": "throw",
-              "line": 388
+              "line": 425
             },
             {
               "in": "buildHumorCompassConfig",
               "kind": "throw",
-              "line": 395
+              "line": 432
             },
             {
               "in": "buildHumorCompassClientConfig",
               "kind": "throw",
-              "line": 479
+              "line": 516
             },
             {
               "in": "buildHumorCompassClientConfig",
               "kind": "throw",
-              "line": 486
+              "line": 523
             },
             {
               "in": "takeValue",
-              "kind": "throw",
-              "line": 593
-            },
-            {
-              "in": "runCompassCliArgs",
               "kind": "throw",
               "line": 630
             },
             {
               "in": "runCompassCliArgs",
               "kind": "throw",
-              "line": 651
-            },
-            {
-              "in": "runCompassCliArgs",
-              "kind": "catch",
-              "line": 683
+              "line": 667
             },
             {
               "in": "runCompassCliArgs",
               "kind": "throw",
-              "line": 692
+              "line": 688
+            },
+            {
+              "in": "runCompassCliArgs",
+              "kind": "catch",
+              "line": 720
+            },
+            {
+              "in": "runCompassCliArgs",
+              "kind": "throw",
+              "line": 729
             }
           ],
-          "hash": "a9091b88c7ef4694402b3253e45b7da5eccae4d92067e03f9bf58a7970ec5c56",
+          "hash": "303713a7861cd50bf69f802b77205c6feb0cebe7f4cd54fdf35ba1be6cf96939",
           "path": "src/compass.ts"
         },
         {
@@ -1627,77 +1627,89 @@
           "entry": "main",
           "entryRule": 1,
           "exports": [
+            "attachStdioLifecycle",
             "createServer",
+            "isDirectExecution",
             "runCliSubcommand"
           ],
           "failurePaths": [
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 203
+              "line": 209
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 229
+              "line": 237
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 270
+              "line": 281
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 314
+              "line": 328
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 354
+              "line": 371
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 388
+              "line": 408
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 420
+              "line": 443
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 455
+              "line": 481
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 491
+              "line": 520
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 604
+              "line": 636
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 645
+              "line": 680
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 674
+              "line": 712
+            },
+            {
+              "in": "runCliSubcommand",
+              "kind": "catch",
+              "line": 867
             },
             {
               "in": "shutdown",
               "kind": "catch",
-              "line": 798
+              "line": 954
+            },
+            {
+              "in": "isDirectExecution",
+              "kind": "catch",
+              "line": 1015
             }
           ],
-          "hash": "0fef9f337bbe7ec2f0879cca31be66b5b23c1b9587a688bcd3136f4c978a9aa2",
+          "hash": "bf300d64054095509a519cbe261812c65d40360597794c520f0228ee92b3b6ba",
           "importNames": [
             {
               "form": "import",
@@ -1774,7 +1786,7 @@
             {
               "calls": [
                 {
-                  "line": 166,
+                  "line": 171,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1782,7 +1794,7 @@
                   }
                 },
                 {
-                  "line": 177,
+                  "line": 182,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1790,7 +1802,7 @@
                   }
                 },
                 {
-                  "line": 242,
+                  "line": 252,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1798,7 +1810,7 @@
                   }
                 },
                 {
-                  "line": 283,
+                  "line": 296,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1806,7 +1818,7 @@
                   }
                 },
                 {
-                  "line": 287,
+                  "line": 300,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1822,14 +1834,14 @@
             {
               "calls": [
                 {
-                  "line": 685,
+                  "line": 723,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
                   }
                 },
                 {
-                  "line": 686,
+                  "line": 724,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1837,7 +1849,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 707,
+                  "line": 745,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1845,7 +1857,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 713,
+                  "line": 751,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1860,8 +1872,8 @@
             {
               "calls": [
                 {
-                  "branch": "first === 'compass'",
-                  "line": 760,
+                  "branch": "argv[0] === 'compass'",
+                  "line": 836,
                   "name": "runCompassCliArgs",
                   "target": {
                     "file": "src/compass.ts"
@@ -1876,8 +1888,33 @@
             {
               "calls": [
                 {
-                  "branch": "first === 'compass'",
-                  "line": 760,
+                  "line": 985,
+                  "name": "on",
+                  "target": null
+                },
+                {
+                  "line": 928,
+                  "name": "off",
+                  "target": null,
+                  "via": "detach"
+                },
+                {
+                  "line": 944,
+                  "name": "exit",
+                  "target": null,
+                  "via": "shutdown"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "attachStdioLifecycle"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "argv[0] === 'compass'",
+                  "line": 836,
                   "name": "runCompassCliArgs",
                   "target": {
                     "file": "src/compass.ts"
@@ -1885,7 +1922,7 @@
                   "via": "runCliSubcommand"
                 },
                 {
-                  "line": 166,
+                  "line": 171,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1894,7 +1931,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 177,
+                  "line": 182,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1903,7 +1940,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 242,
+                  "line": 252,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1912,7 +1949,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 283,
+                  "line": 296,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1921,7 +1958,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 287,
+                  "line": 300,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1930,7 +1967,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 685,
+                  "line": 723,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1970,7 +2007,7 @@
                       }
                     }
                   ],
-                  "line": 686,
+                  "line": 724,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1979,7 +2016,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 707,
+                  "line": 745,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1988,12 +2025,30 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 713,
+                  "line": 751,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
                   },
                   "via": "checkOllamaHealth"
+                },
+                {
+                  "line": 985,
+                  "name": "on",
+                  "target": null,
+                  "via": "attachStdioLifecycle"
+                },
+                {
+                  "line": 928,
+                  "name": "off",
+                  "target": null,
+                  "via": "detach"
+                },
+                {
+                  "line": 944,
+                  "name": "exit",
+                  "target": null,
+                  "via": "shutdown"
                 }
               ],
               "exported": false,
@@ -3077,20 +3132,20 @@
             {
               "in": "runningGag",
               "kind": "throw",
-              "line": 59
+              "line": 58
             },
             {
               "in": "runningGag",
               "kind": "throw",
-              "line": 73
+              "line": 72
             },
             {
               "in": "runningGag",
               "kind": "throw",
-              "line": 78
+              "line": 77
             }
           ],
-          "hash": "cdafe196152887d5db508b08a92c7bc6631e72089e6911b4494324abaddbab29",
+          "hash": "cf5767ca91adcbe569867a599ec13117f7513af376b7a1782f86360cec5a2b6e",
           "importsFiles": [
             "src/session.ts",
             "src/types.ts",
@@ -3247,44 +3302,49 @@
             {
               "in": "validateSidecarEndpointSecurity",
               "kind": "throw",
-              "line": 68
+              "line": 132
             },
             {
               "in": "validateSidecarEndpointSecurity",
               "kind": "throw",
-              "line": 76
+              "line": 140
             },
             {
               "in": "callTool",
               "kind": "catch",
-              "line": 115
+              "line": 181
             },
             {
               "in": "maybeSynthesizeViaSidecar",
               "kind": "throw",
-              "line": 266
+              "line": 330
             },
             {
               "in": "maybeSynthesizeViaSidecar",
               "kind": "throw",
-              "line": 279
-            },
-            {
-              "in": "maybeSynthesizeViaSidecar",
-              "kind": "throw",
-              "line": 312
+              "line": 350
             },
             {
               "in": "maybeSynthesizeViaSidecar",
               "kind": "catch",
-              "line": 325
+              "line": 352
+            },
+            {
+              "in": "maybeSynthesizeViaSidecar",
+              "kind": "throw",
+              "line": 399
+            },
+            {
+              "in": "maybeSynthesizeViaSidecar",
+              "kind": "catch",
+              "line": 415
             }
           ],
-          "hash": "5e3ebbdeb2017d617d3738dfe9e0fb02999cff4357b4c248c45de52b3987deb1",
+          "hash": "25ba9b7e25820c0ccfd05d6e943e55152de34303daa720515d0900c6e70eca81",
           "importNames": [
             {
               "form": "import",
-              "line": 18,
+              "line": 20,
               "names": [
                 {
                   "name": "Client"
@@ -3296,7 +3356,7 @@
             },
             {
               "form": "import",
-              "line": 19,
+              "line": 21,
               "names": [
                 {
                   "name": "StreamableHTTPClientTransport"
@@ -3308,7 +3368,7 @@
             },
             {
               "form": "import",
-              "line": 20,
+              "line": 22,
               "names": [
                 {
                   "name": "ComedicVoiceDirective",
@@ -3373,7 +3433,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 34,
+      "testedBy": 36,
       "unresolvedSites": 0
     },
     {
@@ -3468,8 +3528,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 3,
-      "dynamicSpawnsInTests": 3,
+      "dynamicSpawns": 7,
+      "dynamicSpawnsInTests": 7,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -3623,7 +3683,57 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "8904a7ffbc9d113be5e4578ef00b296023259949c12a6d17e537bab4eb1e3bba",
+          "hash": "f21b09ae179a00b80c00bfe91f278148b5c931f9c49466bbd579061aa6a911ce",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "vi"
+                },
+                {
+                  "name": "beforeAll"
+                },
+                {
+                  "name": "afterAll"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "tests/setup.ts",
+            "src/index.ts",
+            "src/ollama.ts"
+          ],
+          "importsFiles": [
+            "src/index.ts",
+            "src/ollama.ts",
+            "tests/setup.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/cli-and-lifecycle.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "7d00f4611d9ec31d7ccc797e485ece2d0df0c95c8acf28b8d0b4cedf3f771647",
           "importNames": [
             {
               "form": "import",
@@ -3639,9 +3749,6 @@
                   "name": "it"
                 },
                 {
-                  "name": "vi"
-                },
-                {
                   "name": "beforeAll"
                 },
                 {
@@ -3651,38 +3758,20 @@
               "purl": "pkg:npm/vitest",
               "specifier": "vitest",
               "typeOnly": false
-            },
-            {
-              "form": "dynamic",
-              "line": 9,
-              "names": [
-                {
-                  "name": "InMemoryTransport"
-                }
-              ],
-              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
-              "specifier": "@modelcontextprotocol/sdk/inMemory.js",
-              "typeOnly": false
             }
           ],
           "importOrder": [
             "tests/setup.ts",
-            "src/ollama.ts",
             "src/index.ts"
           ],
           "importsFiles": [
             "src/index.ts",
-            "src/ollama.ts",
             "tests/setup.ts"
           ],
           "names": [
             "src/compass.ts"
           ],
           "packages": [
-            {
-              "manifest": "package.json",
-              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
-            },
             {
               "manifest": "package.json",
               "purl": "pkg:npm/vitest"
@@ -4154,7 +4243,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "a73b1680946a71c00b6b79c67bf5c05063e3e4813cf34572f53617ab1ade134d",
+          "hash": "05d816bd5f3925dc16aa60693069cbb38d15ead70c841319729c7d75ab90097d",
           "importNames": [
             {
               "form": "import",
@@ -4185,7 +4274,7 @@
             },
             {
               "form": "dynamic",
-              "line": 106,
+              "line": 102,
               "names": [
                 {
                   "name": "McpServer"
@@ -4197,7 +4286,7 @@
             },
             {
               "form": "dynamic",
-              "line": 218,
+              "line": 199,
               "names": [
                 {
                   "name": "McpServer"
@@ -4209,7 +4298,7 @@
             },
             {
               "form": "dynamic",
-              "line": 300,
+              "line": 268,
               "names": [
                 {
                   "name": "McpServer"
@@ -4569,7 +4658,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "c1e6cc7dd8a72d1ceb53c9b331534e520e1e547c163d0216e8695cc8cf711521",
+          "hash": "fe34142a51c6a6420a0d797ad2981f44e5c36962205b82b261c6b8065c133f80",
           "importNames": [
             {
               "form": "import",
@@ -4831,6 +4920,89 @@
           "path": "tests/setup.ts"
         },
         {
+          "hash": "5d9921ce98eaec894608e15ef3e8af3dc9748e5ac272151fe91d455741aaf1bb",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "Client"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/index.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "ComedicVoiceDirective",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core",
+              "specifier": "@mcptoolshop/voice-soundboard-core",
+              "typeOnly": true
+            }
+          ],
+          "importOrder": [
+            "src/character/voice-director.ts",
+            "src/character/ssml-compiler.ts",
+            "src/voice/sidecar-bridge.ts"
+          ],
+          "importsFiles": [
+            "src/character/ssml-compiler.ts",
+            "src/character/voice-director.ts",
+            "src/voice/sidecar-bridge.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/voice-soundboard-core"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/sidecar-bridge-hardening.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "d292835334785d5fab84be9e937086bc025195d7efa9700c0bb702e4f43bbb64",
           "importNames": [
             {
@@ -4930,7 +5102,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "0143e1e26d22d4f280b5562e96699573d9f4ac19a1a64c1ef0f40d10dd096033",
+          "hash": "7f90278d4882a42b13748dd102a1bd8a3f5262db10eb8aa51e06e062f80c7be4",
           "importNames": [
             {
               "form": "import",
@@ -4944,9 +5116,6 @@
                 },
                 {
                   "name": "expect"
-                },
-                {
-                  "name": "vi"
                 },
                 {
                   "name": "beforeAll"
@@ -4982,28 +5151,14 @@
               "purl": "pkg:npm/%40modelcontextprotocol/sdk",
               "specifier": "@modelcontextprotocol/sdk/inMemory.js",
               "typeOnly": false
-            },
-            {
-              "form": "dynamic",
-              "line": 14,
-              "names": [
-                {
-                  "name": "InMemoryTransport"
-                }
-              ],
-              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
-              "specifier": "@modelcontextprotocol/sdk/inMemory.js",
-              "typeOnly": false
             }
           ],
           "importOrder": [
             "tests/setup.ts",
-            "src/ollama.ts",
             "src/index.ts"
           ],
           "importsFiles": [
             "src/index.ts",
-            "src/ollama.ts",
             "tests/setup.ts"
           ],
           "packages": [
@@ -5163,7 +5318,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "647c050f31101ed2fd3f6f00035e7461db8c2b07dcacf12913cad978c301564a",
+          "hash": "af7998737f3b27be03460df81149b7b4bae7f2f200191f5e5a47a3c32a997436",
           "importNames": [
             {
               "form": "import",
@@ -5495,7 +5650,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 36
+          "files": 38
         }
       ],
       "readers": [],
@@ -5532,6 +5687,13 @@
           "job": "build-and-test",
           "matched": true,
           "path": "tests/character-voice-schema.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "tests/cli-and-lifecycle.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
         },
@@ -5713,6 +5875,13 @@
         {
           "job": "build-and-test",
           "matched": true,
+          "path": "tests/sidecar-bridge-hardening.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
           "path": "tests/sidekick-react-safety.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
@@ -5760,7 +5929,7 @@
           "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 37,
+      "runsCount": 39,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5777,7 +5946,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 35,
+          "files": 37,
           "job": "build-and-test",
           "junit": true,
           "runner": "vitest",
@@ -6335,7 +6504,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 36
+          "files": 38
         }
       ],
       "readers": [],
@@ -6448,6 +6617,13 @@
           "job": "verify",
           "matched": true,
           "path": "tests/character-voice-schema.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "tests/cli-and-lifecycle.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
         },
@@ -6629,6 +6805,13 @@
         {
           "job": "verify",
           "matched": true,
+          "path": "tests/sidecar-bridge-hardening.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "tests/sidekick-react-safety.test.ts",
           "runKind": "executes",
           "via": "vitest vitest.config.ts"
@@ -6700,7 +6883,7 @@
           }
         }
       ],
-      "runsCount": 42,
+      "runsCount": 44,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -6722,7 +6905,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 35,
+          "files": 37,
           "job": "verify",
           "runner": "vitest",
           "step": "Test",
@@ -6927,8 +7110,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b25e05038d10e9669c2e5a460df86b4de3468175",
-    "tracked": 180
+    "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8",
+    "tracked": 182
   },
   "landings": [
     {
@@ -6964,6 +7147,12 @@
         {
           "by": ".github/workflows/release.yml",
           "confidence": "config"
+        },
+        {
+          "by": "tests/cli-and-lifecycle.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         },
         {
           "by": "tests/index.test.ts",
@@ -7052,6 +7241,12 @@
     },
     {
       "readers": [
+        {
+          "by": "tests/cli-and-lifecycle.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "tests/compass.test.ts",
           "call": "literal",
@@ -7149,7 +7344,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.7.0"
+      "version": "1.7.1"
     },
     {
       "name": "site",
@@ -7364,11 +7559,11 @@
       "name": "@mcptoolshop/sensor-humor",
       "purl": "pkg:npm/%40mcptoolshop/sensor-humor",
       "repository": "https://github.com/mcp-tool-shop-org/sensor-humor",
-      "version": "1.7.0"
+      "version": "1.7.1"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 36,
+  "testFiles": 38,
   "unassigned": []
 }

@@ -49,7 +49,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "root",
-      "qualifyingSourceCommits": 2,
+      "qualifyingSourceCommits": 3,
       "rebaseline": null
     },
     {
@@ -65,7 +65,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "scripts",
-      "qualifyingSourceCommits": 17,
+      "qualifyingSourceCommits": 16,
       "rebaseline": null
     },
     {
@@ -81,7 +81,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 8,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     },
     {
@@ -96,12 +96,12 @@
           "scripts"
         ]
       },
-      "cohesion": 0.861384,
+      "cohesion": 0.910844,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 45,
+      "qualifyingSourceCommits": 35,
       "rebaseline": null
     },
     {
@@ -130,12 +130,12 @@
         "importsAndCoChanges": [],
         "importsOnly": []
       },
-      "cohesion": 0,
+      "cohesion": 0.384615,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 45,
+      "qualifyingSourceCommits": 38,
       "rebaseline": null
     }
   ],
@@ -143,13 +143,8 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 1,
-        "lines": 15,
-        "path": ".dockerignore"
-      },
-      {
-        "commits": 9,
-        "lines": 101,
+        "commits": 6,
+        "lines": 86,
         "path": ".env.example"
       },
       {
@@ -158,18 +153,18 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 21,
-        "lines": 354,
+        "commits": 18,
+        "lines": 321,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 4,
-        "lines": 31,
+        "commits": 2,
+        "lines": 21,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 10,
-        "lines": 745,
+        "commits": 8,
+        "lines": 617,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -178,13 +173,13 @@
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 4,
-        "lines": 16,
+        "commits": 3,
+        "lines": 13,
         "path": ".gitignore"
       },
       {
-        "commits": 2,
-        "lines": 18,
+        "commits": 1,
+        "lines": 3,
         "path": ".npmignore"
       },
       {
@@ -193,8 +188,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 19,
-        "lines": 241,
+        "commits": 15,
+        "lines": 154,
         "path": "CHANGELOG.md"
       },
       {
@@ -203,53 +198,53 @@
         "path": "CONTRIBUTING.md"
       },
       {
-        "commits": 3,
-        "lines": 33,
+        "commits": 1,
+        "lines": 4,
         "path": "Dockerfile"
       },
       {
-        "commits": 6,
-        "lines": 556,
+        "commits": 3,
+        "lines": 396,
         "path": "README.es.md"
       },
       {
-        "commits": 6,
-        "lines": 604,
+        "commits": 3,
+        "lines": 360,
         "path": "README.fr.md"
       },
       {
-        "commits": 6,
-        "lines": 612,
+        "commits": 3,
+        "lines": 424,
         "path": "README.hi.md"
       },
       {
-        "commits": 6,
-        "lines": 612,
+        "commits": 3,
+        "lines": 376,
         "path": "README.it.md"
       },
       {
-        "commits": 6,
-        "lines": 610,
+        "commits": 3,
+        "lines": 422,
         "path": "README.ja.md"
       },
       {
-        "commits": 25,
-        "lines": 321,
+        "commits": 15,
+        "lines": 251,
         "path": "README.md"
       },
       {
-        "commits": 6,
-        "lines": 528,
+        "commits": 3,
+        "lines": 352,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 6,
-        "lines": 618,
+        "commits": 3,
+        "lines": 378,
         "path": "README.zh.md"
       },
       {
-        "commits": 11,
-        "lines": 156,
+        "commits": 6,
+        "lines": 104,
         "path": "ROADMAP.md"
       },
       {
@@ -258,18 +253,18 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 7,
-        "lines": 86,
+        "commits": 4,
+        "lines": 68,
         "path": "SECURITY.md"
       },
       {
-        "commits": 7,
-        "lines": 44,
+        "commits": 3,
+        "lines": 32,
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 14,
-        "lines": 461,
+        "commits": 15,
+        "lines": 481,
         "path": "atlas/README.md"
       },
       {
@@ -278,23 +273,23 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 14,
-        "lines": 1680,
+        "commits": 15,
+        "lines": 1746,
         "path": "atlas/page.json"
       },
       {
-        "commits": 14,
-        "lines": 4544,
+        "commits": 15,
+        "lines": 4604,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 14,
-        "lines": 12612,
+        "commits": 15,
+        "lines": 12858,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 2,
-        "lines": 36,
+        "commits": 3,
+        "lines": 47,
         "path": "codecov.yml"
       },
       {
@@ -308,24 +303,14 @@
         "path": "eslint.config.mjs"
       },
       {
-        "commits": 1,
-        "lines": 0,
-        "path": "logo.png"
-      },
-      {
-        "commits": 21,
-        "lines": 6080,
+        "commits": 16,
+        "lines": 5556,
         "path": "package-lock.json"
       },
       {
-        "commits": 23,
-        "lines": 85,
+        "commits": 15,
+        "lines": 55,
         "path": "package.json"
-      },
-      {
-        "commits": 1,
-        "lines": 211,
-        "path": "scripts/ab-scorecard.ts"
       },
       {
         "commits": 5,
@@ -333,8 +318,8 @@
         "path": "scripts/capture-internal-sweep.ts"
       },
       {
-        "commits": 2,
-        "lines": 77,
+        "commits": 3,
+        "lines": 92,
         "path": "scripts/check-pack.mjs"
       },
       {
@@ -353,24 +338,9 @@
         "path": "scripts/label-comedic-moods.ts"
       },
       {
-        "commits": 1,
-        "lines": 69,
-        "path": "scripts/live-validation.ts"
-      },
-      {
-        "commits": 8,
-        "lines": 434,
+        "commits": 7,
+        "lines": 277,
         "path": "scripts/regression-scorecard.ts"
-      },
-      {
-        "commits": 1,
-        "lines": 58,
-        "path": "scripts/simile-smoke.ts"
-      },
-      {
-        "commits": 1,
-        "lines": 44,
-        "path": "scripts/smoke.ts"
       },
       {
         "commits": 2,
@@ -389,42 +359,27 @@
       },
       {
         "commits": 1,
-        "lines": 82,
-        "path": "scripts/voice-demo.py"
-      },
-      {
-        "commits": 1,
-        "lines": 60,
-        "path": "scripts/zoomer-heckle-test.ts"
-      },
-      {
-        "commits": 1,
         "lines": 2,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 4,
-        "lines": 8163,
+        "commits": 5,
+        "lines": 8280,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 6,
+        "commits": 2,
+        "lines": 11,
         "path": "site/package.json"
       },
       {
-        "commits": 1,
-        "lines": 2,
-        "path": "site/src/content/docs/handbook/beginners.md"
-      },
-      {
-        "commits": 3,
-        "lines": 25,
+        "commits": 2,
+        "lines": 23,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 9,
-        "lines": 148,
+        "commits": 6,
+        "lines": 94,
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
@@ -433,13 +388,18 @@
         "path": "site/src/content/docs/handbook/voice.md"
       },
       {
-        "commits": 8,
-        "lines": 83,
+        "commits": 6,
+        "lines": 78,
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 6,
-        "lines": 354,
+        "commits": 1,
+        "lines": 98,
+        "path": "src/capture-schema.ts"
+      },
+      {
+        "commits": 7,
+        "lines": 360,
         "path": "src/capture.ts"
       },
       {
@@ -498,8 +458,8 @@
         "path": "src/character/voice-schema.ts"
       },
       {
-        "commits": 1,
-        "lines": 694,
+        "commits": 2,
+        "lines": 739,
         "path": "src/compass.ts"
       },
       {
@@ -573,8 +533,8 @@
         "path": "src/dataset/provenance.ts"
       },
       {
-        "commits": 5,
-        "lines": 220,
+        "commits": 6,
+        "lines": 319,
         "path": "src/dataset/schema.ts"
       },
       {
@@ -583,34 +543,24 @@
         "path": "src/dataset/validate.ts"
       },
       {
-        "commits": 26,
-        "lines": 1505,
+        "commits": 18,
+        "lines": 1940,
         "path": "src/index.ts"
       },
       {
-        "commits": 13,
-        "lines": 998,
+        "commits": 8,
+        "lines": 725,
         "path": "src/ollama.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 8,
-        "path": "src/prompts/base.ts"
-      },
-      {
-        "commits": 5,
-        "lines": 76,
-        "path": "src/prompts/loader.ts"
       },
       {
         "commits": 1,
         "lines": 2,
-        "path": "src/prompts/moods/cheeky.v1.prompt.ts"
+        "path": "src/prompts/base.ts"
       },
       {
         "commits": 1,
-        "lines": 37,
-        "path": "src/prompts/moods/dry.v2.prompt.ts"
+        "lines": 21,
+        "path": "src/prompts/loader.ts"
       },
       {
         "commits": 1,
@@ -643,33 +593,33 @@
         "path": "src/scorecard/cli.ts"
       },
       {
-        "commits": 2,
-        "lines": 512,
+        "commits": 1,
+        "lines": 143,
         "path": "src/scorecard/rules.ts"
       },
       {
-        "commits": 3,
-        "lines": 243,
+        "commits": 2,
+        "lines": 34,
         "path": "src/scorecard/stats.ts"
       },
       {
-        "commits": 15,
-        "lines": 923,
+        "commits": 11,
+        "lines": 679,
         "path": "src/session.ts"
       },
       {
-        "commits": 12,
-        "lines": 445,
+        "commits": 8,
+        "lines": 356,
         "path": "src/tools/catchphrase.ts"
       },
       {
-        "commits": 15,
-        "lines": 467,
+        "commits": 10,
+        "lines": 315,
         "path": "src/tools/comic_timing.ts"
       },
       {
-        "commits": 14,
-        "lines": 390,
+        "commits": 9,
+        "lines": 288,
         "path": "src/tools/heckle.ts"
       },
       {
@@ -678,13 +628,13 @@
         "path": "src/tools/mood.ts"
       },
       {
-        "commits": 14,
-        "lines": 375,
+        "commits": 10,
+        "lines": 319,
         "path": "src/tools/roast.ts"
       },
       {
-        "commits": 3,
-        "lines": 141,
+        "commits": 4,
+        "lines": 143,
         "path": "src/tools/running_gag.ts"
       },
       {
@@ -698,18 +648,18 @@
         "path": "src/tools/techniques.ts"
       },
       {
-        "commits": 9,
-        "lines": 298,
+        "commits": 7,
+        "lines": 253,
         "path": "src/types.ts"
       },
       {
-        "commits": 12,
-        "lines": 501,
+        "commits": 7,
+        "lines": 328,
         "path": "src/validators.ts"
       },
       {
-        "commits": 2,
-        "lines": 345,
+        "commits": 3,
+        "lines": 513,
         "path": "src/voice/sidecar-bridge.ts"
       },
       {
@@ -808,8 +758,13 @@
         "path": "tests/character-voice-schema.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 437,
+        "commits": 1,
+        "lines": 433,
+        "path": "tests/cli-and-lifecycle.test.ts"
+      },
+      {
+        "commits": 3,
+        "lines": 477,
         "path": "tests/compass.test.ts"
       },
       {
@@ -868,8 +823,8 @@
         "path": "tests/fuzz.test.ts"
       },
       {
-        "commits": 10,
-        "lines": 356,
+        "commits": 9,
+        "lines": 352,
         "path": "tests/index.test.ts"
       },
       {
@@ -878,13 +833,18 @@
         "path": "tests/label-cli-smoke.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 60,
+        "commits": 1,
+        "lines": 31,
         "path": "tests/loader.test.ts"
       },
       {
-        "commits": 13,
-        "lines": 651,
+        "commits": 1,
+        "lines": 332,
+        "path": "tests/ollama-judge.test.ts"
+      },
+      {
+        "commits": 8,
+        "lines": 546,
         "path": "tests/ollama.test.ts"
       },
       {
@@ -898,8 +858,8 @@
         "path": "tests/providers-neon.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 264,
+        "commits": 6,
+        "lines": 296,
         "path": "tests/running_gag.test.ts"
       },
       {
@@ -908,23 +868,23 @@
         "path": "tests/scorecard-cli.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 48,
+        "commits": 1,
+        "lines": 13,
         "path": "tests/scorecard-frozen-prompts.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 250,
+        "commits": 1,
+        "lines": 97,
         "path": "tests/scorecard-rules.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 254,
+        "commits": 1,
+        "lines": 102,
         "path": "tests/scorecard-stats.test.ts"
       },
       {
-        "commits": 10,
-        "lines": 619,
+        "commits": 5,
+        "lines": 286,
         "path": "tests/session.test.ts"
       },
       {
@@ -933,33 +893,43 @@
         "path": "tests/setup.ts"
       },
       {
+        "commits": 1,
+        "lines": 853,
+        "path": "tests/sidecar-bridge-hardening.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 477,
+        "path": "tests/sidekick-react-safety.test.ts"
+      },
+      {
         "commits": 2,
         "lines": 89,
         "path": "tests/techniques.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 132,
+        "commits": 3,
+        "lines": 161,
         "path": "tests/tool-annotations.test.ts"
       },
       {
-        "commits": 16,
-        "lines": 1496,
+        "commits": 11,
+        "lines": 1214,
         "path": "tests/tools.test.ts"
       },
       {
-        "commits": 10,
-        "lines": 725,
+        "commits": 8,
+        "lines": 611,
         "path": "tests/validators.test.ts"
       },
       {
-        "commits": 3,
-        "lines": 29,
+        "commits": 2,
+        "lines": 25,
         "path": "tests/version-alignment.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 283,
+        "commits": 2,
+        "lines": 296,
         "path": "tests/voice-prosody-sidecar.test.ts"
       },
       {
@@ -973,8 +943,8 @@
         "path": "tsconfig.json"
       },
       {
-        "commits": 1,
-        "lines": 8,
+        "commits": 2,
+        "lines": 19,
         "path": "vitest.config.ts"
       }
     ]
@@ -983,9 +953,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-29T05:38:54.396Z",
+  "generatedAt": "2026-12-29T05:46:37.730Z",
   "generatedFrom": {
-    "commit": "b25e05038d10e9669c2e5a460df86b4de3468175"
+    "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -999,349 +969,216 @@
     {
       "a": "CHANGELOG.md",
       "b": "package-lock.json",
-      "either": 24,
-      "shared": 12,
-      "strength": 0.5
+      "either": 17,
+      "shared": 10,
+      "strength": 0.588235
     },
     {
       "a": "CHANGELOG.md",
       "b": "package.json",
-      "either": 24,
-      "shared": 14,
-      "strength": 0.583333
+      "either": 16,
+      "shared": 10,
+      "strength": 0.625
     },
     {
       "a": "CHANGELOG.md",
       "b": "src/index.ts",
-      "either": 26,
-      "shared": 15,
-      "strength": 0.576923
-    },
-    {
-      "a": "README.es.md",
-      "b": "README.fr.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.es.md",
-      "b": "README.hi.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.es.md",
-      "b": "README.it.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.es.md",
-      "b": "README.ja.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.es.md",
-      "b": "README.pt-BR.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.es.md",
-      "b": "README.zh.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.fr.md",
-      "b": "README.hi.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.fr.md",
-      "b": "README.it.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.fr.md",
-      "b": "README.ja.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.fr.md",
-      "b": "README.pt-BR.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.fr.md",
-      "b": "README.zh.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.hi.md",
-      "b": "README.it.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.hi.md",
-      "b": "README.ja.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.hi.md",
-      "b": "README.pt-BR.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.hi.md",
-      "b": "README.zh.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.it.md",
-      "b": "README.ja.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.it.md",
-      "b": "README.pt-BR.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.it.md",
-      "b": "README.zh.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.ja.md",
-      "b": "README.pt-BR.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.ja.md",
-      "b": "README.zh.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "README.pt-BR.md",
-      "b": "README.zh.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "ROADMAP.md",
-      "b": "SHIP_GATE.md",
-      "either": 10,
-      "shared": 6,
-      "strength": 0.6
+      "either": 18,
+      "shared": 11,
+      "strength": 0.611111
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "package-lock.json",
       "b": "package.json",
-      "either": 24,
-      "shared": 16,
-      "strength": 0.666667
+      "either": 15,
+      "shared": 12,
+      "strength": 0.8
+    },
+    {
+      "a": "package.json",
+      "b": "src/index.ts",
+      "either": 19,
+      "shared": 10,
+      "strength": 0.526316
     },
     {
       "a": "src/ollama.ts",
       "b": "src/session.ts",
-      "either": 14,
-      "shared": 7,
+      "either": 8,
+      "shared": 4,
       "strength": 0.5
     },
     {
       "a": "src/ollama.ts",
       "b": "src/tools/catchphrase.ts",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 6,
+      "shared": 4,
+      "strength": 0.666667
     },
     {
       "a": "src/ollama.ts",
       "b": "src/tools/comic_timing.ts",
-      "either": 13,
-      "shared": 9,
-      "strength": 0.692308
-    },
-    {
-      "a": "src/ollama.ts",
-      "b": "src/tools/heckle.ts",
-      "either": 14,
-      "shared": 7,
-      "strength": 0.5
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
     },
     {
       "a": "src/ollama.ts",
       "b": "src/tools/roast.ts",
-      "either": 13,
-      "shared": 8,
-      "strength": 0.615385
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
     },
     {
-      "a": "src/ollama.ts",
-      "b": "tests/ollama.test.ts",
-      "either": 14,
-      "shared": 7,
+      "a": "src/session.ts",
+      "b": "src/tools/catchphrase.ts",
+      "either": 8,
+      "shared": 4,
       "strength": 0.5
     },
     {
       "a": "src/session.ts",
       "b": "src/tools/comic_timing.ts",
-      "either": 15,
-      "shared": 8,
-      "strength": 0.533333
+      "either": 9,
+      "shared": 5,
+      "strength": 0.555556
+    },
+    {
+      "a": "src/session.ts",
+      "b": "src/validators.ts",
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
     },
     {
       "a": "src/tools/catchphrase.ts",
       "b": "src/tools/comic_timing.ts",
-      "either": 12,
-      "shared": 9,
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
+    },
+    {
+      "a": "src/tools/catchphrase.ts",
+      "b": "src/tools/heckle.ts",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "src/tools/catchphrase.ts",
+      "b": "src/tools/roast.ts",
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
+    },
+    {
+      "a": "src/tools/comic_timing.ts",
+      "b": "src/tools/heckle.ts",
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
+    },
+    {
+      "a": "src/tools/comic_timing.ts",
+      "b": "src/tools/roast.ts",
+      "either": 8,
+      "shared": 6,
       "strength": 0.75
     },
     {
-      "a": "src/tools/catchphrase.ts",
-      "b": "src/tools/heckle.ts",
-      "either": 12,
-      "shared": 8,
-      "strength": 0.666667
-    },
-    {
-      "a": "src/tools/catchphrase.ts",
-      "b": "src/tools/roast.ts",
-      "either": 11,
-      "shared": 9,
-      "strength": 0.818182
+      "a": "src/tools/comic_timing.ts",
+      "b": "src/types.ts",
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
     },
     {
       "a": "src/tools/comic_timing.ts",
-      "b": "src/tools/heckle.ts",
-      "either": 14,
-      "shared": 9,
-      "strength": 0.642857
-    },
-    {
-      "a": "src/tools/comic_timing.ts",
-      "b": "src/tools/roast.ts",
-      "either": 13,
-      "shared": 10,
-      "strength": 0.769231
+      "b": "tests/tools.test.ts",
+      "either": 10,
+      "shared": 5,
+      "strength": 0.5
     },
     {
       "a": "src/tools/heckle.ts",
       "b": "src/tools/roast.ts",
-      "either": 12,
-      "shared": 10,
+      "either": 7,
+      "shared": 6,
+      "strength": 0.857143
+    },
+    {
+      "a": "src/tools/heckle.ts",
+      "b": "src/types.ts",
+      "either": 6,
+      "shared": 5,
       "strength": 0.833333
     },
     {
-      "a": "src/tools/heckle.ts",
-      "b": "src/types.ts",
-      "either": 11,
-      "shared": 7,
-      "strength": 0.636364
-    },
-    {
-      "a": "src/tools/heckle.ts",
-      "b": "tests/tools.test.ts",
-      "either": 16,
-      "shared": 8,
-      "strength": 0.5
-    },
-    {
       "a": "src/tools/roast.ts",
       "b": "src/types.ts",
-      "either": 11,
-      "shared": 7,
-      "strength": 0.636364
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
     },
     {
       "a": "src/tools/roast.ts",
       "b": "tests/tools.test.ts",
-      "either": 16,
-      "shared": 8,
+      "either": 10,
+      "shared": 5,
       "strength": 0.5
+    },
+    {
+      "a": "tests/tools.test.ts",
+      "b": "tests/validators.test.ts",
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 46.25,
+    "appliedChangesetLimit": 46.75,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1350,16 +1187,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-13T16:40:07-05:00",
-    "inScopeFiles": 185,
+    "headDate": "2026-12-29T00:45:05-05:00",
+    "inScopeFiles": 187,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 88,
+    "qualifyingCommits": 73,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-16T21:40:07.000Z",
+    "since": "2026-07-02T05:45:05.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -1375,7 +1212,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 9,
+    "sourceFilesReachingStrongFloor": 1,
     "strength": 0.5,
     "windowDays": 180
   },
