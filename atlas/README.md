@@ -1,20 +1,22 @@
 # sensor-humor: how it works
 
-Mapped at 2026-12-13 from commit 733143c by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit b25e050 by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly TypeScript (104 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.
+8 parts, mostly TypeScript (107 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.
 
-## What changed since 2026-12-13 (7a573b8)
+## What changed since 2026-12-13 (733143c)
 
-- src/index.ts is now also read by tests/compass.test.ts.
-- 1 file changed content, across 1 part.
+- CI now also runs tests/ollama-judge.test.ts and tests/sidekick-react-safety.test.ts.
+- Release now also runs tests/ollama-judge.test.ts and tests/sidekick-react-safety.test.ts.
+- src/dataset/ is now read by tsconfig.build.json.
+- 3 files added and 6 changed content, across 4 parts.
 
 ## What comes in
 
-1. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 31 more; builds src/. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
-2. **CI.** On a pull request; on a push touching 14 paths; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 31 more; builds src/.
+1. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 33 more; builds src/. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
+2. **CI.** On a pull request; on a push touching 14 paths; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 33 more; builds src/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`29 7 * * 4`), Thursday at 07:29 UTC; or by hand. Runs no file this map can see.
 5. **@mcptoolshop/sensor-humor** (the package people import). Loads src/index.ts and src/compass.ts.
@@ -22,7 +24,7 @@ Mapped at 2026-12-13 from commit 733143c by Atlas 1.28.0.
 
 ## What happens through Release
 
-1. The workflow runs scripts/check-pack.mjs in scripts and 33 files in tests; it builds src/ in src.
+1. The workflow runs scripts/check-pack.mjs in scripts and 35 files in tests; it builds src/ in src.
 2. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
 3. It uploads dist-tarballs/* and files named at run time to the release.
 4. It publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false).
@@ -33,7 +35,7 @@ Release writes nothing this map can see.
 
 ## The other doors
 
-**CI** runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 31 more, builds src/, uploads coverage to Codecov, and scans for secrets with TruffleHog.
+**CI** runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 33 more, builds src/, uploads coverage to Codecov, and scans for secrets with TruffleHog.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
