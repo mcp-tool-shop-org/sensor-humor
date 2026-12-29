@@ -177,8 +177,17 @@ describe('Wave 3: ComedicVoiceDirective v2, SSML-lite compiler, Sidecar Bridge &
     ).toThrow(/Refusing to send SENSOR_HUMOR_SOUNDBOARD_TOKEN over unencrypted http:\/\//);
 
     expect(() =>
-      validateSidecarEndpointSecurity('http://127.0.0.1:11435/mcp', 'secret-token'),
-    ).not.toThrow();
+      validateSidecarEndpointSecurity('http://127.example.com:11435/mcp', 'dummy-marker-token'),
+    ).toThrow(/Refusing to send SENSOR_HUMOR_SOUNDBOARD_TOKEN over unencrypted http:\/\//);
+
+    for (const loopbackUrl of [
+      'http://127.0.0.1:11435/mcp',
+      'http://127.0.0.2:11435/mcp',
+      'http://localhost:11435/mcp',
+      'http://[::1]:11435/mcp',
+    ]) {
+      expect(() => validateSidecarEndpointSecurity(loopbackUrl, 'secret-token')).not.toThrow();
+    }
 
     const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
     const mockInvoker: SidecarInvoker = {

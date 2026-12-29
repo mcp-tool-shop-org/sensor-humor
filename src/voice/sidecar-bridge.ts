@@ -15,6 +15,8 @@
  * - Graceful degradation: sidecar errors NEVER fail the comedy tool response.
  */
 
+import { createHash } from 'node:crypto';
+import { isIPv4 } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { ComedicVoiceDirective } from '@mcptoolshop/voice-soundboard-core';
@@ -23,14 +25,76 @@ import { splitDirectiveTwoChunks } from '../character/ssml-compiler.js';
 
 const DEFAULT_SIDECAR_TIMEOUT_MS = 12_000;
 
+export type VoiceSpeakToolArgs = {
+  text: string;
+  mood: ComedicVoiceDirective['mood'];
+  directive: ComedicVoiceDirective;
+  sfx: boolean;
+};
+
+export type VoiceInnerMonologueToolArgs = {
+  text: string;
+  category: 'observation';
+};
+
+export type SidecarToolName = 'voice_speak' | 'voice_inner_monologue';
+export type SidecarToolArgs = VoiceSpeakToolArgs | VoiceInnerMonologueToolArgs;
+
+export interface SidecarToolResult {
+  payload: Record<string, unknown>;
+  isError: boolean;
+}
+
 export interface SidecarInvoker {
-  callTool(name: string, args: Record<string, unknown>): Promise<{ payload: Record<string, unknown>; isError: boolean }>;
+  callTool(name: 'voice_speak', args: VoiceSpeakToolArgs): Promise<SidecarToolResult>;
+  callTool(name: 'voice_inner_monologue', args: VoiceInnerMonologueToolArgs): Promise<SidecarToolResult>;
+  callTool(name: SidecarToolName, args: SidecarToolArgs): Promise<SidecarToolResult>;
   close?(): Promise<void>;
+}
+
+function buildVoiceSpeakArgs(directive: ComedicVoiceDirective): VoiceSpeakToolArgs {
+  return {
+    text: directive.ssmlLiteText,
+    mood: directive.mood,
+    directive,
+    sfx: Boolean(directive.sfx),
+  };
+}
+
+function serializeSidecarToolArgs(args: SidecarToolArgs): Record<string, unknown> {
+  if ('directive' in args) {
+    return {
+      text: args.text,
+      mood: args.mood,
+      directive: args.directive,
+      sfx: args.sfx,
+    };
+  }
+  return {
+    text: args.text,
+    category: args.category,
+  };
+}
+
+function isTextContentBlock(value: unknown): value is { type: 'text'; text: string } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    value.type === 'text' &&
+    'text' in value &&
+    typeof value.text === 'string'
+  );
 }
 
 function isLoopbackHostname(hostname: string): boolean {
   const h = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
-  return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h.startsWith('127.');
+  return (
+    h === 'localhost' ||
+    h === '::1' ||
+    h === '0:0:0:0:0:0:0:1' ||
+    (isIPv4(h) && h.startsWith('127.'))
+  );
 }
 
 export function getSidecarUrl(): string | undefined {
@@ -101,17 +165,19 @@ async function createStreamableHttpInvoker(endpoint: URL, token?: string): Promi
   await client.connect(transport);
 
   return {
-    async callTool(name: string, args: Record<string, unknown>) {
-      const res = await client.callTool({ name, arguments: args });
+    async callTool(name: SidecarToolName, args: SidecarToolArgs): Promise<SidecarToolResult> {
+      const res = await client.callTool({ name, arguments: serializeSidecarToolArgs(args) });
       const contentArr = Array.isArray(res.content) ? res.content : [];
-      const firstText = contentArr.find(
-        (c): c is { type: 'text'; text: string } =>
-          typeof c === 'object' && c !== null && 'type' in c && c.type === 'text' && typeof (c as { text?: unknown }).text === 'string',
-      )?.text;
+      const firstText = contentArr.find(isTextContentBlock)?.text;
       let payload: Record<string, unknown> = {};
       if (firstText) {
         try {
-          payload = JSON.parse(firstText) as Record<string, unknown>;
+          const parsed: unknown = JSON.parse(firstText);
+          if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+            payload = Object.fromEntries(Object.entries(parsed));
+          } else {
+            payload = { raw: firstText };
+          }
         } catch {
           payload = { raw: firstText };
         }
@@ -127,13 +193,16 @@ async function createStreamableHttpInvoker(endpoint: URL, token?: string): Promi
 async function getOrConnectInvoker(urlStr: string, token?: string): Promise<SidecarInvoker> {
   if (testInvokerOverride) return testInvokerOverride;
   const endpoint = validateSidecarEndpointSecurity(urlStr, token);
-  const key = `${endpoint.href}|${token ? 'auth' : 'noauth'}`;
+  const tokenDigest = token ? createHash('sha256').update(token).digest('hex') : 'noauth';
+  const key = `${endpoint.href}|${tokenDigest}`;
   if (cachedInvoker && cachedClientKey === key) {
     return cachedInvoker;
   }
   if (cachedInvoker?.close) {
     await cachedInvoker.close().catch(() => undefined);
   }
+  cachedInvoker = null;
+  cachedClientKey = null;
   const invoker = await createStreamableHttpInvoker(endpoint, token);
   cachedClientKey = key;
   cachedInvoker = invoker;
@@ -222,7 +291,7 @@ export async function maybeSynthesizeViaSidecar(
           text: directive.subtext.slice(0, 500),
           category: 'observation',
         })
-        .catch(() => ({ payload: {} as Record<string, unknown>, isError: true }));
+        .catch((): SidecarToolResult => ({ payload: {}, isError: true }));
       subtextEmitted = !monoRes.isError && Boolean(monoRes.payload.accepted ?? true);
     }
 
@@ -253,12 +322,7 @@ export async function maybeSynthesizeViaSidecar(
       // deterministically prioritize chunk 1 (cutting TTFA in half while chunk 2 synthesizes well
       // inside chunk 1's ~2s playback window, and working seamlessly at default --max-concurrent=1).
       const res1 = await withTimeout(
-        invoker.callTool('voice_speak', {
-          text: setupDirective.ssmlLiteText,
-          mood: setupDirective.mood,
-          directive: setupDirective as unknown as Record<string, unknown>,
-          sfx: Boolean(setupDirective.sfx),
-        }),
+        invoker.callTool('voice_speak', buildVoiceSpeakArgs(setupDirective)),
         timeoutMs,
       );
       const ttfaMs = Math.round(performance.now() - startedAt);
@@ -266,23 +330,51 @@ export async function maybeSynthesizeViaSidecar(
         throw new Error(String(res1.payload.message ?? res1.payload.code ?? 'Sidecar chunk 1 failed'));
       }
 
-      const res2 = await withTimeout(
-        invoker.callTool('voice_speak', {
-          text: punchDirective.ssmlLiteText,
-          mood: punchDirective.mood,
-          directive: punchDirective as unknown as Record<string, unknown>,
-          sfx: Boolean(punchDirective.sfx),
-        }),
-        timeoutMs,
+      const p1 =
+        typeof res1.payload.audioPath === 'string' && res1.payload.audioPath.length > 0
+          ? res1.payload.audioPath
+          : undefined;
+      const dur1 = typeof res1.payload.durationMs === 'number' ? res1.payload.durationMs : 0;
+      const voiceUsed1 = String(
+        res1.payload.voiceUsed ?? directive.prosody.engineHints?.kokoro?.voice ?? 'unknown',
       );
-      if (res2.isError) {
-        throw new Error(String(res2.payload.message ?? res2.payload.code ?? 'Sidecar chunk 2 failed'));
+      const traceId1 = typeof res1.payload.traceId === 'string' ? res1.payload.traceId : undefined;
+
+      let res2: SidecarToolResult;
+      try {
+        res2 = await withTimeout(
+          invoker.callTool('voice_speak', buildVoiceSpeakArgs(punchDirective)),
+          timeoutMs,
+        );
+        if (res2.isError) {
+          throw new Error(String(res2.payload.message ?? res2.payload.code ?? 'Sidecar chunk 2 failed'));
+        }
+      } catch (chunk2Err) {
+        if (!testInvokerOverride) {
+          await shutdownSidecarBridge();
+        }
+        const reason = chunk2Err instanceof Error ? chunk2Err.message : String(chunk2Err);
+        if (process.env.SENSOR_HUMOR_DEBUG === 'true') {
+          console.error(`[sensor-humor] Sidecar chunk 2 skipped/degraded: ${reason}`);
+        }
+        return {
+          ...(p1 ? { audio_path: p1, audio_paths: [p1] } : {}),
+          duration_ms: dur1,
+          ttfa_ms: ttfaMs,
+          chunks: 1,
+          voice_used: voiceUsed1,
+          ...(traceId1 ? { trace_id: traceId1 } : {}),
+          ...(subtextEmitted ? { subtext_emitted: true } : {}),
+          degraded_audio: true,
+          degraded_audio_reason: reason,
+        };
       }
 
-      const p1 = typeof res1.payload.audioPath === 'string' ? res1.payload.audioPath : undefined;
-      const p2 = typeof res2.payload.audioPath === 'string' ? res2.payload.audioPath : undefined;
+      const p2 =
+        typeof res2.payload.audioPath === 'string' && res2.payload.audioPath.length > 0
+          ? res2.payload.audioPath
+          : undefined;
       const audioPaths = [p1, p2].filter((p): p is string => Boolean(p));
-      const dur1 = typeof res1.payload.durationMs === 'number' ? res1.payload.durationMs : 0;
       const dur2 = typeof res2.payload.durationMs === 'number' ? res2.payload.durationMs : 0;
 
       return {
@@ -291,20 +383,15 @@ export async function maybeSynthesizeViaSidecar(
         duration_ms: dur1 + dur2,
         ttfa_ms: ttfaMs,
         chunks: 2,
-        voice_used: String(res1.payload.voiceUsed ?? directive.prosody.engineHints?.kokoro?.voice ?? 'unknown'),
-        ...(typeof res1.payload.traceId === 'string' ? { trace_id: res1.payload.traceId } : {}),
+        voice_used: voiceUsed1,
+        ...(traceId1 ? { trace_id: traceId1 } : {}),
         ...(subtextEmitted ? { subtext_emitted: true } : {}),
       };
     }
 
     // Single-chunk synthesis
     const singleRes = await withTimeout(
-      invoker.callTool('voice_speak', {
-        text: directive.ssmlLiteText,
-        mood: directive.mood,
-        directive: directive as unknown as Record<string, unknown>,
-        sfx: Boolean(directive.sfx),
-      }),
+      invoker.callTool('voice_speak', buildVoiceSpeakArgs(directive)),
       timeoutMs,
     );
     const ttfaMs = Math.round(performance.now() - startedAt);
@@ -312,7 +399,10 @@ export async function maybeSynthesizeViaSidecar(
       throw new Error(String(singleRes.payload.message ?? singleRes.payload.code ?? 'Sidecar synthesis failed'));
     }
 
-    const audioPath = typeof singleRes.payload.audioPath === 'string' ? singleRes.payload.audioPath : undefined;
+    const audioPath =
+      typeof singleRes.payload.audioPath === 'string' && singleRes.payload.audioPath.length > 0
+        ? singleRes.payload.audioPath
+        : undefined;
     return {
       ...(audioPath ? { audio_path: audioPath, audio_paths: [audioPath] } : {}),
       duration_ms: typeof singleRes.payload.durationMs === 'number' ? singleRes.payload.durationMs : 0,
