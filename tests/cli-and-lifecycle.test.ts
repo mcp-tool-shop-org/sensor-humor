@@ -5,6 +5,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { isolatePersistEnv, restorePersistEnv, snapshotPersistEnv } from './setup.js';
 import {
   attachStdioLifecycle,
@@ -337,6 +339,28 @@ describe('idempotent stdio EOF and signal lifecycle teardown (4f43139e)', () => 
 });
 
 describe('real spawned CLI entrypoint checks (dist/index.js)', () => {
+  it('advertises the package version during the stdio handshake', async () => {
+    const { version } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: cliEntryArgs([]),
+      cwd: REPO_ROOT,
+      env: {
+        SENSOR_HUMOR_PROVIDER: 'ollama',
+        OLLAMA_HOST: 'http://127.0.0.1:1',
+        SENSOR_HUMOR_PERSIST: 'false',
+      },
+      stderr: 'pipe',
+    });
+    const client = new Client({ name: 'version-check', version: '1.0.0' });
+    try {
+      await client.connect(transport, { timeout: 10_000 });
+      expect(client.getServerVersion()).toMatchObject({ name: 'sensor-humor', version });
+    } finally {
+      await client.close();
+    }
+  }, 15_000);
+
   it('exits 0 on -v, -V, --version, --help and lists SENSOR_HUMOR_* env vars on stdout', () => {
     for (const flag of ['-v', '-V', '--version']) {
       const res = spawnSync(process.execPath, cliEntryArgs([flag]), {
@@ -422,6 +446,7 @@ describe('real spawned CLI entrypoint checks (dist/index.js)', () => {
 
     expect(result.code).toBe(0);
     expect(result.stdout).toBe('');
+    expect(result.stderr.split(/\r?\n/)).toContain(`[sensor-humor] MCP server v${SERVER_VERSION} running on stdio`);
     expect(result.stderr).toContain('[sensor-humor] Shutting down...');
   });
 
