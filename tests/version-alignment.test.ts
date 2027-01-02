@@ -46,4 +46,18 @@ describe('version alignment', () => {
     expect(sidecarMatch, 'sidecar client version literal not found in src/voice/sidecar-bridge.ts').not.toBeNull();
     expect(sidecarMatch![1]).toBe(pkg.version);
   });
+
+  it('server.json MCP Registry manifest aligns with package.json', () => {
+    const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'server.json'), 'utf-8')) as {
+      name: string;
+      version: string;
+      packages: Array<{ identifier: string; version: string; registryType: string }>;
+    };
+    expect(pkg.mcpName).toBe('io.github.mcp-tool-shop-org/sensor-humor');
+    expect(manifest.name).toBe(pkg.mcpName);
+    expect(manifest.version).toBe(pkg.version);
+    expect(manifest.packages[0]?.registryType).toBe('npm');
+    expect(manifest.packages[0]?.identifier).toBe(pkg.name);
+    expect(manifest.packages[0]?.version).toBe(pkg.version);
+  });
 });
