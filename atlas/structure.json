@@ -669,11 +669,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "1d0df3941ffd70c7b5483210153a5c18f64bc6bcd5f6a96439ffd57a226ac5fd",
+          "hash": "3e7d779f3af9a3743469bfe8554767d10d9a61df92f8c3869a8132aea2bbf336",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "9a4b8f585c085bbf3a200e4e9c557b7bf182f68259f89ec1d8e28d7e5a6e34b9",
+          "hash": "aefa1d81e91e07c22ddc8f67f5092b7e3a4267d73ed09a28242250c8291c929a",
           "path": "site/package.json"
         },
         {
@@ -1636,80 +1636,80 @@
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 209
+              "line": 211
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 237
+              "line": 239
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 281
+              "line": 283
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 328
+              "line": 330
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 371
+              "line": 373
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 408
+              "line": 410
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 443
+              "line": 445
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 481
+              "line": 483
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 520
+              "line": 522
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 636
+              "line": 638
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 680
+              "line": 682
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 712
+              "line": 714
             },
             {
               "in": "runCliSubcommand",
               "kind": "catch",
-              "line": 867
+              "line": 869
             },
             {
               "in": "shutdown",
               "kind": "catch",
-              "line": 954
+              "line": 956
             },
             {
               "in": "isDirectExecution",
               "kind": "catch",
-              "line": 1015
+              "line": 1017
             }
           ],
-          "hash": "bf300d64054095509a519cbe261812c65d40360597794c520f0228ee92b3b6ba",
+          "hash": "45c8bc398b9bcaa50260ba9bbc2346e869947fef1a31f1625222df30f2973bee",
           "importNames": [
             {
               "form": "import",
@@ -1786,7 +1786,7 @@
             {
               "calls": [
                 {
-                  "line": 171,
+                  "line": 173,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1794,7 +1794,7 @@
                   }
                 },
                 {
-                  "line": 182,
+                  "line": 184,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1802,7 +1802,7 @@
                   }
                 },
                 {
-                  "line": 252,
+                  "line": 254,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1810,7 +1810,7 @@
                   }
                 },
                 {
-                  "line": 296,
+                  "line": 298,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1818,7 +1818,7 @@
                   }
                 },
                 {
-                  "line": 300,
+                  "line": 302,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1834,14 +1834,14 @@
             {
               "calls": [
                 {
-                  "line": 723,
+                  "line": 725,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
                   }
                 },
                 {
-                  "line": 724,
+                  "line": 726,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1849,7 +1849,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 745,
+                  "line": 747,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1857,7 +1857,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 751,
+                  "line": 753,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1873,7 +1873,7 @@
               "calls": [
                 {
                   "branch": "argv[0] === 'compass'",
-                  "line": 836,
+                  "line": 838,
                   "name": "runCompassCliArgs",
                   "target": {
                     "file": "src/compass.ts"
@@ -1888,18 +1888,18 @@
             {
               "calls": [
                 {
-                  "line": 985,
+                  "line": 987,
                   "name": "on",
                   "target": null
                 },
                 {
-                  "line": 928,
+                  "line": 930,
                   "name": "off",
                   "target": null,
                   "via": "detach"
                 },
                 {
-                  "line": 944,
+                  "line": 946,
                   "name": "exit",
                   "target": null,
                   "via": "shutdown"
@@ -1914,7 +1914,7 @@
               "calls": [
                 {
                   "branch": "argv[0] === 'compass'",
-                  "line": 836,
+                  "line": 838,
                   "name": "runCompassCliArgs",
                   "target": {
                     "file": "src/compass.ts"
@@ -1922,7 +1922,7 @@
                   "via": "runCliSubcommand"
                 },
                 {
-                  "line": 171,
+                  "line": 173,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1931,7 +1931,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 182,
+                  "line": 184,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1940,7 +1940,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 252,
+                  "line": 254,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1949,7 +1949,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 296,
+                  "line": 298,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1958,7 +1958,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 300,
+                  "line": 302,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1967,7 +1967,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 723,
+                  "line": 725,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2007,7 +2007,7 @@
                       }
                     }
                   ],
-                  "line": 724,
+                  "line": 726,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2016,7 +2016,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 745,
+                  "line": 747,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2025,7 +2025,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 751,
+                  "line": 753,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2033,19 +2033,19 @@
                   "via": "checkOllamaHealth"
                 },
                 {
-                  "line": 985,
+                  "line": 987,
                   "name": "on",
                   "target": null,
                   "via": "attachStdioLifecycle"
                 },
                 {
-                  "line": 928,
+                  "line": 930,
                   "name": "off",
                   "target": null,
                   "via": "detach"
                 },
                 {
-                  "line": 944,
+                  "line": 946,
                   "name": "exit",
                   "target": null,
                   "via": "shutdown"
@@ -3528,8 +3528,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 7,
-      "dynamicSpawnsInTests": 7,
+      "dynamicSpawns": 8,
+      "dynamicSpawnsInTests": 8,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -3683,7 +3683,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "f21b09ae179a00b80c00bfe91f278148b5c931f9c49466bbd579061aa6a911ce",
+          "hash": "a544e084d4d6a947f187e0a2d27f94165931e281c573fa13208895e455c1cd5a",
           "importNames": [
             {
               "form": "import",
@@ -3711,6 +3711,30 @@
               "purl": "pkg:npm/vitest",
               "specifier": "vitest",
               "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "Client"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/index.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "StdioClientTransport"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/client/stdio.js",
+              "typeOnly": false
             }
           ],
           "importOrder": [
@@ -3724,6 +3748,10 @@
             "tests/setup.ts"
           ],
           "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
+            },
             {
               "manifest": "package.json",
               "purl": "pkg:npm/vitest"
@@ -4243,7 +4271,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "05d816bd5f3925dc16aa60693069cbb38d15ead70c841319729c7d75ab90097d",
+          "hash": "360274b0428de39e18a715f472b73a7147f9a2c0e6d32e28e1526095f874a7bb",
           "importNames": [
             {
               "form": "import",
@@ -4286,7 +4314,7 @@
             },
             {
               "form": "dynamic",
-              "line": 199,
+              "line": 201,
               "names": [
                 {
                   "name": "McpServer"
@@ -4298,7 +4326,7 @@
             },
             {
               "form": "dynamic",
-              "line": 268,
+              "line": 270,
               "names": [
                 {
                   "name": "McpServer"
@@ -5102,7 +5130,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "7f90278d4882a42b13748dd102a1bd8a3f5262db10eb8aa51e06e062f80c7be4",
+          "hash": "29401318d019db02f81c74d8ef4b51749c0bbed3f1a7f211bad1cc0a1885227c",
           "importNames": [
             {
               "form": "import",
@@ -7110,7 +7138,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8",
+    "commit": "1a32e5e93e2b39c99925ad7daee0a172520a3136",
     "tracked": 182
   },
   "landings": [
@@ -7151,6 +7179,12 @@
         {
           "by": "tests/cli-and-lifecycle.test.ts",
           "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "tests/cli-and-lifecycle.test.ts",
+          "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
         },

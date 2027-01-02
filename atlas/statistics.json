@@ -101,7 +101,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 35,
+      "qualifyingSourceCommits": 36,
       "rebaseline": null
     },
     {
@@ -135,7 +135,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 38,
+      "qualifyingSourceCommits": 39,
       "rebaseline": null
     }
   ],
@@ -188,8 +188,8 @@
         "path": ".polyglot-pins.json"
       },
       {
-        "commits": 15,
-        "lines": 154,
+        "commits": 16,
+        "lines": 165,
         "path": "CHANGELOG.md"
       },
       {
@@ -263,8 +263,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 15,
-        "lines": 481,
+        "commits": 16,
+        "lines": 523,
         "path": "atlas/README.md"
       },
       {
@@ -273,18 +273,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 15,
-        "lines": 1746,
+        "commits": 16,
+        "lines": 1866,
         "path": "atlas/page.json"
       },
       {
-        "commits": 15,
-        "lines": 4604,
+        "commits": 16,
+        "lines": 5315,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 15,
-        "lines": 12858,
+        "commits": 16,
+        "lines": 13299,
         "path": "atlas/structure.json"
       },
       {
@@ -303,13 +303,13 @@
         "path": "eslint.config.mjs"
       },
       {
-        "commits": 16,
-        "lines": 5556,
+        "commits": 17,
+        "lines": 5560,
         "path": "package-lock.json"
       },
       {
-        "commits": 15,
-        "lines": 55,
+        "commits": 16,
+        "lines": 57,
         "path": "package.json"
       },
       {
@@ -543,8 +543,8 @@
         "path": "src/dataset/validate.ts"
       },
       {
-        "commits": 18,
-        "lines": 1940,
+        "commits": 19,
+        "lines": 1946,
         "path": "src/index.ts"
       },
       {
@@ -658,8 +658,8 @@
         "path": "src/validators.ts"
       },
       {
-        "commits": 3,
-        "lines": 513,
+        "commits": 4,
+        "lines": 515,
         "path": "src/voice/sidecar-bridge.ts"
       },
       {
@@ -758,8 +758,8 @@
         "path": "tests/character-voice-schema.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 433,
+        "commits": 2,
+        "lines": 458,
         "path": "tests/cli-and-lifecycle.test.ts"
       },
       {
@@ -953,9 +953,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-29T05:46:37.730Z",
+  "generatedAt": "2027-01-02T04:15:15.537Z",
   "generatedFrom": {
-    "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8"
+    "commit": "1a32e5e93e2b39c99925ad7daee0a172520a3136"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -969,79 +969,79 @@
     {
       "a": "CHANGELOG.md",
       "b": "package-lock.json",
-      "either": 17,
-      "shared": 10,
-      "strength": 0.588235
-    },
-    {
-      "a": "CHANGELOG.md",
-      "b": "package.json",
-      "either": 16,
-      "shared": 10,
-      "strength": 0.625
-    },
-    {
-      "a": "CHANGELOG.md",
-      "b": "src/index.ts",
       "either": 18,
       "shared": 11,
       "strength": 0.611111
     },
     {
+      "a": "CHANGELOG.md",
+      "b": "package.json",
+      "either": 17,
+      "shared": 11,
+      "strength": 0.647059
+    },
+    {
+      "a": "CHANGELOG.md",
+      "b": "src/index.ts",
+      "either": 19,
+      "shared": 12,
+      "strength": 0.631579
+    },
+    {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 11,
-      "shared": 11,
+      "either": 12,
+      "shared": 12,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 11,
-      "shared": 11,
+      "either": 12,
+      "shared": 12,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 12,
+      "shared": 12,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 11,
-      "shared": 11,
+      "either": 12,
+      "shared": 12,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 12,
+      "shared": 12,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 12,
+      "shared": 12,
       "strength": 1
     },
     {
       "a": "package-lock.json",
       "b": "package.json",
-      "either": 15,
-      "shared": 12,
-      "strength": 0.8
+      "either": 16,
+      "shared": 13,
+      "strength": 0.8125
     },
     {
       "a": "package.json",
       "b": "src/index.ts",
-      "either": 19,
-      "shared": 10,
-      "strength": 0.526316
+      "either": 20,
+      "shared": 11,
+      "strength": 0.55
     },
     {
       "a": "src/ollama.ts",
@@ -1187,16 +1187,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-29T00:45:05-05:00",
+    "headDate": "2026-12-30T01:55:50-05:00",
     "inScopeFiles": 187,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 73,
+    "qualifyingCommits": 75,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-02T05:45:05.000Z",
+    "since": "2026-07-03T06:55:50.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

@@ -137,7 +137,9 @@ function toolError(err: unknown) {
   };
   if (process.env.SENSOR_HUMOR_DEBUG === 'true') body.cause = e.name;
   return {
+    // Keep the original flat JSON text for clients that parse content[0].
     content: [{ type: 'text' as const, text: JSON.stringify(body, null, 2) }],
+    structuredContent: { ok: false, error: body },
     isError: true,
   };
 }
