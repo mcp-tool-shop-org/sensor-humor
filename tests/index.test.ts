@@ -137,10 +137,12 @@ describe('index module', () => {
       expect(handler, `handler for ${name} should be registered`).toBeDefined();
       const result = (await handler!({}, {})) as {
         isError?: boolean;
+        structuredContent?: unknown;
         content: Array<{ type: string; text: string }>;
       };
       expect(result.isError, `${name} must flag isError`).toBe(true);
       const body = JSON.parse(result.content[0].text);
+      expect(result.structuredContent).toEqual({ ok: false, error: body });
       // Structured Error Shape: { code, message, hint, retryable }
       expect(typeof body.code).toBe('string');
       expect(typeof body.message).toBe('string');

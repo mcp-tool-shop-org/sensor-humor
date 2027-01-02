@@ -37,81 +37,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 0,
       "assigned": 0,
-      "changed": 14,
+      "changed": 6,
       "moved": 0,
-      "parts": 4,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs tests/cli-and-lifecycle.test.ts and tests/sidecar-bridge-hardening.test.ts.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "tests/cli-and-lifecycle.test.ts",
-          "tests/sidecar-bridge-hardening.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs tests/cli-and-lifecycle.test.ts and tests/sidecar-bridge-hardening.test.ts.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "tests/cli-and-lifecycle.test.ts",
-          "tests/sidecar-bridge-hardening.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "package.json is now also read by tests/cli-and-lifecycle.test.ts.",
-        "subjects": [
-          "package.json",
-          "tests/cli-and-lifecycle.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "src/index.ts is now also read by tests/cli-and-lifecycle.test.ts.",
-        "subjects": [
-          "src/index.ts",
-          "tests/cli-and-lifecycle.test.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/index.ts, `main` gained a step, `on`, before `off`.",
-        "subjects": [
-          "src/index.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/index.ts, `main` gained a step, `off`, before `exit`.",
-        "subjects": [
-          "src/index.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/index.ts, `main` gained a step, `exit`, after `off`.",
-        "subjects": [
-          "src/index.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "2 files added and 14 changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-29; 6 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b25e05038d10e9669c2e5a460df86b4de3468175",
-      "generatedAt": "2026-12-29T05:38:54.396Z"
+      "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8",
+      "generatedAt": "2026-12-29T05:46:37.730Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -195,7 +140,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8",
+  "commit": "1a32e5e93e2b39c99925ad7daee0a172520a3136",
   "defaultBranch": "main",
   "derived": "8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
   "doors": [
@@ -523,13 +468,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T05:46:37.730Z",
+  "generatedAt": "2027-01-02T04:15:15.537Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
     "5 writes and 19 reads go to a path their caller passes, not to this repository.",
     "3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.",
-    "7 commands are built at run time and not followed, all of them in tests.",
+    "8 commands are built at run time and not followed, all of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/release.yml",

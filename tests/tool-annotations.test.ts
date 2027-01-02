@@ -63,6 +63,36 @@ async function listToolsViaProtocol() {
   }
 }
 
+describe('tools/call error results', () => {
+  it('returns machine-readable errors alongside the original flat JSON text', async () => {
+    const server = createServer();
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'error-contract-test', version: '0.0.0' });
+    try {
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+      const result = await client.callTool({
+        name: 'running_gag',
+        arguments: { setup: '', tag: 'weather' },
+      });
+      expect(result.isError).toBe(true);
+      const content = result.content as Array<{ type: string; text: string }>;
+      expect(content[0].type).toBe('text');
+      const body = JSON.parse(content[0].text);
+      expect(body).toMatchObject({
+        code: 'validation',
+        message: expect.any(String),
+        hint: expect.any(String),
+        retryable: false,
+      });
+      expect(result.structuredContent).toEqual({ ok: false, error: body });
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+});
+
 describe('tools/list annotation hints', () => {
   it('emits all four explicit boolean hints on 100% of registered tools', async () => {
     const tools = await listToolsViaProtocol();

@@ -1,21 +1,14 @@
 # sensor-humor: how it works
 
-Mapped at 2026-12-29 from commit 7a229eb by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 1a32e5e by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.
 
-## What changed since 2026-12-29 (b25e050)
+## What changed since 2026-12-29 (7a229eb)
 
-- CI now also runs tests/cli-and-lifecycle.test.ts and tests/sidecar-bridge-hardening.test.ts.
-- Release now also runs tests/cli-and-lifecycle.test.ts and tests/sidecar-bridge-hardening.test.ts.
-- package.json is now also read by tests/cli-and-lifecycle.test.ts.
-- src/index.ts is now also read by tests/cli-and-lifecycle.test.ts.
-- In src/index.ts, `main` gained a step, `on`, before `off`.
-- In src/index.ts, `main` gained a step, `off`, before `exit`.
-- In src/index.ts, `main` gained a step, `exit`, after `off`.
-- 2 files added and 14 changed content, across 4 parts.
+Nothing structural changed since 2026-12-29; 6 files changed content.
 
 ## What comes in
 
@@ -107,7 +100,7 @@ Beside the path, src/index.ts also calls src/compass.ts. Beside the path, src/ol
 - 2 writes use paths built at run time and are not named here.
 - 5 writes and 19 reads go to a path their caller passes, not to this repository.
 - 3 writes and 3 reads go to the home directory (.sensor-humor/) or a path their caller passes, not to this repository.
-- 7 commands are built at run time and not followed, all of them in tests.
+- 8 commands are built at run time and not followed, all of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
