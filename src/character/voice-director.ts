@@ -162,7 +162,7 @@ export function normalizeDeliveryBeat(raw: string | undefined, mood: MoodStyle):
  * Infer an utterance-specific delivery beat from the text and the character's 5-layer Delivery
  * profile when the model did not explicitly name one.
  */
-export function inferDeliveryBeat(mood: MoodStyle, text: string): DeliveryBeat {
+function inferDeliveryBeat(mood: MoodStyle, text: string): DeliveryBeat {
   const trimmed = text.trim();
   if (trimmed.length === 0) return MOOD_VOICE_PRESETS[mood].default_beat;
 

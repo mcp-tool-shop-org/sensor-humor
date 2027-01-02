@@ -8,8 +8,6 @@
  */
 
 import {
-  AUTO_GPU_CHAIN,
-  COLAB_CARDS_LIST,
   ColabComputeError,
   ColabOllamaClient,
   ColabSessionManager,
@@ -26,10 +24,8 @@ import {
 import type { DegradedReason } from '../types.js';
 
 export const DEFAULT_COLAB_MODEL = 'qwen2.5:14b';
-export const DEFAULT_COLAB_SESSION = 'sensor-humor';
+const DEFAULT_COLAB_SESSION = 'sensor-humor';
 export const DEFAULT_COLAB_GPU: ColabGpu = DEFAULT_CARD;
-export const AUTO_COLAB_GPU_CHAIN: readonly ColabGpu[] = AUTO_GPU_CHAIN;
-export const COLAB_GPUS = COLAB_CARDS_LIST;
 export type ColabGpu = ColabCard;
 
 const DEFAULT_MIN_BALANCE_CU = 1.0;
@@ -81,44 +77,44 @@ export function getColabGpu(): ColabGpu {
   return getColabGpuChain()[0];
 }
 
-export function getColabHighMem(): boolean {
+function getColabHighMem(): boolean {
   return process.env.SENSOR_HUMOR_COLAB_HIGH_MEM === 'true';
 }
 
-export function getColabAutoStart(): boolean {
+function getColabAutoStart(): boolean {
   const raw = process.env.SENSOR_HUMOR_COLAB_AUTO_START?.trim().toLowerCase();
   if (raw === 'false' || raw === '0') return false;
   return true;
 }
 
-export function getColabStopOnExit(): boolean {
+function getColabStopOnExit(): boolean {
   const raw = process.env.SENSOR_HUMOR_COLAB_STOP_ON_EXIT?.trim().toLowerCase();
   if (raw === 'false' || raw === '0') return false;
   return true;
 }
 
-export function getColabMinBalance(): number {
+function getColabMinBalance(): number {
   const raw = process.env.SENSOR_HUMOR_COLAB_MIN_BALANCE;
   if (raw === undefined) return DEFAULT_MIN_BALANCE_CU;
   const n = Number.parseFloat(raw);
   return Number.isFinite(n) && n >= 0 ? n : DEFAULT_MIN_BALANCE_CU;
 }
 
-export function getColabMaxRate(): number | null {
+function getColabMaxRate(): number | null {
   const raw = process.env.SENSOR_HUMOR_COLAB_MAX_RATE;
   if (raw === undefined || raw.trim() === '') return null;
   const n = Number.parseFloat(raw);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function getColabCapCu(): number | null {
+function getColabCapCu(): number | null {
   const raw = process.env.SENSOR_HUMOR_COLAB_CAP_CU;
   if (raw === undefined || raw.trim() === '') return null;
   const n = Number.parseFloat(raw);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function getColabWallMs(): number | null {
+function getColabWallMs(): number | null {
   const raw = process.env.SENSOR_HUMOR_COLAB_WALL_MS;
   if (raw === undefined || raw.trim() === '') return null;
   const n = Number.parseInt(raw, 10);
@@ -237,20 +233,6 @@ export function resetColabStateForTest(): void {
   _manager = null;
   _client = null;
   _configSignature = null;
-}
-
-export async function readColabUsage(timeoutMs = 10_000): Promise<ColabUsageInfo> {
-  try {
-    const { manager } = getRuntime();
-    const u = await manager.readUsage(timeoutMs);
-    return {
-      balance_cu: u.balanceCu,
-      rate_cu_per_hr: u.rateCuPerHr,
-      active_assignments: u.activeAssignments,
-    };
-  } catch (err) {
-    throw toBackendError(err);
-  }
 }
 
 export interface ColabChatRequest {

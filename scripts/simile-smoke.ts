@@ -29,8 +29,9 @@ async function main() {
         const tag = leak ? 'SIMILE LEAK' : 'CLEAN';
         if (!leak) hits++;
         console.log(`  [${tag}] ${input.substring(0, 40)} -> ${result.rewrite}`);
-      } catch (e: any) {
-        console.log(`  [ERROR] ${input.substring(0, 40)} -> ${e.message}`);
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.log(`  [ERROR] ${input.substring(0, 40)} -> ${msg}`);
       }
     }
     console.log(`  >> ${mood} comic_timing: ${hits}/${inputs.length} clean`);
@@ -46,8 +47,9 @@ async function main() {
         const tag = leak ? 'SIMILE LEAK' : 'CLEAN';
         if (!leak) hHits++;
         console.log(`  [${tag}] ${input.substring(0, 40)} -> ${result.heckle}`);
-      } catch (e: any) {
-        console.log(`  [ERROR] ${input.substring(0, 40)} -> ${e.message}`);
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.log(`  [ERROR] ${input.substring(0, 40)} -> ${msg}`);
       }
     }
     console.log(`  >> ${mood} heckle: ${hHits}/${inputs.length} clean`);

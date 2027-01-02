@@ -163,7 +163,7 @@ export function isDebug(): boolean {
  * same knob session.fullTraceEnabled() reads — so generateComedy can decide whether to attach the
  * heavy raw_output field without importing from session.ts (avoids coupling; mirrors isDebug()).
  */
-export function isFullTrace(): boolean {
+function isFullTrace(): boolean {
   return process.env.SENSOR_HUMOR_FULL_TRACE === 'true';
 }
 
@@ -179,7 +179,7 @@ export function isLoopbackHost(hostname: string): boolean {
 }
 
 /** Explicit operator override allowing unencrypted HTTP with OLLAMA_API_KEY on a private tunnel/LAN. */
-export function allowInsecureHttp(): boolean {
+function allowInsecureHttp(): boolean {
   return process.env.SENSOR_HUMOR_ALLOW_INSECURE_HTTP === 'true';
 }
 

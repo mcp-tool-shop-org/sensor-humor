@@ -132,7 +132,7 @@ const silentProgress: EvalProgress = () => {};
  * retained so the panel can aggregate them. Progress is printed before each row so a hang names the
  * model and the row it is stuck on.
  */
-export async function runPool(
+async function runPool(
   judge: MoodJudge,
   rows: EvalRow[],
   degraded: DegradedLine[],
@@ -196,7 +196,7 @@ export interface PoolGates {
 
 /** Apply the four pre-registered gates to one pool's numbers (a DIAGNOSTIC — the primary verdict is the
  *  panel below). A pool passes only if all four pass. */
-export function gatePool(r: {
+function gatePool(r: {
   blind_correct: number;
   blind_n: number;
   real_conformance: number;
@@ -238,7 +238,7 @@ export interface PanelReport {
 
 /** Aggregate the pools into the panel report by per-line majority vote. `rows` supplies the true moods
  *  for scoring the blind majority choice. Degraded lines are aggregated the same way. */
-export function aggregatePanel(pools: PoolReport[], rows: EvalRow[]): PanelReport {
+function aggregatePanel(pools: PoolReport[], rows: EvalRow[]): PanelReport {
   const nReal = rows.length;
   const panelReal: (boolean | null)[] = [];
   const panelShuffled: (boolean | null)[] = [];

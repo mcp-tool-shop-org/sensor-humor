@@ -22,15 +22,15 @@
 /** 6 moods, uniform ⇒ a blind guess is right 1/6 of the time. The mood-blind chance base. */
 export const MOOD_BLIND_CHANCE = 1 / 6;
 /** One-sided significance level for the mood-blind binomial test. */
-export const GATE_ALPHA = 0.05;
+const GATE_ALPHA = 0.05;
 /** mood-shuffled: the real-mood conformance rate must exceed the wrong-mood rate by at least this
  *  margin. A rubric that "passes everything" shows ~no gap; a discriminating one shows a wide gap. */
-export const SHUFFLE_MARGIN = 0.2;
+const SHUFFLE_MARGIN = 0.2;
 /** degraded-line: canned/degraded lines must conform at or below this rate (near floor). */
-export const DEGRADED_FLOOR = 0.2;
+const DEGRADED_FLOOR = 0.2;
 /** The real-mood conformance rate must itself clear this before the eval makes any positive claim —
  *  a control separation is meaningless if the real signal is already at floor. */
-export const CONFORMANCE_MIN = 0.5;
+const CONFORMANCE_MIN = 0.5;
 
 /**
  * Exact upper-tail binomial probability P(X >= k) for X ~ Binomial(n, p). Computed by iterating the

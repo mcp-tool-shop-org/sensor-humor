@@ -38,7 +38,7 @@ export function hasHarshLeak(text: string): boolean {
  * Non-Latin-script ratio, exposed for tests/callers: the fraction of the output's LETTERS that are
  * outside the Latin script (0 when the text has no letters). See hasLanguageLeak for the gate.
  */
-export const LANGUAGE_NONLATIN_RATIO = 0.3;
+const LANGUAGE_NONLATIN_RATIO = 0.3;
 /** Minimum non-Latin letter COUNT before the ratio path fires — one lone stray/borrowed character
  *  is tolerated as non-degrading noise, so the ratio can't trip on a single symbol in a short line. */
 const LANGUAGE_MIN_NONLATIN = 2;

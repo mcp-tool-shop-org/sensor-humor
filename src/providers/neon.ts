@@ -20,11 +20,11 @@
 import type { DegradedReason } from '../types.js';
 
 export const DEFAULT_NEON_MODEL = 'gemini-4-neon';
-export const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
-export const GEMINI_API_REVISION = '2026-05-20';
-export const THINKING_LEVELS = ['low', 'medium', 'high', 'xhigh'] as const;
+const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
+const GEMINI_API_REVISION = '2026-05-20';
+const THINKING_LEVELS = ['low', 'medium', 'high', 'xhigh'] as const;
 export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
-export const DEFAULT_THINKING_LEVEL: ThinkingLevel = 'low';
+const DEFAULT_THINKING_LEVEL: ThinkingLevel = 'low';
 const NEON_MAX_OUTPUT_TOKENS = 1024;
 
 export class NeonBackendError extends Error {
@@ -53,7 +53,7 @@ function isLoopback(hostname: string): boolean {
   return h === 'localhost' || h === '::1' || h === '0:0:0:0:0:0:0:1' || /^127(?:\.\d{1,3}){3}$/.test(h);
 }
 
-export function getGeminiBaseUrl(): string {
+function getGeminiBaseUrl(): string {
   const raw = process.env.SENSOR_HUMOR_GEMINI_BASE_URL?.trim();
   if (!raw) return DEFAULT_GEMINI_BASE_URL;
   try {
@@ -82,7 +82,7 @@ export function getThinkingLevel(): ThinkingLevel {
   return DEFAULT_THINKING_LEVEL;
 }
 
-export function getGeminiStore(): boolean {
+function getGeminiStore(): boolean {
   return process.env.SENSOR_HUMOR_GEMINI_STORE === 'true';
 }
 

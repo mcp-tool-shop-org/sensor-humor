@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "a217a70ec3a5a47b92d89cb14726823656bf8da9236fd3d6aae0da32bb2e97ba",
+          "hash": "33de7b35cc1df241283dd897ee8d357e178f9391cd9f2bfd0384c1c1f46fb866",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -159,7 +159,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "c098497d8a7c9e71d3f6009e8dbfb2679ceb1fc7bdd9a71cceff0917b5301a44",
+          "hash": "90113b2f8e35ea570acd5d4958b0dac6f1f01bb961ee54d6094cefe1edeebdbd",
           "importNames": [
             {
               "form": "import",
@@ -207,7 +207,7 @@
           "path": "package-lock.json"
         },
         {
-          "hash": "5b2304f92efe25e58cf19be57c4884a9ff52d959145f97560ea377fa8203d67c",
+          "hash": "9266e78a367e8f38d6f66ecb9a88bbb191e003f43b55d5160481cdfc01db223b",
           "path": "package.json"
         },
         {
@@ -467,10 +467,10 @@
             {
               "in": "main",
               "kind": "catch",
-              "line": 49
+              "line": 50
             }
           ],
-          "hash": "0abfd42f5242c569ba375668b9f2b104b716bb1c99f159b6f4197522366b83aa",
+          "hash": "89578798ed6efdf380e037d182c59cef992ecce60af16891748ef0af1810816f",
           "importsFiles": [
             "src/session.ts",
             "src/tools/comic_timing.ts",
@@ -487,7 +487,7 @@
               "line": 36
             }
           ],
-          "hash": "b4453ad126b0fe7181459e89132f15e15a530e76e1dc670143aff1478c3931e2",
+          "hash": "2a25d12ff5599bf4705eab64de6d83ddddf3415f95a12511a1356519519c70a2",
           "importNames": [
             {
               "form": "import",
@@ -908,7 +908,7 @@
           "exports": [
             "validMatchesDegraded"
           ],
-          "hash": "4716e7168098c521ff2f3f4d7dbb8458d9299fbd86f32950c4f7114177b6804b",
+          "hash": "9e712b2556a9cf106df69ffdfd95752855f490c54781e4c70205375682541873",
           "importNames": [
             {
               "form": "import",
@@ -939,7 +939,6 @@
             "buildCaptureRow",
             "captureEnabled",
             "captureRow",
-            "captureSourceType",
             "captureStatus",
             "captureTarget"
           ],
@@ -950,7 +949,7 @@
               "line": 160
             }
           ],
-          "hash": "75de469e89dc9fd6cbacf7b3e77c28b734329530e44c02288b471030758cd101",
+          "hash": "f13127921f476b9b99e927d364d179d088d4e091d00e359457c42219c715e988",
           "importOrder": [
             "src/ollama.ts",
             "src/prompts/loader.ts",
@@ -969,12 +968,11 @@
           "exports": [
             "buildCharacterActingBrief",
             "extractInputMotifs",
-            "getEnvAutonomyMode",
             "rapportStageForTurn",
             "resolveAutonomyMode",
             "selectFreshDevices"
           ],
-          "hash": "b7e254ee82870e3e56660b4d7bae2b898f79386e1ca9465860d47b9c7f01df76",
+          "hash": "27428e86e03d98fbbb2fb482f838666af82f3c6636d4f7feba83cac81a3a87b6",
           "importOrder": [
             "src/types.ts",
             "src/validators.ts",
@@ -1094,11 +1092,10 @@
           "exports": [
             "buildVoiceDirective",
             "directVoice",
-            "inferDeliveryBeat",
             "normalizeDeliveryBeat",
             "shapeSpokenText"
           ],
-          "hash": "93cde1142153ea7ada72a16a680d70c116427ea9483dafdbaeba72a7df8d79e8",
+          "hash": "7449a36e37bbcf92a95b1c250b878587188a139c2e5d1b9974a615c3a8be0214",
           "importNames": [
             {
               "form": "import",
@@ -1161,7 +1158,7 @@
           "exports": [
             "validateProfile"
           ],
-          "hash": "d2f421ffec35289054151f6bec0ec79ab1a4c24a7c9515bcc8ddfaa401c9f6e3",
+          "hash": "ae320a1e46628c836aae5ca2822fcd0f324f387b9e38183efec81f1fc7676742",
           "importNames": [
             {
               "form": "import",
@@ -1297,13 +1294,10 @@
         },
         {
           "exports": [
-            "aggregatePanel",
             "evaluate",
-            "gatePool",
             "interPoolAgreement",
             "majorityBool",
             "majorityMood",
-            "runPool",
             "shuffledMood"
           ],
           "failurePaths": [
@@ -1318,7 +1312,7 @@
               "line": 342
             }
           ],
-          "hash": "765e0306015766c2e174d803696196071ee50040dc509ac79dbbdf4c08a24b37",
+          "hash": "01fd028f418f44bd3c97d6fd1fcb244c4012faa35507f51ba482ed4576aaf901",
           "importOrder": [
             "src/types.ts",
             "src/dataset/eval/judge.ts",
@@ -1340,7 +1334,7 @@
             "moodBlindGate",
             "moodShuffledGate"
           ],
-          "hash": "fa8844fba7929bbb96161ff53ee5616e309dff91f07687bbcaaa6c929a157d14",
+          "hash": "ce7618fd3bab1d9cc540a6f1de9cb0ef2d0605205fa666be0d0501685f01b02d",
           "path": "src/dataset/eval/gates.ts"
         },
         {
@@ -1546,7 +1540,7 @@
             "combineScrubResults",
             "scrubPii"
           ],
-          "hash": "62d81fa5083987524c8332d44a11f5c3f1786dee83b54f07871444482c3533c8",
+          "hash": "f916fbda49dada2811c4086420ccb357361a355981ffb744f6ba5b36aa4fd9a8",
           "importsFiles": [
             "src/dataset/provenance.ts"
           ],
@@ -1636,47 +1630,12 @@
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 211
+              "line": 562
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 239
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 283
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 330
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 373
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 410
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 445
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 483
-            },
-            {
-              "in": "createServer",
-              "kind": "catch",
-              "line": 522
+              "line": 592
             },
             {
               "in": "createServer",
@@ -1686,30 +1645,65 @@
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 682
+              "line": 687
             },
             {
               "in": "createServer",
               "kind": "catch",
-              "line": 714
+              "line": 732
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 771
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 809
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 849
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 890
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 1008
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 1054
+            },
+            {
+              "in": "createServer",
+              "kind": "catch",
+              "line": 1089
             },
             {
               "in": "runCliSubcommand",
               "kind": "catch",
-              "line": 869
+              "line": 1244
             },
             {
               "in": "shutdown",
               "kind": "catch",
-              "line": 956
+              "line": 1331
             },
             {
               "in": "isDirectExecution",
               "kind": "catch",
-              "line": 1017
+              "line": 1392
             }
           ],
-          "hash": "45c8bc398b9bcaa50260ba9bbc2346e869947fef1a31f1625222df30f2973bee",
+          "hash": "699c8d52f9aa8d38b74366f53027ca5ddf79901cad3899353595867e7c42ccf0",
           "importNames": [
             {
               "form": "import",
@@ -1786,7 +1780,7 @@
             {
               "calls": [
                 {
-                  "line": 173,
+                  "line": 522,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1794,7 +1788,7 @@
                   }
                 },
                 {
-                  "line": 184,
+                  "line": 533,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1802,7 +1796,7 @@
                   }
                 },
                 {
-                  "line": 254,
+                  "line": 607,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1810,7 +1804,7 @@
                   }
                 },
                 {
-                  "line": 298,
+                  "line": 653,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1818,7 +1812,7 @@
                   }
                 },
                 {
-                  "line": 302,
+                  "line": 657,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1834,14 +1828,14 @@
             {
               "calls": [
                 {
-                  "line": 725,
+                  "line": 1100,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
                   }
                 },
                 {
-                  "line": 726,
+                  "line": 1101,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1849,7 +1843,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 747,
+                  "line": 1122,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1857,7 +1851,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 753,
+                  "line": 1128,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -1873,7 +1867,7 @@
               "calls": [
                 {
                   "branch": "argv[0] === 'compass'",
-                  "line": 838,
+                  "line": 1213,
                   "name": "runCompassCliArgs",
                   "target": {
                     "file": "src/compass.ts"
@@ -1888,18 +1882,18 @@
             {
               "calls": [
                 {
-                  "line": 987,
+                  "line": 1362,
                   "name": "on",
                   "target": null
                 },
                 {
-                  "line": 930,
+                  "line": 1305,
                   "name": "off",
                   "target": null,
                   "via": "detach"
                 },
                 {
-                  "line": 946,
+                  "line": 1321,
                   "name": "exit",
                   "target": null,
                   "via": "shutdown"
@@ -1914,7 +1908,7 @@
               "calls": [
                 {
                   "branch": "argv[0] === 'compass'",
-                  "line": 838,
+                  "line": 1213,
                   "name": "runCompassCliArgs",
                   "target": {
                     "file": "src/compass.ts"
@@ -1922,7 +1916,7 @@
                   "via": "runCliSubcommand"
                 },
                 {
-                  "line": 173,
+                  "line": 522,
                   "name": "MOOD_STYLES",
                   "passed": true,
                   "target": {
@@ -1931,7 +1925,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 184,
+                  "line": 533,
                   "name": "AUTONOMY_MODES",
                   "passed": true,
                   "target": {
@@ -1940,7 +1934,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 254,
+                  "line": 607,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1949,7 +1943,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 298,
+                  "line": 653,
                   "name": "ROAST_CONTEXTS",
                   "passed": true,
                   "target": {
@@ -1958,7 +1952,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 302,
+                  "line": 657,
                   "name": "COMIC_TECHNIQUES",
                   "passed": true,
                   "target": {
@@ -1967,7 +1961,7 @@
                   "via": "createServer"
                 },
                 {
-                  "line": 725,
+                  "line": 1100,
                   "name": "getProvider",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2007,7 +2001,7 @@
                       }
                     }
                   ],
-                  "line": 726,
+                  "line": 1101,
                   "name": "probeOllama",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2016,7 +2010,7 @@
                 },
                 {
                   "branch": "probe.reason === 'auth'",
-                  "line": 747,
+                  "line": 1122,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2025,7 +2019,7 @@
                 },
                 {
                   "branch": "!probe.reachable",
-                  "line": 753,
+                  "line": 1128,
                   "name": "getOllamaHost",
                   "target": {
                     "file": "src/ollama.ts"
@@ -2033,19 +2027,19 @@
                   "via": "checkOllamaHealth"
                 },
                 {
-                  "line": 987,
+                  "line": 1362,
                   "name": "on",
                   "target": null,
                   "via": "attachStdioLifecycle"
                 },
                 {
-                  "line": 930,
+                  "line": 1305,
                   "name": "off",
                   "target": null,
                   "via": "detach"
                 },
                 {
-                  "line": 946,
+                  "line": 1321,
                   "name": "exit",
                   "target": null,
                   "via": "shutdown"
@@ -2062,7 +2056,6 @@
           "entry": "generateComedy",
           "entryRule": 4,
           "exports": [
-            "allowInsecureHttp",
             "generateComedy",
             "getInferenceSettings",
             "getMaxRetries",
@@ -2072,7 +2065,6 @@
             "getTimeoutMs",
             "hasApiKey",
             "isDebug",
-            "isFullTrace",
             "isInsecureRemoteKeyConfig",
             "isLoopbackHost",
             "probeOllama",
@@ -2107,7 +2099,7 @@
               "line": 749
             }
           ],
-          "hash": "cfa1361b920b690604e263a43e5ab13466de570ab976d40cc8aff155657609ed",
+          "hash": "b4886cdad0a9a136b2e1421f8bca219fd871e5b8caead156bb839dc359b7ed29",
           "importNames": [
             {
               "form": "import",
@@ -2428,7 +2420,7 @@
           "exports": [
             "baseSystemPrefix"
           ],
-          "hash": "75738750fc21f081a192c9d55728c869e658af505d3fa00e7d6c116b619c8887",
+          "hash": "591e4fb3a9357b03503eb4cf1f290834f9486b578eefd090e9a75d0d989ffb69",
           "path": "src/prompts/base.ts"
         },
         {
@@ -2504,10 +2496,9 @@
         },
         {
           "exports": [
-            "overlayCoexistenceBlock",
-            "overlayHowTo"
+            "overlayCoexistenceBlock"
           ],
-          "hash": "50bbe695f58199c4434f0a645a1f88b73455b14a53ddbb9078e528b827cc1cc2",
+          "hash": "eed6beec8c1d2ecdb9e358db6b7929cc5ce7dc61a41d42d7f751d554b0839c95",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -2516,20 +2507,12 @@
         {
           "exports": [
             "chatColab",
-            "getColabAutoStart",
-            "getColabCapCu",
             "getColabGpu",
             "getColabGpuChain",
-            "getColabHighMem",
-            "getColabMaxRate",
-            "getColabMinBalance",
             "getColabSessionName",
             "getColabStatusSnapshot",
-            "getColabStopOnExit",
-            "getColabWallMs",
             "parseColabUsage",
             "probeColab",
-            "readColabUsage",
             "resetColabStateForTest",
             "scrubColabSecrets",
             "sessionExistsInList",
@@ -2538,43 +2521,27 @@
           ],
           "failurePaths": [
             {
-              "in": "readColabUsage",
-              "kind": "catch",
-              "line": 251
-            },
-            {
-              "in": "readColabUsage",
-              "kind": "throw",
-              "line": 252
-            },
-            {
               "in": "chatColab",
               "kind": "catch",
-              "line": 302
+              "line": 284
             },
             {
               "in": "chatColab",
               "kind": "throw",
-              "line": 303
+              "line": 285
             },
             {
               "in": "shutdownColabIfOwned",
               "kind": "catch",
-              "line": 405
+              "line": 387
             }
           ],
-          "hash": "00f6d61a0dbf7e4812863ef81d18fce6b621e7575253cd6ab00e3ba787b84d42",
+          "hash": "d671c09ac6fa931e714a83d7efee8ddccd06ca389e042c728f369818fcf76336",
           "importNames": [
             {
               "form": "import",
               "line": 10,
               "names": [
-                {
-                  "name": "AUTO_GPU_CHAIN"
-                },
-                {
-                  "name": "COLAB_CARDS_LIST"
-                },
                 {
                   "name": "ColabComputeError"
                 },
@@ -2637,7 +2604,7 @@
             "getModel",
             "getProvider"
           ],
-          "hash": "85ed85fcfa776456a826a80f0fa20308d9315ae2cf9a391a2d0d72edc0c6f8e0",
+          "hash": "9a76d9f01cc34f1bc97c31a4cc70b49dfcfa11d0b31cce4fe8e16e8bf987c095",
           "importOrder": [
             "src/types.ts",
             "src/providers/neon.ts",
@@ -2655,8 +2622,6 @@
             "chatNeon",
             "extractNeonOutputText",
             "getGeminiApiKey",
-            "getGeminiBaseUrl",
-            "getGeminiStore",
             "getThinkingLevel",
             "hasGeminiApiKey",
             "isInsecureNeonConfig",
@@ -2709,7 +2674,7 @@
               "line": 268
             }
           ],
-          "hash": "20dbd90e39693cd8e8fa0f6d2cf9a1ee24b93e867e5413ffd3a9db3d3ddca357",
+          "hash": "73236c4823b0f64da2afdd904b556d05b296caf0af0cf4ac89543f0b0428b3ca",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -2718,7 +2683,6 @@
         {
           "exports": [
             "enforceToolRateLimit",
-            "getMaxCallsPerMin",
             "getRateLimitSnapshot",
             "resetToolRateLimiter"
           ],
@@ -2729,7 +2693,7 @@
               "line": 66
             }
           ],
-          "hash": "286fa6dcb09fe3286b1c20abf12571a1cdf6c2a06385c8fcf7ca0e932dc14932",
+          "hash": "f8a8b85ac018e981e724095ff1a13c7d6227c1baa6054193507f1aa964232218",
           "path": "src/rate-limit.ts"
         },
         {
@@ -3228,15 +3192,15 @@
             {
               "in": "assertMoodTechnique",
               "kind": "throw",
-              "line": 92
+              "line": 87
             },
             {
               "in": "assertMoodTechnique",
               "kind": "throw",
-              "line": 96
+              "line": 91
             }
           ],
-          "hash": "e06306322570f350638e64271e0c0170fbb4cbae61bc70f8f9c7f6fa6ee817a3",
+          "hash": "7a51db68b55e1e9d603e54f5a367f5c343f59c24b974a6569cfee8287196ff49",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -3279,7 +3243,7 @@
             "slurAlphabet",
             "voicedSafeFallback"
           ],
-          "hash": "7f6bc72433fa78fefb390ee510e01ed01a9d057145da877526b3932ca3c635b5",
+          "hash": "3c0202f1322b847f07ee83f3fd5de3dc2d7054cc952946183d3574011ffdb359",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -4184,7 +4148,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "ec0b860d7e29c6d3613391d65ffcf7c122cde68e4b5db7f19fa90c5feafbbec9",
+          "hash": "31985a524684d0f646607efb8ce73f1c20a04cb14df700f619d3fd51878d8ac2",
           "importNames": [
             {
               "form": "import",
@@ -4271,7 +4235,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "360274b0428de39e18a715f472b73a7147f9a2c0e6d32e28e1526095f874a7bb",
+          "hash": "090823fac9f51ce4a9183f54ffacc9adb0b07ffc571ff54a92a4e27327a0ea41",
           "importNames": [
             {
               "form": "import",
@@ -4302,7 +4266,7 @@
             },
             {
               "form": "dynamic",
-              "line": 102,
+              "line": 114,
               "names": [
                 {
                   "name": "McpServer"
@@ -4314,7 +4278,7 @@
             },
             {
               "form": "dynamic",
-              "line": 201,
+              "line": 213,
               "names": [
                 {
                   "name": "McpServer"
@@ -4326,7 +4290,7 @@
             },
             {
               "form": "dynamic",
-              "line": 270,
+              "line": 282,
               "names": [
                 {
                   "name": "McpServer"
@@ -4686,7 +4650,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "fe34142a51c6a6420a0d797ad2981f44e5c36962205b82b261c6b8065c133f80",
+          "hash": "04cd4516f9f0b08624dd406bc32ab12d671a2d8e3c04d790adcabe3d396c4a03",
           "importNames": [
             {
               "form": "import",
@@ -4712,9 +4676,6 @@
                 },
                 {
                   "name": "afterEach"
-                },
-                {
-                  "name": "vi"
                 }
               ],
               "purl": "pkg:npm/vitest",
@@ -5130,7 +5091,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "29401318d019db02f81c74d8ef4b51749c0bbed3f1a7f211bad1cc0a1885227c",
+          "hash": "7ce664eb091aa7ad254b334dbd39ef7c19ebc923e221fb65084d1a68fc6770db",
           "importNames": [
             {
               "form": "import",
@@ -5183,10 +5144,12 @@
           ],
           "importOrder": [
             "tests/setup.ts",
+            "src/session.ts",
             "src/index.ts"
           ],
           "importsFiles": [
             "src/index.ts",
+            "src/session.ts",
             "tests/setup.ts"
           ],
           "packages": [
@@ -5203,7 +5166,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "b029e1e8c0f68a6c22073532c46e05096f8d1a816ecb753ba6bf30e0158b0f05",
+          "hash": "655d5452201c08b734bad4fe4e09b8f8d44a4432638c50dd5b4c77a5c9edcc8f",
           "importNames": [
             {
               "form": "import",
@@ -5486,7 +5449,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 14,
       "commands": [
         {
           "dir": "",
@@ -5567,6 +5530,22 @@
             "npm"
           ],
           "step": "Dependency audit (site)"
+        },
+        {
+          "dir": "site",
+          "job": "site-build",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "site-build",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build site"
         }
       ],
       "elsewhere": [],
@@ -5649,6 +5628,35 @@
               "version": "22"
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "site-build",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
         }
       ],
       "landings": [],
@@ -5668,7 +5676,12 @@
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 1
+          "files": 14
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
         },
         {
           "boundary": "src",
@@ -5685,8 +5698,114 @@
       "runs": [
         {
           "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/ab-scorecard.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/capture-internal-sweep.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
           "path": "scripts/check-pack.mjs",
           "runKind": "executes"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/enrich-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/eval-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/label-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/live-validation.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/regression-scorecard.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/simile-smoke.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/smoke.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/validate-bws-anchor.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/validate-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/validate-voice-profile.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build-and-test",
+          "matched": true,
+          "path": "scripts/zoomer-heckle-test.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "site-build",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "site-build",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
         },
         {
           "built": true,
@@ -5695,6 +5814,14 @@
           "matched": true,
           "path": "src/",
           "runKind": "executes",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "directory": true,
+          "job": "build-and-test",
+          "matched": true,
+          "path": "tests/",
+          "runKind": "checks",
           "via": "eslint eslint.config.mjs"
         },
         {
@@ -5957,7 +6084,7 @@
           "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 39,
+      "runsCount": 55,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5999,9 +6126,8 @@
             "eslint.config.mjs",
             "package-lock.json",
             "package.json",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
+            "scripts/**",
+            "site/**",
             "src/**",
             "tests/**",
             "tsconfig.json"
@@ -6164,7 +6290,7 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 4,
+      "checksCount": 18,
       "commands": [
         {
           "dir": "",
@@ -6522,7 +6648,7 @@
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 1
+          "files": 14
         },
         {
           "boundary": "src",
@@ -6563,8 +6689,99 @@
         },
         {
           "job": "verify",
+          "matched": true,
+          "path": "scripts/ab-scorecard.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/capture-internal-sweep.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
           "path": "scripts/check-pack.mjs",
           "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/enrich-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/eval-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/label-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/live-validation.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/regression-scorecard.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/simile-smoke.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/smoke.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/validate-bws-anchor.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/validate-comedic-moods.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/validate-voice-profile.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/zoomer-heckle-test.ts",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
         },
         {
           "built": true,
@@ -6626,6 +6843,14 @@
               "dry_run": false
             }
           }
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "tests/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
         },
         {
           "job": "verify",
@@ -6911,7 +7136,7 @@
           }
         }
       ],
-      "runsCount": 44,
+      "runsCount": 58,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -7138,10 +7363,22 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "1a32e5e93e2b39c99925ad7daee0a172520a3136",
+    "commit": "52ce2e5a277ea6f1356def106a1e2540daf370c9",
     "tracked": 182
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "tests/index.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".github/workflows/ci.yml",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -7385,7 +7622,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door CI, job site-build, step Install site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],

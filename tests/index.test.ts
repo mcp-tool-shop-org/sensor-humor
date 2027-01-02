@@ -23,6 +23,18 @@ describe('index module', () => {
     expect(yml).not.toMatch(/run:\s*npm pack --dry-run\s*$/m);
   });
 
+  it('ci.yml builds site on pull requests and lint covers src, tests, and scripts', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf-8'));
+    expect(pkg.scripts.lint).toContain('src');
+    expect(pkg.scripts.lint).toContain('tests');
+    expect(pkg.scripts.lint).toContain('scripts');
+
+    const ci = readFileSync('.github/workflows/ci.yml', 'utf-8');
+    expect(ci).toContain('site-build:');
+    expect(ci).toContain('working-directory: site');
+    expect(ci.indexOf('npm run build')).toBeLessThan(ci.indexOf('npm test'));
+  });
+
   it('roast and heckle register an optional technique overlay', () => {
     const src = readFileSync('src/index.ts', 'utf-8');
     expect(src).toMatch(/server\.registerTool\(\s*'roast'/);

@@ -1,38 +1,42 @@
 # sensor-humor: how it works
 
-Mapped at 2027-01-02 from commit 1a32e5e by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 52ce2e5 by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.
+8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; CI and Release each reach 4 parts, and CI is followed because a pull request goes through it. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.
 
-## What changed since 2026-12-29 (7a229eb)
+## What changed since 2027-01-02 (1a32e5e)
 
-Nothing structural changed since 2026-12-29; 6 files changed content.
+- CI's push trigger now also names `scripts/**` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.
+- CI now also runs site/astro.config.mjs and site/src/.
+- CI now also checks scripts/ab-scorecard.ts, scripts/capture-internal-sweep.ts, scripts/enrich-comedic-moods.ts and 11 more.
+- And 1 more change to a door.
+- .github/workflows/ci.yml is now read by tests/index.test.ts.
+- 28 files changed content, across 5 parts.
 
 ## What comes in
 
-1. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 35 more; builds src/. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
-2. **CI.** On a pull request; on a push touching 14 paths; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 35 more; builds src/.
+1. **CI.** On a pull request; on a push touching 13 paths; or by hand. Runs scripts/check-pack.mjs, site/astro.config.mjs, site/src/ and 37 more; builds src/; checks scripts/ab-scorecard.ts, scripts/capture-internal-sweep.ts, scripts/enrich-comedic-moods.ts and 48 more.
+2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 35 more; builds src/; checks scripts/ab-scorecard.ts, scripts/capture-internal-sweep.ts, scripts/enrich-comedic-moods.ts and 48 more. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`29 7 * * 4`), Thursday at 07:29 UTC; or by hand. Runs no file this map can see.
 5. **@mcptoolshop/sensor-humor** (the package people import). Loads src/index.ts and src/compass.ts.
 6. **sensor-humor** (a command people run). Runs src/index.ts.
 
-## What happens through Release
+## What happens through CI
 
-1. The workflow runs scripts/check-pack.mjs in scripts and 37 files in tests; it builds src/ in src.
-2. On a run by hand with dry_run false, it also runs src/index.ts; packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image.
-3. It uploads dist-tarballs/* and files named at run time to the release.
-4. It publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false).
+1. The workflow runs scripts/check-pack.mjs in scripts, site/astro.config.mjs and site/src/ in the site, and 37 files in tests; it builds src/ in src; it checks 13 files in scripts and tests/ in tests.
+2. It uploads coverage to Codecov.
+3. It scans for secrets with TruffleHog.
 
 ## Who reads the results
 
-Release writes nothing this map can see.
+CI writes nothing this map can see.
 
 ## The other doors
 
-**CI** runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 35 more, builds src/, uploads coverage to Codecov, and scans for secrets with TruffleHog.
+**Release** runs scripts/check-pack.mjs, tests/capture.test.ts, tests/character-director.test.ts and 35 more, builds src/, checks scripts/ab-scorecard.ts, scripts/capture-internal-sweep.ts, scripts/enrich-comedic-moods.ts and 48 more, runs src/index.ts and packs package-lock.json, package.json, tsconfig.build.json and 1 more into an image (on a run by hand, only with dry_run false), uploads dist-tarballs/* and files named at run time to the release, and publishes to npm and a container image, and creates a GitHub release, (on a run by hand, only with dry_run false).
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
@@ -46,6 +50,7 @@ Release writes nothing this map can see.
 
 - **src** is imported by 1 part (scripts), and by 1 more only from tests; it sits on the path of 4 doors.
 - **scripts** is imported by no other part and sits on the path of 2 doors.
+- **the site** is imported by no other part and sits on the path of 2 doors.
 - **tests** is imported by no other part and sits on the path of 2 doors.
 
 ## What tends to change together

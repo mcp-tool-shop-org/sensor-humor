@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { resetSession, getSession } from '../src/session.js';
-import { MOOD_STYLES, MOOD_DESCRIPTIONS, type MoodStyle } from '../src/types.js';
+import { MOOD_STYLES, MOOD_DESCRIPTIONS } from '../src/types.js';
 import { HARSH_FILTER, SIMILE_PATTERN, STATIC_SAFE_FALLBACK, hasLanguageLeak, hasHarshLeak, hasSimileLeak, voicedSafeFallback } from '../src/validators.js';
 import { isolatePersistEnv, restorePersistEnv, snapshotPersistEnv } from './setup.js';
 
@@ -208,7 +208,7 @@ describe('roast tool', () => {
       .mockResolvedValueOnce({ data: { roast: 'This code is bad.', severity: 3 } })
       .mockResolvedValueOnce({ data: { roast: 'Verdict: Actively hostile codebase.', severity: 4 } });
 
-    const result = await roast('awful code');
+    await roast('awful code');
     // Should have called generateComedy at least twice (initial + label retry)
     expect(mockGenerate).toHaveBeenCalledTimes(2);
   });
@@ -255,7 +255,7 @@ describe('roast tool', () => {
       .mockResolvedValueOnce({ data: { roast: 'Verdict: Like a dumpster fire.', severity: 3 } })
       .mockResolvedValueOnce({ data: { roast: 'Verdict: Terminal negligence.', severity: 3 } });
 
-    const result = await roast('messy code');
+    await roast('messy code');
     expect(mockGenerate.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
