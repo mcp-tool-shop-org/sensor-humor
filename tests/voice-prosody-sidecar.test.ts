@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { validateComedicVoiceDirective } from '@mcptoolshop/voice-soundboard-core';
+import { parseSsmlLite, validateComedicVoiceDirective } from '@mcptoolshop/voice-soundboard-core';
 import { MOOD_STYLES, type MoodStyle } from '../src/types.js';
 import { MOOD_VOICE_PRESETS, buildVoiceDirective, directVoice } from '../src/character/voice-director.js';
 import { compileComedicSsmlLite, splitDirectiveTwoChunks } from '../src/character/ssml-compiler.js';
@@ -11,6 +11,7 @@ import {
   shutdownSidecarBridge,
   validateSidecarEndpointSecurity,
   type SidecarInvoker,
+  type VoiceSpeakToolArgs,
 } from '../src/voice/sidecar-bridge.js';
 import {
   ToolRateLimitError,
@@ -241,6 +242,81 @@ describe('Wave 3: ComedicVoiceDirective v2, SSML-lite compiler, Sidecar Bridge &
     const degraded = await maybeSynthesizeViaSidecar(voice_directive, true);
     expect(degraded?.degraded_audio).toBe(true);
     expect(degraded?.degraded_audio_reason).toContain('ECONNREFUSED');
+  });
+
+  it('does not double-apply punchline speech rate in 2-chunk streaming and escapes untrusted punchline markup', async () => {
+    const speakCalls: VoiceSpeakToolArgs[] = [];
+    setSidecarInvokerForTests({
+      async callTool(name, args) {
+        if (name === 'voice_speak' && 'directive' in args) {
+          speakCalls.push(args);
+        }
+        return {
+          payload: {
+            audioPath: `/tmp/rate_chunk${speakCalls.length}.wav`,
+            durationMs: 500,
+            voiceUsed: 'am_fenrir',
+          },
+          isError: false,
+        };
+      },
+    });
+
+    const { voice_directive: roastDirective } = buildVoiceDirective({
+      mood: 'roast',
+      text: 'Your code passed every single review; the production database disagrees.',
+      beat: 'the-tell',
+    });
+    expect(roastDirective.prosody.rateMultiplier).toBe(1.02);
+    expect(roastDirective.prosody.punchlineRateMultiplier).toBe(0.92);
+
+    const receipt = await maybeSynthesizeViaSidecar(roastDirective);
+    expect(receipt?.chunks).toBe(2);
+    expect(speakCalls).toHaveLength(2);
+
+    const [setupCall, punchCall] = speakCalls;
+    expect(setupCall!.directive.prosody.rateMultiplier).toBe(1.02);
+    expect(setupCall!.directive.prosody.prePunchBeatMs).toBe(0);
+    expect(setupCall!.text).not.toContain('<prosody');
+
+    // Punchline carries absolute punchlineRateMultiplier (0.92) without a redundant relative
+    // <prosody rate="90%"> tag that mcp-voice-soundboard would multiply into 0.828x.
+    expect(punchCall!.directive.prosody.rateMultiplier).toBe(0.92);
+    expect(punchCall!.text).toBe(punchCall!.directive.ssmlLiteText);
+    expect(punchCall!.text).toContain(`<break time="${roastDirective.prosody.prePunchBeatMs}ms"/>`);
+    expect(punchCall!.text).toContain('the production database disagrees.');
+    expect(punchCall!.text).not.toContain('<prosody');
+
+    const punchPlan = parseSsmlLite(punchCall!.text);
+    const prosodyRates: number[] = [];
+    for (const seg of punchPlan.segments) {
+      if (seg.type === 'event' && seg.event.type === 'prosody') {
+        prosodyRates.push(seg.event.rate);
+      }
+    }
+    const effectivePunchSpeed = prosodyRates.reduce(
+      (speed, rate) => speed * rate,
+      punchCall!.directive.prosody.rateMultiplier,
+    );
+    expect(prosodyRates).toEqual([]);
+    expect(effectivePunchSpeed).toBeCloseTo(0.92, 3);
+    expect(effectivePunchSpeed).not.toBeCloseTo(0.828, 3);
+
+    // Ensure untrusted markup in punchlinePlainText remains neutralized when bypassing split.punchlineSsml
+    speakCalls.length = 0;
+    const { voice_directive: injectedDirective } = buildVoiceDirective({
+      mood: 'roast',
+      text: 'Your code passed every single review; the <break time="99999ms"/> {manic} deploy [boing] failed.',
+      beat: 'the-tell',
+    });
+    const injectedReceipt = await maybeSynthesizeViaSidecar(injectedDirective);
+    expect(injectedReceipt?.chunks).toBe(2);
+    expect(speakCalls).toHaveLength(2);
+    expect(speakCalls[1]!.text).not.toContain('<prosody');
+    expect(speakCalls[1]!.text).not.toContain('<break time="99999ms"/>');
+    expect(speakCalls[1]!.text).toContain('&lt;break time="99999ms"/&gt;');
+    expect(speakCalls[1]!.text).not.toContain('{manic}');
+    expect(speakCalls[1]!.text).not.toContain('[boing]');
   });
 
   it('scrubs secrets and PII via redactSensitive before persisting Session snapshots', () => {
