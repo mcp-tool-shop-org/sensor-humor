@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 import { isIPv4 } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import type { ComedicVoiceDirective } from '@mcptoolshop/voice-soundboard-core';
+import { escapeVoiceMarkup, type ComedicVoiceDirective } from '@mcptoolshop/voice-soundboard-core';
 import type { SidecarAudioReceipt } from '../types.js';
 import { splitDirectiveTwoChunks } from '../character/ssml-compiler.js';
 
@@ -296,7 +296,7 @@ export async function maybeSynthesizeViaSidecar(
     }
 
     const split = isSidecarTwoChunkEnabled() ? splitDirectiveTwoChunks(directive) : null;
-    if (split && split.isTwoChunk && split.punchlineSsml && split.punchlinePlainText) {
+    if (split && split.isTwoChunk && split.punchlinePlainText) {
       const setupDirective: ComedicVoiceDirective = {
         ...directive,
         plainText: split.setupPlainText,
@@ -306,14 +306,22 @@ export async function maybeSynthesizeViaSidecar(
           prePunchBeatMs: 0,
         },
       };
-      const punchInner = split.punchlineSsml.replace(/^<speak>|<\/speak>$/g, '');
+      // Apply punchlineRateMultiplier via prosody.rateMultiplier only (omit the relative
+      // <prosody rate="..."> wrapper from split.punchlineSsml) because voice-soundboard
+      // multiplies resolved base speed by SSML <prosody rate>, which would double-apply it.
+      const punchRateMultiplier =
+        directive.prosody.punchlineRateMultiplier ?? directive.prosody.rateMultiplier;
+      const punchInner = escapeVoiceMarkup(split.punchlinePlainText, {
+        forSsml: true,
+        singleLine: true,
+      });
       const punchDirective: ComedicVoiceDirective = {
         ...directive,
         plainText: split.punchlinePlainText,
         ssmlLiteText: `<speak><break time="${split.prePunchPauseMs}ms"/> ${punchInner}</speak>`,
         prosody: {
           ...directive.prosody,
-          rateMultiplier: directive.prosody.punchlineRateMultiplier ?? directive.prosody.rateMultiplier,
+          rateMultiplier: punchRateMultiplier,
           prePunchBeatMs: split.prePunchPauseMs,
         },
       };
