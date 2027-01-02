@@ -12,15 +12,10 @@
 import { COMIC_TECHNIQUES, type ComicTechnique, type MoodStyle, type RunningGag } from '../types.js';
 
 /** Overlay techniques a caller can request. `auto` means "no overlay — mood default." */
-export const OVERLAY_TECHNIQUES = [
-  'rule-of-three',
-  'misdirection',
-  'escalation',
-  'callback',
-  'understatement',
-] as const satisfies readonly ComicTechnique[];
-
-export type OverlayTechnique = (typeof OVERLAY_TECHNIQUES)[number];
+export type OverlayTechnique = Extract<
+  ComicTechnique,
+  'rule-of-three' | 'misdirection' | 'escalation' | 'callback' | 'understatement'
+>;
 
 /**
  * Per-mood allow-list. Primary skeleton always wins; an overlay is flavor, not a second

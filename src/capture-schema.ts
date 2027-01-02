@@ -21,7 +21,7 @@ import { MOOD_STYLES } from './types.js';
 export const CAPTURE_SCHEMA = 'comedic-moods/v0';
 
 /** Sampling settings a line was generated under. `.strict()` — a stray key is a contract violation. */
-export const InferenceSettingsSchema = z
+const InferenceSettingsSchema = z
   .object({
     temperature: z.number(),
     top_p: z.number(),

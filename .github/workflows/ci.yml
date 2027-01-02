@@ -5,15 +5,14 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
       - 'eslint.config.mjs'
       - '.github/workflows/ci.yml'
       - 'atlas/**'
-      - 'site/package.json'
-      - 'site/package-lock.json'
-      - 'site/astro.config.mjs'
+      - 'site/**'
       - 'CHANGELOG.md'
       - '.npmignore'
       # Codecov reads its status and comment settings from this file.
@@ -174,3 +173,23 @@ jobs:
         with:
           path: ./
           extra_args: --results=verified --only-verified
+
+  site-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+      - name: Build site
+        working-directory: site
+        run: npm run build

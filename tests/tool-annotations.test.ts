@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { isolatePersistEnv, restorePersistEnv, snapshotPersistEnv } from './setup.js';
+import { getSession, resetSession } from '../src/session.js';
 // Importing index.ts is side-effect-free (main() is guarded by isDirectExecution()), so no
 // stdio transport or Ollama probe mocks are needed to import createServer().
 import { createServer } from '../src/index.js';
@@ -135,5 +136,107 @@ describe('tools/list annotation hints', () => {
     // with side effects. In particular catchphrase_callback is NOT here (it mutates use_count),
     // and session_reset is NOT here (it wipes state).
     expect(readOnly).toEqual(['debug_chain', 'debug_status', 'mood_get']);
+  });
+});
+
+const EXPECTED_OUTPUT_KEYS: Record<string, readonly string[]> = {
+  mood_set: ['mood', 'description', 'voice_notes', 'previous_mood', 'changed'],
+  mood_get: ['mood', 'description', 'session_gag_count', 'allowed_techniques'],
+  comic_timing: ['rewrite', 'technique_used'],
+  roast: ['roast', 'severity', 'mood'],
+  heckle: ['heckle', 'mood'],
+  catchphrase_generate: ['phrase', 'is_fresh'],
+  catchphrase_callback: ['found', 'catchphrase'],
+  running_gag: ['tag', 'setup', 'gag_count', 'created_turn'],
+  sidekick_react: ['line', 'mood', 'device_used', 'delivery_beat', 'voice', 'voice_directive'],
+  debug_status: ['provider', 'mood', 'prompt_version', 'generation', 'capture', 'debug'],
+  debug_chain: ['count', 'traces'],
+  session_reset: ['reset', 'mood', 'turn_counter'],
+};
+
+describe('tools/list output schemas & structuredContent validation', () => {
+  it('declares a typed object outputSchema on 100% of registered tools', async () => {
+    const tools = await listToolsViaProtocol();
+    const byName = new Map(tools.map((t) => [t.name, t]));
+
+    for (const [name, expectedKeys] of Object.entries(EXPECTED_OUTPUT_KEYS)) {
+      const tool = byName.get(name);
+      expect(tool, `tool ${name} should be registered`).toBeDefined();
+      const schema = tool!.outputSchema as
+        | { type?: string; properties?: Record<string, unknown> }
+        | undefined;
+      expect(schema, `${name} must declare outputSchema`).toBeDefined();
+      expect(schema!.type, `${name}.outputSchema.type`).toBe('object');
+      expect(schema!.properties, `${name}.outputSchema.properties`).toBeDefined();
+      for (const key of expectedKeys) {
+        expect(schema!.properties, `${name}.outputSchema missing key "${key}"`).toHaveProperty(key);
+      }
+    }
+  });
+
+  it('returns SDK-validated structuredContent alongside backward-compatible JSON text', async () => {
+    resetSession();
+    const server = createServer();
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'output-schema-test', version: '0.0.0' });
+    try {
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+
+      const resetRes = await client.callTool({ name: 'session_reset', arguments: {} });
+      expect(resetRes.isError).toBeFalsy();
+      const resetText = JSON.parse((resetRes.content as Array<{ text: string }>)[0].text);
+      expect(resetRes.structuredContent).toEqual(resetText);
+      expect(resetRes.structuredContent).toEqual({ reset: true, mood: 'dry', turn_counter: 0 });
+
+      const setRes = await client.callTool({
+        name: 'mood_set',
+        arguments: { style: 'roast', direction: 'skeptical of YAML', autonomy: 'guided' },
+      });
+      expect(setRes.isError).toBeFalsy();
+      const setText = JSON.parse((setRes.content as Array<{ text: string }>)[0].text);
+      expect(setRes.structuredContent).toEqual(setText);
+      expect((setRes.structuredContent as { mood: string; changed: boolean }).mood).toBe('roast');
+      expect((setRes.structuredContent as { changed: boolean }).changed).toBe(true);
+
+      const getRes = await client.callTool({ name: 'mood_get', arguments: {} });
+      expect(getRes.isError).toBeFalsy();
+      const getText = JSON.parse((getRes.content as Array<{ text: string }>)[0].text);
+      expect(getRes.structuredContent).toEqual(getText);
+
+      const gagRes = await client.callTool({
+        name: 'running_gag',
+        arguments: { setup: 'the deadbeef pointer keeps coming back', tag: 'deadbeef' },
+      });
+      expect(gagRes.isError).toBeFalsy();
+      const gagText = JSON.parse((gagRes.content as Array<{ text: string }>)[0].text);
+      expect(gagRes.structuredContent).toEqual(gagText);
+
+      const emptyCbRes = await client.callTool({ name: 'catchphrase_callback', arguments: {} });
+      expect(emptyCbRes.isError).toBeFalsy();
+      expect((emptyCbRes.content as Array<{ text: string }>)[0].text).toBe('null');
+      expect(emptyCbRes.structuredContent).toEqual({ found: false, catchphrase: null });
+
+      getSession().useCatchphrase('Ship it and pray.');
+      const hitCbRes = await client.callTool({ name: 'catchphrase_callback', arguments: {} });
+      expect(hitCbRes.isError).toBeFalsy();
+      const hitCbText = JSON.parse((hitCbRes.content as Array<{ text: string }>)[0].text);
+      expect(hitCbRes.structuredContent).toEqual({ found: true, catchphrase: hitCbText });
+
+      const chainRes = await client.callTool({ name: 'debug_chain', arguments: { limit: 5 } });
+      expect(chainRes.isError).toBeFalsy();
+      const chainText = JSON.parse((chainRes.content as Array<{ text: string }>)[0].text);
+      expect(Array.isArray(chainText)).toBe(true);
+      expect(chainRes.structuredContent).toEqual({ count: chainText.length, traces: chainText });
+
+      const statusRes = await client.callTool({ name: 'debug_status', arguments: {} });
+      expect(statusRes.isError).toBeFalsy();
+      const statusText = JSON.parse((statusRes.content as Array<{ text: string }>)[0].text);
+      expect(statusRes.structuredContent).toEqual(statusText);
+    } finally {
+      resetSession();
+      await client.close();
+      await server.close();
+    }
   });
 });

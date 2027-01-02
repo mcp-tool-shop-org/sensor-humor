@@ -8,7 +8,7 @@ import { PROVIDER_KINDS, type ProviderKind } from '../types.js';
 import { DEFAULT_NEON_MODEL } from './neon.js';
 import { DEFAULT_COLAB_MODEL } from './colab.js';
 
-export const DEFAULT_OLLAMA_MODEL = 'qwen2.5:7b';
+const DEFAULT_OLLAMA_MODEL = 'qwen2.5:7b';
 
 function isDebugEnv(): boolean {
   return process.env.SENSOR_HUMOR_DEBUG === 'true';

@@ -25,7 +25,7 @@ export class ToolRateLimitError extends Error {
   }
 }
 
-export function getMaxCallsPerMin(): number {
+function getMaxCallsPerMin(): number {
   const raw = process.env.SENSOR_HUMOR_MAX_CALLS_PER_MIN;
   if (raw === undefined || raw.trim() === '') return DEFAULT_MAX_CALLS_PER_MIN;
   const parsed = Number.parseInt(raw, 10);

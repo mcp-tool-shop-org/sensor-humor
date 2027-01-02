@@ -31,6 +31,14 @@
       "importedBy": [],
       "importedByTests": [],
       "kind": "part",
+      "name": "site",
+      "partLabel": "the site"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
       "name": "tests",
       "partLabel": "tests"
     }
@@ -39,24 +47,74 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 6,
+      "changed": 28,
       "moved": 0,
-      "parts": 3,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `scripts/**` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs site/astro.config.mjs and site/src/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "site/astro.config.mjs",
+          "site/src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks scripts/ab-scorecard.ts, scripts/capture-internal-sweep.ts, scripts/enrich-comedic-moods.ts and 11 more.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "scripts/ab-scorecard.ts",
+          "scripts/capture-internal-sweep.ts",
+          "scripts/enrich-comedic-moods.ts",
+          "scripts/eval-comedic-moods.ts",
+          "scripts/label-comedic-moods.ts",
+          "scripts/live-validation.ts",
+          "scripts/regression-scorecard.ts",
+          "scripts/simile-smoke.ts",
+          "scripts/smoke.ts",
+          "scripts/validate-bws-anchor.ts",
+          "scripts/validate-comedic-moods.ts",
+          "scripts/validate-voice-profile.ts",
+          "scripts/zoomer-heckle-test.ts",
+          "tests/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 1 more change to a door.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now read by tests/index.test.ts.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/index.test.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-29; 6 files changed content.",
+        "sentence": "28 files changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7a229eb3b22fbc52e04874b00228134321ea52a8",
-      "generatedAt": "2026-12-29T05:46:37.730Z"
+      "commit": "1a32e5e93e2b39c99925ad7daee0a172520a3136",
+      "generatedAt": "2027-01-02T04:15:15.537Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -140,17 +198,136 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "1a32e5e93e2b39c99925ad7daee0a172520a3136",
+  "commit": "52ce2e5a277ea6f1356def106a1e2540daf370c9",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; the busiest is Release, which reaches 4 parts. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
+  "derived": "8 parts, mostly TypeScript (109 files), JavaScript (4), CSS (2), Astro (1), Python (1) and shell (1). Work enters through 6 doors; CI and Release each reach 4 parts, and CI is followed because a pull request goes through it. It publishes to npm and a container image. It deploys a site to GitHub Pages. People run sensor-humor. People import @mcptoolshop/sensor-humor.",
   "doors": [
     {
       "builds": [
         "src/"
       ],
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
+      "checks": [
+        "scripts/ab-scorecard.ts",
+        "scripts/capture-internal-sweep.ts",
+        "scripts/enrich-comedic-moods.ts",
+        "scripts/eval-comedic-moods.ts",
+        "scripts/label-comedic-moods.ts",
+        "scripts/live-validation.ts",
+        "scripts/regression-scorecard.ts",
+        "scripts/simile-smoke.ts",
+        "scripts/smoke.ts",
+        "scripts/validate-bws-anchor.ts",
+        "scripts/validate-comedic-moods.ts",
+        "scripts/validate-voice-profile.ts",
+        "scripts/zoomer-heckle-test.ts",
+        "tests/"
+      ],
+      "checksCount": 14,
+      "checksMore": 48,
+      "file": ".github/workflows/ci.yml",
+      "id": ".github/workflows/ci.yml",
+      "landings": [],
+      "name": "CI",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 14
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        },
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 61
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 38
+        }
+      ],
+      "runs": [
+        "scripts/check-pack.mjs",
+        "site/astro.config.mjs",
+        "site/src/",
+        "tests/capture.test.ts",
+        "tests/character-director.test.ts",
+        "tests/character-voice-schema.test.ts",
+        "tests/cli-and-lifecycle.test.ts",
+        "tests/compass.test.ts",
+        "tests/dataset-enrich.test.ts",
+        "tests/dataset-eval-caricature.test.ts",
+        "tests/dataset-eval-core.test.ts",
+        "tests/dataset-eval-judge.test.ts",
+        "tests/dataset-label-active.test.ts",
+        "tests/dataset-label-bws.test.ts",
+        "tests/dataset-label-schema.test.ts",
+        "tests/dataset-pii-scrub.test.ts",
+        "tests/dataset-provenance.test.ts",
+        "tests/dataset-schema.test.ts",
+        "tests/fuzz.test.ts",
+        "tests/index.test.ts",
+        "tests/label-cli-smoke.test.ts",
+        "tests/loader.test.ts",
+        "tests/ollama-judge.test.ts",
+        "tests/ollama.test.ts",
+        "tests/providers-colab.test.ts",
+        "tests/providers-neon.test.ts",
+        "tests/running_gag.test.ts",
+        "tests/scorecard-cli.test.ts",
+        "tests/scorecard-frozen-prompts.test.ts",
+        "tests/scorecard-rules.test.ts",
+        "tests/scorecard-stats.test.ts",
+        "tests/session.test.ts",
+        "tests/sidecar-bridge-hardening.test.ts",
+        "tests/sidekick-react-safety.test.ts",
+        "tests/techniques.test.ts",
+        "tests/tool-annotations.test.ts",
+        "tests/tools.test.ts",
+        "tests/validators.test.ts",
+        "tests/version-alignment.test.ts",
+        "tests/voice-prosody-sidecar.test.ts"
+      ],
+      "runsCount": 40,
+      "runsMore": 37,
+      "sends": [
+        "uploads coverage to Codecov",
+        "scans for secrets with TruffleHog"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request",
+        "on a push touching 13 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "builds": [
+        "src/"
+      ],
+      "checks": [
+        "scripts/ab-scorecard.ts",
+        "scripts/capture-internal-sweep.ts",
+        "scripts/enrich-comedic-moods.ts",
+        "scripts/eval-comedic-moods.ts",
+        "scripts/label-comedic-moods.ts",
+        "scripts/live-validation.ts",
+        "scripts/regression-scorecard.ts",
+        "scripts/simile-smoke.ts",
+        "scripts/smoke.ts",
+        "scripts/validate-bws-anchor.ts",
+        "scripts/validate-comedic-moods.ts",
+        "scripts/validate-voice-profile.ts",
+        "scripts/zoomer-heckle-test.ts",
+        "tests/"
+      ],
+      "checksCount": 14,
+      "checksMore": 48,
       "file": ".github/workflows/release.yml",
       "held": [
         {
@@ -183,7 +360,7 @@
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 1
+          "files": 14
         },
         {
           "boundary": "src",
@@ -245,88 +422,6 @@
       "stages": [],
       "triggers": [
         "when a tag matching `v*` is pushed",
-        "or by hand"
-      ]
-    },
-    {
-      "builds": [
-        "src/"
-      ],
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": ".github/workflows/ci.yml",
-      "id": ".github/workflows/ci.yml",
-      "landings": [],
-      "name": "CI",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "scripts",
-          "depth": 0,
-          "files": 1
-        },
-        {
-          "boundary": "src",
-          "depth": 0,
-          "files": 61
-        },
-        {
-          "boundary": "tests",
-          "depth": 0,
-          "files": 38
-        }
-      ],
-      "runs": [
-        "scripts/check-pack.mjs",
-        "tests/capture.test.ts",
-        "tests/character-director.test.ts",
-        "tests/character-voice-schema.test.ts",
-        "tests/cli-and-lifecycle.test.ts",
-        "tests/compass.test.ts",
-        "tests/dataset-enrich.test.ts",
-        "tests/dataset-eval-caricature.test.ts",
-        "tests/dataset-eval-core.test.ts",
-        "tests/dataset-eval-judge.test.ts",
-        "tests/dataset-label-active.test.ts",
-        "tests/dataset-label-bws.test.ts",
-        "tests/dataset-label-schema.test.ts",
-        "tests/dataset-pii-scrub.test.ts",
-        "tests/dataset-provenance.test.ts",
-        "tests/dataset-schema.test.ts",
-        "tests/fuzz.test.ts",
-        "tests/index.test.ts",
-        "tests/label-cli-smoke.test.ts",
-        "tests/loader.test.ts",
-        "tests/ollama-judge.test.ts",
-        "tests/ollama.test.ts",
-        "tests/providers-colab.test.ts",
-        "tests/providers-neon.test.ts",
-        "tests/running_gag.test.ts",
-        "tests/scorecard-cli.test.ts",
-        "tests/scorecard-frozen-prompts.test.ts",
-        "tests/scorecard-rules.test.ts",
-        "tests/scorecard-stats.test.ts",
-        "tests/session.test.ts",
-        "tests/sidecar-bridge-hardening.test.ts",
-        "tests/sidekick-react-safety.test.ts",
-        "tests/techniques.test.ts",
-        "tests/tool-annotations.test.ts",
-        "tests/tools.test.ts",
-        "tests/validators.test.ts",
-        "tests/version-alignment.test.ts",
-        "tests/voice-prosody-sidecar.test.ts"
-      ],
-      "runsCount": 38,
-      "runsMore": 35,
-      "sends": [
-        "uploads coverage to Codecov",
-        "scans for secrets with TruffleHog"
-      ],
-      "stages": [],
-      "triggers": [
-        "on a pull request",
-        "on a push touching 14 paths",
         "or by hand"
       ]
     },
@@ -468,7 +563,7 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T04:15:15.537Z",
+  "generatedAt": "2027-01-02T06:22:50.122Z",
   "limits": [
     "1 import could not be resolved: `swarms/mcp-tool-shop-org--sensor-humor/evidence/study-swarm-feature-pass-2026-09/run-gate.mjs` imports `../../../../E:/AI/role-os/src/verify-citations.mjs`, which is not in this repository.",
     "2 writes use paths built at run time and are not named here.",
@@ -477,7 +572,7 @@
     "8 commands are built at run time and not followed, all of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
-  "mainDoor": ".github/workflows/release.yml",
+  "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     ".github": ".github",
     "docs": "docs",

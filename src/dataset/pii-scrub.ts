@@ -25,7 +25,7 @@
 import type { PiiScrubResult } from './provenance.js';
 
 export const PII_SCRUB_TOOL = 'regex-floor';
-export const PII_SCRUB_VERSION = '0.2.0';
+const PII_SCRUB_VERSION = '0.2.0';
 
 /** The entity classes the floor detects. Distinct classes so a failure names WHICH category fired. */
 export const PII_ENTITY_CLASSES = ['email', 'phone', 'ssn', 'ip', 'credit_card', 'key'] as const;

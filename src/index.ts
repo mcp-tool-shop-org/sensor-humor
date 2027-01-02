@@ -8,7 +8,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { AUTONOMY_MODES, MOOD_STYLES, COMIC_TECHNIQUES, ROAST_CONTEXTS, MOOD_DESCRIPTIONS } from './types.js';
+import { AUTONOMY_MODES, DELIVERY_BEATS, MOOD_STYLES, COMIC_TECHNIQUES, PROVIDER_KINDS, ROAST_CONTEXTS, MOOD_DESCRIPTIONS } from './types.js';
 import { moodSet, moodGet } from './tools/mood.js';
 import { comicTiming } from './tools/comic_timing.js';
 import { roast } from './tools/roast.js';
@@ -96,6 +96,355 @@ const AutoSpeakSchema = z
   .describe(
     'Optional per-call toggle for direct localhost voice-soundboard-mcp sidecar synthesis (overrides SENSOR_HUMOR_SOUNDBOARD_URL auto-speak).',
   );
+
+// --- Shared MCP tool output schemas ---
+
+const RESOLVED_AUTONOMY_MODES = ['skeleton', 'guided', 'autonomous'] as const;
+
+const DEGRADED_REASONS = [
+  'safety-filter',
+  'language',
+  'connection',
+  'timeout',
+  'model-not-found',
+  'auth',
+  'rate-limit',
+  'server',
+  'http',
+  'json-parse',
+  'validation',
+  'exhausted',
+  'unknown',
+] as const;
+
+const DegradedReasonSchema = z.enum(DEGRADED_REASONS);
+
+const PiperProsodySchema = z.object({
+  length_scale: z.number(),
+  noise_scale: z.number(),
+  noise_w_scale: z.number(),
+  volume: z.number(),
+});
+
+const VoiceDirectionSchema = z.object({
+  piper_voice: z.string(),
+  kokoro_voice: z.string().optional(),
+  kokoro_speed: z.number().optional(),
+  character: z.string(),
+  delivery_beat: z.enum(DELIVERY_BEATS),
+  prosody: PiperProsodySchema,
+  acting_cue: z.string(),
+  spoken_text: z.string(),
+});
+
+const VoiceDirectiveSchema = z.object({
+  schemaVersion: z.string(),
+  mood: z.enum(MOOD_STYLES),
+  plainText: z.string(),
+  ssmlLiteText: z.string(),
+  subtext: z.string().optional(),
+  actingCue: z.string(),
+  deliveryBeat: z.enum(DELIVERY_BEATS),
+  sfx: z.boolean(),
+  prosody: z
+    .object({
+      rateMultiplier: z.number(),
+      punchlineRateMultiplier: z.number(),
+      pitchShiftSemitones: z.number(),
+      contourVariance: z.number(),
+      prePunchBeatMs: z.number(),
+      sliders: z
+        .object({
+          energy: z.number().optional(),
+          sarcasm: z.number().optional(),
+          chaos: z.number().optional(),
+        })
+        .optional(),
+      engineHints: z.record(z.string(), z.unknown()).optional(),
+    })
+    .passthrough(),
+});
+
+const SidecarAudioReceiptSchema = z.object({
+  audio_path: z.string().optional(),
+  audio_paths: z.array(z.string()).optional(),
+  duration_ms: z.number(),
+  ttfa_ms: z.number(),
+  chunks: z.number(),
+  voice_used: z.string(),
+  trace_id: z.string().optional(),
+  subtext_emitted: z.boolean().optional(),
+  degraded_audio: z.boolean().optional(),
+  degraded_audio_reason: z.string().optional(),
+});
+
+const RunningGagSchema = z.object({
+  setup: z.string(),
+  tag: z.string(),
+  used: z.number(),
+  last_turn: z.number(),
+  created_turn: z.number().optional(),
+});
+
+const SessionMotifSchema = z.object({
+  motif: z.string(),
+  count: z.number(),
+  first_turn: z.number(),
+  last_turn: z.number(),
+});
+
+const TraceEntrySchema = z.object({
+  turn: z.number(),
+  tool: z.string(),
+  mood: z.enum(MOOD_STYLES),
+  input: z.string(),
+  output: z.string().optional(),
+  prompt_fingerprint: z.string().optional(),
+  retries: z.number().optional(),
+  validators_triggered: z.array(z.string()),
+  degraded_reason: DegradedReasonSchema.optional(),
+  latency_ms: z.number().optional(),
+  prompt_text: z.string().optional(),
+  raw_output: z.string().optional(),
+  parsed_output: z.unknown().optional(),
+});
+
+const MoodSetOutputSchema = {
+  mood: z.enum(MOOD_STYLES),
+  description: z.string(),
+  voice_notes: z.string(),
+  previous_mood: z.enum(MOOD_STYLES),
+  changed: z.boolean(),
+  character_direction: z.string().optional(),
+  autonomy_mode: z.enum(AUTONOMY_MODES).optional(),
+  voice: VoiceDirectionSchema.optional(),
+  voice_directive: VoiceDirectiveSchema.optional(),
+};
+
+const MoodGetOutputSchema = {
+  mood: z.enum(MOOD_STYLES),
+  description: z.string(),
+  session_gag_count: z.number(),
+  allowed_techniques: z.array(z.enum(COMIC_TECHNIQUES)),
+  character_direction: z.string().optional(),
+  autonomy_mode: z.enum(AUTONOMY_MODES).optional(),
+  resolved_autonomy: z.enum(RESOLVED_AUTONOMY_MODES).optional(),
+  rapport_stage: z.string().optional(),
+  voice: VoiceDirectionSchema.optional(),
+  voice_directive: VoiceDirectiveSchema.optional(),
+};
+
+const ComicTimingOutputSchema = {
+  rewrite: z.string(),
+  technique_used: z.string(),
+  callback_source: z.string().optional(),
+  callback_honored: z.boolean().optional(),
+  device_used: z.string().optional(),
+  voice: VoiceDirectionSchema.optional(),
+  voice_directive: VoiceDirectiveSchema.optional(),
+  audio: SidecarAudioReceiptSchema.optional(),
+  degraded: z.boolean().optional(),
+  degraded_reason: DegradedReasonSchema.optional(),
+};
+
+const RoastOutputSchema = {
+  roast: z.string(),
+  severity: z.number(),
+  mood: z.enum(MOOD_STYLES),
+  technique_used: z.enum(COMIC_TECHNIQUES).optional(),
+  callback_source: z.string().optional(),
+  callback_honored: z.boolean().optional(),
+  device_used: z.string().optional(),
+  voice: VoiceDirectionSchema.optional(),
+  voice_directive: VoiceDirectiveSchema.optional(),
+  audio: SidecarAudioReceiptSchema.optional(),
+  degraded: z.boolean().optional(),
+  degraded_reason: DegradedReasonSchema.optional(),
+};
+
+const HeckleOutputSchema = {
+  heckle: z.string(),
+  mood: z.enum(MOOD_STYLES),
+  technique_used: z.enum(COMIC_TECHNIQUES).optional(),
+  callback_source: z.string().optional(),
+  callback_honored: z.boolean().optional(),
+  device_used: z.string().optional(),
+  voice: VoiceDirectionSchema.optional(),
+  voice_directive: VoiceDirectiveSchema.optional(),
+  audio: SidecarAudioReceiptSchema.optional(),
+  degraded: z.boolean().optional(),
+  degraded_reason: DegradedReasonSchema.optional(),
+};
+
+const CatchphraseGenerateOutputSchema = {
+  phrase: z.string(),
+  is_fresh: z.boolean(),
+  voice: VoiceDirectionSchema.optional(),
+  voice_directive: VoiceDirectiveSchema.optional(),
+  audio: SidecarAudioReceiptSchema.optional(),
+  degraded: z.boolean().optional(),
+  degraded_reason: DegradedReasonSchema.optional(),
+};
+
+const CatchphraseCallbackOutputSchema = {
+  found: z.boolean(),
+  catchphrase: z
+    .object({
+      phrase: z.string(),
+      use_count: z.number(),
+      voice: VoiceDirectionSchema.optional(),
+      voice_directive: VoiceDirectiveSchema.optional(),
+      degraded: z.boolean().optional(),
+      degraded_reason: DegradedReasonSchema.optional(),
+    })
+    .nullable(),
+};
+
+const RunningGagOutputSchema = {
+  tag: z.string(),
+  setup: z.string(),
+  gag_count: z.number(),
+  created_turn: z.number(),
+};
+
+const SidekickReactOutputSchema = {
+  line: z.string(),
+  subtext: z.string().optional(),
+  mood: z.enum(MOOD_STYLES),
+  device_used: z.string(),
+  delivery_beat: z.enum(DELIVERY_BEATS),
+  callback_source: z.string().optional(),
+  callback_honored: z.boolean().optional(),
+  voice: VoiceDirectionSchema,
+  voice_directive: VoiceDirectiveSchema,
+  audio: SidecarAudioReceiptSchema.optional(),
+  degraded: z.boolean().optional(),
+  degraded_reason: DegradedReasonSchema.optional(),
+};
+
+const DebugStatusOutputSchema = {
+  provider: z.enum(PROVIDER_KINDS),
+  mood: z.enum(MOOD_STYLES),
+  mood_description: z.string(),
+  character_profile: z.object({
+    id: z.string(),
+    label: z.string(),
+    schema: z.string(),
+    core_attitude: z.string(),
+  }),
+  character_direction: z.string().optional(),
+  autonomy_mode: z.enum(AUTONOMY_MODES),
+  resolved_autonomy: z.enum(RESOLVED_AUTONOMY_MODES),
+  rapport_stage: z.string(),
+  recent_devices: z.array(z.string()),
+  session_motifs: z.array(SessionMotifSchema),
+  voice: VoiceDirectionSchema,
+  voice_directive: VoiceDirectiveSchema,
+  soundboard_sidecar: z.object({
+    configured: z.boolean(),
+    url: z.string().optional(),
+    token_set: z.boolean(),
+    ambient_subtext: z.boolean(),
+    two_chunk_streaming: z.boolean(),
+  }),
+  rate_limit: z.object({
+    enabled: z.boolean(),
+    max_calls_per_min: z.number(),
+    calls_in_last_min: z.number(),
+    throttled_total: z.number(),
+  }),
+  allowed_techniques: z.array(z.enum(COMIC_TECHNIQUES)),
+  voice_notes: z.string(),
+  turn_counter: z.number(),
+  recent_bits_count: z.number(),
+  running_gags_count: z.number(),
+  running_gags: z.array(RunningGagSchema),
+  catchphrase_count: z.number(),
+  buffer_stats: z.object({
+    recent_bits: z.number(),
+    max: z.number(),
+    running_gags: z.number(),
+    max_running_gags: z.number(),
+    catchphrases: z.number(),
+    max_catchphrases: z.number(),
+    gags_evicted: z.number(),
+    catchphrases_evicted: z.number(),
+  }),
+  catchphrases: z.record(z.string(), z.number()),
+  voice_backend: z.string(),
+  model: z.string(),
+  ollama_host: z.string(),
+  ollama_api_key_set: z.boolean(),
+  gemini_api_key_set: z.boolean(),
+  thinking_level: z.string().optional(),
+  colab: z
+    .object({
+      session: z.string(),
+      gpu: z.string(),
+      gpu_chain: z.array(z.string()),
+      active_gpu: z.string().nullable(),
+      high_mem: z.boolean(),
+      auto_start: z.boolean(),
+      stop_on_exit: z.boolean(),
+      owned_by_process: z.boolean(),
+      warm_models: z.array(z.string()),
+      min_balance_cu: z.number(),
+      max_rate_cu_per_hr: z.number().nullable(),
+      cap_cu: z.number().nullable(),
+      estimated_cu_spent: z.number(),
+      last_usage: z.object({
+        balance_cu: z.number().nullable(),
+        rate_cu_per_hr: z.number().nullable(),
+        active_assignments: z.number().nullable(),
+      }),
+    })
+    .optional(),
+  timeout_ms: z.number(),
+  temperature: z.number(),
+  max_retries: z.number(),
+  persist: z.boolean(),
+  session_path: z.string(),
+  gag_min_distance: z.number(),
+  gag_max_fires: z.number(),
+  full_trace: z.boolean(),
+  prompt_version: z.string(),
+  active_prompt_key: z.string(),
+  prompt_fingerprint: z.string(),
+  backend_reachable: z.boolean(),
+  ollama_reachable: z.boolean(),
+  unreachable_reason: z.string().optional(),
+  model_available: z.boolean(),
+  generation: z.object({
+    total_calls: z.number(),
+    fallback_calls: z.number(),
+    safety_filter_fires: z.number(),
+    fallback_rate: z.number(),
+    fallback_rate_recent: z.number(),
+    consecutive_fallbacks: z.number(),
+    last_success_ts: z.number().optional(),
+    last_fallback_reason: DegradedReasonSchema.optional(),
+    last_latency_ms: z.number().optional(),
+  }),
+  capture: z.object({
+    enabled: z.boolean(),
+    target: z.string().nullable(),
+    failedCount: z.number(),
+    lastError: z.string().nullable(),
+    lastFailedAt: z.number().nullable(),
+  }),
+  debug: z.boolean(),
+};
+
+const DebugChainOutputSchema = {
+  count: z.number().int().nonnegative(),
+  traces: z.array(TraceEntrySchema),
+};
+
+const SessionResetOutputSchema = {
+  reset: z.boolean(),
+  mood: z.enum(MOOD_STYLES),
+  turn_counter: z.number(),
+};
 
 /** Hints keyed by error code, so a tool error tells the caller how to fix it. */
 const ERROR_HINTS: Record<string, string> = {
@@ -188,6 +537,7 @@ export function createServer(): McpServer {
           ),
         voice_overrides: VoiceOverridesSchema,
       },
+      outputSchema: MoodSetOutputSchema,
       annotations: {
         // Mutates session state: Session.setMood writes this.mood and calls save() (disk write when
         // SENSOR_HUMOR_PERSIST=true) — not read-only. Overwrites fields (additive update,
@@ -207,6 +557,7 @@ export function createServer(): McpServer {
             : moodSet(style);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -220,6 +571,7 @@ export function createServer(): McpServer {
     {
       description: 'Get the current comedic mood and session stats.',
       inputSchema: {},
+      outputSchema: MoodGetOutputSchema,
       annotations: {
         // Pure read: moodGet only reads session fields (mood, gag count, allowed techniques). No
         // tick/pushBit/save, no subprocess, no network. Read-only ⇒ non-destructive, idempotent,
@@ -235,6 +587,7 @@ export function createServer(): McpServer {
         const result = moodGet();
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -259,6 +612,7 @@ export function createServer(): McpServer {
         voice_overrides: VoiceOverridesSchema,
         auto_speak: AutoSpeakSchema,
       },
+      outputSchema: ComicTimingOutputSchema,
       annotations: {
         // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, and an
         // opt-in capture-row append) — not read-only. Additive (appends bits/gags), not destructive.
@@ -279,6 +633,7 @@ export function createServer(): McpServer {
             : await comicTiming(text, technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -307,6 +662,7 @@ export function createServer(): McpServer {
         voice_overrides: VoiceOverridesSchema,
         auto_speak: AutoSpeakSchema,
       },
+      outputSchema: RoastOutputSchema,
       annotations: {
         // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
         // append) — not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter
@@ -326,6 +682,7 @@ export function createServer(): McpServer {
             : await roast(target, context ?? 'code', technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -350,6 +707,7 @@ export function createServer(): McpServer {
         voice_overrides: VoiceOverridesSchema,
         auto_speak: AutoSpeakSchema,
       },
+      outputSchema: HeckleOutputSchema,
       annotations: {
         // Mutates session state (tick, pushBit, honored-callback addGag, persisted save, capture-row
         // append) — not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter
@@ -369,6 +727,7 @@ export function createServer(): McpServer {
             : await heckle(target, technique ?? 'auto');
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -386,6 +745,7 @@ export function createServer(): McpServer {
         context: z.string().optional().describe('Optional context to inspire the catchphrase'),
         auto_speak: AutoSpeakSchema,
       },
+      outputSchema: CatchphraseGenerateOutputSchema,
       annotations: {
         // Mutates session state (tick, useCatchphrase, pushBit, persisted save, capture-row append) —
         // not read-only. Additive, not destructive. Non-idempotent: ticks the turn counter and stores
@@ -406,6 +766,7 @@ export function createServer(): McpServer {
             : await catchphraseGenerate(context);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -420,6 +781,7 @@ export function createServer(): McpServer {
       description:
         'Recall the most-used catchphrase from this session. Returns null if no catchphrases exist yet.',
       inputSchema: {},
+      outputSchema: CatchphraseCallbackOutputSchema,
       annotations: {
         // NOT read-only despite the "recall" name: catchphraseCallback mutates the session — it bumps
         // the returned phrase's use count (useCatchphrase), pushes a bit, ticks the turn counter, and
@@ -437,10 +799,12 @@ export function createServer(): McpServer {
         if (result === null) {
           return {
             content: [{ type: 'text', text: 'null' }],
+            structuredContent: { found: false, catchphrase: null },
           };
         }
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { found: true, catchphrase: result },
         };
       } catch (err) {
         return toolError(err);
@@ -463,6 +827,7 @@ export function createServer(): McpServer {
         setup: z.string().describe('The gag itself — the recurring bit to reference later (e.g. "the deadbeef pointer that keeps haunting this build")'),
         tag: z.string().describe('A short trigger word/phrase comic_timing watches for to fire the callback (e.g. "deadbeef")'),
       },
+      outputSchema: RunningGagOutputSchema,
       annotations: {
         // Mutates session state: ticks the turn counter and addGag writes the gag + persists (save()).
         // Not read-only. Additive (plants a gag), not destructive. Non-idempotent: a repeat plant of
@@ -479,6 +844,7 @@ export function createServer(): McpServer {
         const result = runningGag(setup, tag);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -502,6 +868,7 @@ export function createServer(): McpServer {
         voice_overrides: VoiceOverridesSchema,
         auto_speak: AutoSpeakSchema,
       },
+      outputSchema: SidekickReactOutputSchema,
       annotations: {
         // Mutates session state (tick, pushBit, recordDevice, observeInputMotifs, persisted save,
         // capture-row append) — not read-only. Additive, not destructive. Non-idempotent: ticks the
@@ -518,6 +885,7 @@ export function createServer(): McpServer {
         const result = await sidekickReact(moment, { direction, voice_overrides, auto_speak });
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: { ...result } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -532,6 +900,7 @@ export function createServer(): McpServer {
       description:
         'Dump current session state, mood config, and voice backend. Useful for debugging without env vars.',
       inputSchema: {},
+      outputSchema: DebugStatusOutputSchema,
       annotations: {
         // Read-only: the handler only READS session state and derives a prompt fingerprint; it never
         // ticks, pushes a bit, persists, or writes a capture row. Its sole external call is
@@ -634,6 +1003,7 @@ export function createServer(): McpServer {
         };
         return {
           content: [{ type: 'text', text: JSON.stringify(status, null, 2) }],
+          structuredContent: { ...status } as Record<string, unknown>,
         };
       } catch (err) {
         return toolError(err);
@@ -661,6 +1031,7 @@ export function createServer(): McpServer {
           .optional()
           .describe('How many recent traces to return, newest first (1-10). Defaults to 10 (the full ring).'),
       },
+      outputSchema: DebugChainOutputSchema,
       annotations: {
         // Pure read: getTraces returns a reversed shallow COPY of the in-memory trace ring and mutates
         // nothing (no tick/save/network). Read-only ⇒ non-destructive, idempotent, and closed-world
@@ -678,6 +1049,7 @@ export function createServer(): McpServer {
         const traces = session.getTraces(limit ?? 10);
         return {
           content: [{ type: 'text', text: JSON.stringify(traces, null, 2) }],
+          structuredContent: { count: traces.length, traces },
         };
       } catch (err) {
         return toolError(err);
@@ -692,6 +1064,7 @@ export function createServer(): McpServer {
       description:
         'Reset all session state: mood returns to dry, gags/bits/catchphrases cleared, turn counter reset. Use when starting a new topic or comedy session.',
       inputSchema: {},
+      outputSchema: SessionResetOutputSchema,
       annotations: {
         // Mutates and DESTROYS session state: resetSession discards all running gags, bits, and
         // catchphrases, resets mood + turn counter, and persists the empty state (save()). Not
@@ -708,8 +1081,10 @@ export function createServer(): McpServer {
       try {
         resetToolRateLimiter();
         const session = resetSession();
+        const result = { reset: true, mood: session.mood, turn_counter: session.turn_counter };
         return {
-          content: [{ type: 'text', text: JSON.stringify({ reset: true, mood: session.mood, turn_counter: session.turn_counter }, null, 2) }],
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          structuredContent: result,
         };
       } catch (err) {
         return toolError(err);

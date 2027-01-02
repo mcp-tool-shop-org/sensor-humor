@@ -9,7 +9,7 @@
 
 import type { ComicTechnique, MoodStyle } from '../types.js';
 
-export const OVERLAY_COEXISTENCE = `TECHNIQUE OVERLAY (when present — primary mood pattern still wins):
+const OVERLAY_COEXISTENCE = `TECHNIQUE OVERLAY (when present — primary mood pattern still wins):
 - Apply the overlay as lexical flavor INSIDE the mood's exact format. Do not change sentence count, drop labels / the chaotic pivot / the zoomer caps-block, or add a second skeleton.
 - Originality means do not copy prompt examples or replay a previous line verbatim. A callback overlay MAY reference an earlier planted bit with a FRESH twist (escalate or recontextualize) — that is not recycling.
 - One-sentence moods: escalation is a single crescendo clause, not extra sentences. Rule-of-three packs two setups and a breaker into that one sentence.
@@ -17,7 +17,7 @@ export const OVERLAY_COEXISTENCE = `TECHNIQUE OVERLAY (when present — primary 
 - cynic + misdirection: keep zero-surprise affect ("of course"); the named rot is worse than the setup implied.`;
 
 /** Per-mood how-to, appended after OVERLAY_COEXISTENCE when the overlay is not auto. */
-export function overlayHowTo(mood: MoodStyle, technique: ComicTechnique): string {
+function overlayHowTo(mood: MoodStyle, technique: ComicTechnique): string {
   if (technique === 'auto') return '';
   if (mood === 'cynic' && technique === 'misdirection') {
     return 'cynic/misdirection: the "Of course" stance stays inevitable; the payload is a worse rot than the setup advertised.';

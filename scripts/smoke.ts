@@ -33,8 +33,9 @@ async function main() {
         });
         const text = resp.message.content.trim();
         console.log(`  [${input.substring(0, 45)}] -> ${text}`);
-      } catch (e: any) {
-        console.log(`  [${input.substring(0, 45)}] -> ERROR: ${e.message}`);
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.log(`  [${input.substring(0, 45)}] -> ERROR: ${msg}`);
       }
     }
   }

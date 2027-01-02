@@ -36,7 +36,7 @@ export interface Dimension {
   refines?: Record<string, Dimension>;
 }
 
-export const DimensionSchema: z.ZodType<Dimension> = z.lazy(() =>
+const DimensionSchema: z.ZodType<Dimension> = z.lazy(() =>
   z
     .object({
       low: z.string().min(1),
@@ -49,10 +49,10 @@ export const DimensionSchema: z.ZodType<Dimension> = z.lazy(() =>
 );
 
 /** An open map of named dimensions — a layer. Extensible: profiles add dimensions without a schema change. */
-export const DimensionLayerSchema = z.record(z.string(), DimensionSchema);
+const DimensionLayerSchema = z.record(z.string(), DimensionSchema);
 
 /** A signature device (a recurring rhetorical move): present with an emphasis `weight` ∈ [0,1]. */
-export const DeviceSchema = z
+const DeviceSchema = z
   .object({
     name: z.string().min(1),
     weight: z.number().min(0).max(1),
@@ -66,7 +66,7 @@ export const DeviceSchema = z
  * Blackadder/Yes Minister); `expose_vs_anaesthetise` ∈ [0,1] is Jonathan Coe's caveat (0 = the joke
  * anaesthetises us to the machine, 1 = it exposes it).
  */
-export const ThemeLayerSchema = z
+const ThemeLayerSchema = z
   .object({
     intensity: z.number().min(0).max(1),
     conceals: z.string().min(1),
@@ -77,7 +77,7 @@ export const ThemeLayerSchema = z
   .strict();
 
 /** The Rhetoric layer — the dimensions of construction plus the signature devices. */
-export const RhetoricLayerSchema = z
+const RhetoricLayerSchema = z
   .object({
     dimensions: DimensionLayerSchema,
     devices: z.array(DeviceSchema),
@@ -89,7 +89,7 @@ export const RhetoricLayerSchema = z
  * up / inward / down (the Self-awareness axis correlates: the knowing punch up/inward, the deluded down);
  * it is NOT constrained to sum to 1 — these are independent leanings, tunable per character.
  */
-export const StanceLayerSchema = z
+const StanceLayerSchema = z
   .object({
     dimensions: DimensionLayerSchema.optional(),
     subject: z.array(z.string().min(1)).min(1),
@@ -105,7 +105,7 @@ export const StanceLayerSchema = z
   .strict();
 
 /** A recognisable variant of the voice, anchored to a sourced exemplar (see the canon doc's grounding). */
-export const VariantSchema = z
+const VariantSchema = z
   .object({
     name: z.string().min(1),
     exemplar: z.string().min(1),

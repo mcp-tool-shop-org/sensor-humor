@@ -38,7 +38,7 @@ export type { CaptureRow };
  * enrich must not treat a SENSOR_HUMOR_CAPTURE file as synthetic). The internal-seed sweep
  * sets SENSOR_HUMOR_CAPTURE_SOURCE=synthetic. Unknown / unset → user_input.
  */
-export function captureSourceType(): 'synthetic' | 'user_input' {
+function captureSourceType(): 'synthetic' | 'user_input' {
   const env = process.env.SENSOR_HUMOR_CAPTURE_SOURCE;
   if (env === undefined) return 'user_input';
   const trimmed = env.trim();

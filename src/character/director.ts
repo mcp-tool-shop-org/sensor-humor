@@ -47,7 +47,7 @@ const MOTIF_STOPWORDS = new Set([
   'where', 'which', 'while', 'works', 'world', 'would', 'write', 'wrote',
 ]);
 
-export function getEnvAutonomyMode(): AutonomyMode {
+function getEnvAutonomyMode(): AutonomyMode {
   const raw = process.env.SENSOR_HUMOR_AUTONOMY?.trim().toLowerCase();
   if (raw && (AUTONOMY_MODES as readonly string[]).includes(raw)) {
     return raw as AutonomyMode;

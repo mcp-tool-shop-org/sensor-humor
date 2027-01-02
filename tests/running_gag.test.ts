@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { resetSession, getSession, getGagMinDistance, getGagMaxFires } from '../src/session.js';
 import { runningGag, DirtyGagError } from '../src/tools/running_gag.js';
 import { HARSH_FILTER, SIMILE_PATTERN, hasHarshLeak } from '../src/validators.js';

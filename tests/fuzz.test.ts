@@ -67,6 +67,7 @@ describe('property-based fuzz suite (fast-check)', () => {
         expect(typeof det).toBe('string');
         expect(typeof sanitized).toBe('string');
         expect(sanitized.length).toBeLessThanOrEqual(500);
+        // eslint-disable-next-line no-control-regex
         expect(sanitized).not.toMatch(/[\r\n\u2028\u2029\x00-\x1f\x7f]/);
 
         expect(typeof hasHarshLeak(input)).toBe('boolean');
