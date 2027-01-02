@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mcp-tool-shop-org/sensor-humor",
+  "title": "Sensor Humor MCP Server",
+  "description": "MCP comedy sidekick — gives LLMs a sense of humor via Ollama, Gemini, or Colab-powered comedic personas.",
+  "repository": {
+    "url": "https://github.com/mcp-tool-shop-org/sensor-humor",
+    "source": "github"
+  },
+  "version": "1.7.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@mcptoolshop/sensor-humor",
+      "version": "1.7.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SENSOR_HUMOR_PROVIDER",
+          "description": "Inference backend provider: ollama (default), neon, or colab.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "OLLAMA_HOST",
+          "description": "Local or remote Ollama server URL (default http://localhost:11434).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "GEMINI_API_KEY",
+          "description": "Google Gemini API key when SENSOR_HUMOR_PROVIDER=neon.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SENSOR_HUMOR_SOUNDBOARD_URL",
+          "description": "Optional localhost voice-soundboard-mcp HTTP URL for auto-speak synthesis.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

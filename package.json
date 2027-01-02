@@ -1,5 +1,6 @@
 {
   "name": "@mcptoolshop/sensor-humor",
+  "mcpName": "io.github.mcp-tool-shop-org/sensor-humor",
   "version": "1.7.1",
   "description": "MCP comedy sidekick — gives LLMs a sense of humor via Ollama-powered comedic personality",
   "type": "module",
